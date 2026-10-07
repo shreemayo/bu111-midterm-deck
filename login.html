@@ -48,6 +48,7 @@ input:focus{outline:2px solid var(--accent);outline-offset:1px;border-color:tran
 .pwrow button{position:absolute;right:6px;top:50%;transform:translateY(-50%);font:inherit;font-size:12.5px;font-weight:700;border:0;background:none;color:var(--accent);cursor:pointer;padding:6px}
 .primary{font:inherit;font-weight:700;font-size:15px;border:0;border-radius:9px;padding:12px;background:var(--accent);color:var(--surface);cursor:pointer}
 .primary:disabled{opacity:.6;cursor:default}
+.ok{margin:0;font-size:14px;color:var(--good);background:color-mix(in srgb,var(--good) 10%,var(--surface));border-radius:8px;padding:9px 12px}
 .err{margin:0;font-size:14px;color:var(--again);background:color-mix(in srgb,var(--again) 10%,var(--surface));border-radius:8px;padding:9px 12px}
 .guest{font:inherit;font-size:14px;font-weight:600;border:1px solid var(--rule);border-radius:9px;padding:10px;background:none;color:var(--ink);cursor:pointer}
 .or{display:flex;align-items:center;gap:10px;color:var(--muted);font-size:12px}
@@ -68,7 +69,7 @@ button:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
 <main class="page">
   <section>
     <span class="eyebrow">BU111 · Midterm Fri Oct 9 · 4:00 pm<span class="cd" id="cd"></span></span>
-    <h1>Study for the BU111 midterm, <em>and see what's sticking.</em></h1>
+    <h1>Study for the BU111 midterm.</h1>
     <p class="lede">Notes built from the lecture slides and readings, with the course diagrams inside, plus flashcards, a multiple-choice bank and short-answer practice. Your account remembers what you've covered and what you keep missing.</p>
     <ul class="feats">
       <li><b>Study notes + 12 diagrams</b>Slide wording highlighted, readings alongside</li>
@@ -78,79 +79,76 @@ button:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
     </ul>
   </section>
   <section class="card" aria-label="Account">
-    <div class="tabs" role="tablist">
+    <div class="tabs" role="tablist" id="tabs">
       <button type="button" role="tab" id="tLogin" aria-selected="true">Log in</button>
       <button type="button" role="tab" id="tSignup" aria-selected="false">Sign up</button>
     </div>
+    <div class="saved" id="head2" hidden><h2 id="h2"></h2><p id="p2"></p></div>
     <form id="form" novalidate>
       <label id="nameRow" hidden>Name<input id="name" name="name" autocomplete="name" maxlength="60"></label>
-      <label>Email<input id="email" name="email" type="email" autocomplete="email" required><span class="hint" id="domHint" hidden></span></label>
-      <label id="codeRow" hidden>Recovery code<input id="code" name="code" autocomplete="one-time-code" placeholder="XXXX-XXXX-XXXX" maxlength="20"><span class="hint">The code you saved when you signed up.</span></label>
-      <label><span id="pwLabel">Password</span>
+      <label id="emailRow">Email<input id="email" name="email" type="email" autocomplete="email" required><span class="hint" id="domHint" hidden></span></label>
+      <label id="pwRow"><span id="pwLabel">Password</span>
         <span class="pwrow"><input id="password" name="password" type="password" autocomplete="current-password" required minlength="8"><button type="button" id="showPw">Show</button></span>
         <span class="hint" id="pwHint" hidden>At least 8 characters.</span>
       </label>
       <p class="err" id="err" role="alert" hidden></p>
+      <p class="ok" id="okMsg" role="status" hidden></p>
       <button class="primary" id="submit" type="submit">Log in</button>
       <button class="link" type="button" id="forgot">Forgot password?</button>
     </form>
-    <div class="saved" id="saved" hidden>
-      <h2>Save your recovery code</h2>
-      <p>If you ever forget your password, this code lets you reset it. Copy it somewhere safe, like your notes app. It won't be shown again.</p>
-      <div class="code" id="codeOut"></div>
-      <div class="row"><button class="guest" type="button" id="copyCode">Copy code</button><button class="primary" type="button" id="continue">I've saved it, continue</button></div>
-    </div>
-    <div class="or">or</div>
+    <div class="or" id="or">or</div>
     <button class="guest" id="guest" type="button">Continue without an account</button>
-    <p class="fine">When you sign up you get a recovery code for resetting your password, since this site doesn't send email. Without an account, progress stays in this browser only. With one, we store your name, email, a hashed password and your study progress. Right and wrong answer counts are pooled anonymously to show which questions classmates miss most.</p>
+    <p class="fine">Without an account, progress stays in this browser only. With one, we store your name, email, a hashed password and your study progress. Right and wrong answer counts are pooled anonymously to show which questions classmates miss most.</p>
   </section>
 </main>
 <script>
 const $=id=>document.getElementById(id);
+const resetToken=new URLSearchParams(location.search).get("reset");
 let mode="login";
-const LABEL={login:"Log in",signup:"Create account",reset:"Reset password"};
+const LABEL={login:"Log in",signup:"Create account",forgot:"Email me a reset link",newpw:"Set new password"};
 function setMode(m){
   mode=m;
-  $("tLogin").setAttribute("aria-selected",m!=="signup"); $("tSignup").setAttribute("aria-selected",m==="signup");
-  $("nameRow").hidden=m!=="signup"; $("codeRow").hidden=m!=="reset"; $("pwHint").hidden=m==="login";
-  $("domHint").hidden=m!=="signup"||!$("domHint").textContent;
-  $("pwLabel").textContent=m==="reset"?"New password":"Password";
+  const special=m==="forgot"||m==="newpw";
+  $("tabs").hidden=special; $("head2").hidden=!special;
+  if(m==="forgot"){$("h2").textContent="Reset your password";$("p2").textContent="Enter your account email and we'll send you a link to set a new password."}
+  if(m==="newpw"){$("h2").textContent="Choose a new password";$("p2").textContent="This link works once and expires after an hour."}
+  $("tLogin").setAttribute("aria-selected",m==="login"); $("tSignup").setAttribute("aria-selected",m==="signup");
+  $("nameRow").hidden=m!=="signup"; $("emailRow").hidden=m==="newpw"; $("pwRow").hidden=m==="forgot";
+  $("pwHint").hidden=!(m==="signup"||m==="newpw"); $("domHint").hidden=m!=="signup"||!$("domHint").textContent;
+  $("pwLabel").textContent=m==="newpw"?"New password":"Password";
   $("password").autocomplete=m==="login"?"current-password":"new-password";
-  $("forgot").textContent=m==="reset"?"Back to log in":"Forgot password?"; $("forgot").hidden=m==="signup";
-  $("submit").textContent=LABEL[m]; $("err").hidden=true;
-  (m==="signup"?$("name"):m==="reset"&&$("email").value?$("code"):$("email")).focus();
+  $("forgot").textContent=special?"Back to log in":"Forgot password?"; $("forgot").hidden=m==="signup";
+  $("or").hidden=special; $("guest").hidden=special;
+  $("submit").textContent=LABEL[m]; $("err").hidden=true; $("okMsg").hidden=true; $("submit").hidden=false;
+  (m==="signup"?$("name"):m==="newpw"?$("password"):$("email")).focus();
 }
-$("forgot").onclick=()=>setMode(mode==="reset"?"login":"reset");
-function showCode(code){
-  $("form").hidden=true; document.querySelector(".tabs").hidden=true; document.querySelector(".or").hidden=true; $("guest").hidden=true;
-  $("codeOut").textContent=code; $("saved").hidden=false; $("continue").focus();
-}
-$("copyCode").onclick=async()=>{try{await navigator.clipboard.writeText($("codeOut").textContent);$("copyCode").textContent="Copied"}catch(e){const r=document.createRange();r.selectNodeContents($("codeOut"));const s=getSelection();s.removeAllRanges();s.addRange(r);$("copyCode").textContent="Selected, press Cmd+C"}};
-$("continue").onclick=()=>location.replace("/");
+$("forgot").onclick=()=>{if(mode==="newpw") history.replaceState(null,"","/login"); setMode(mode==="forgot"||mode==="newpw"?"login":"forgot")};
 $("tLogin").onclick=()=>setMode("login"); $("tSignup").onclick=()=>setMode("signup");
 $("showPw").onclick=()=>{const p=$("password"),on=p.type==="password";p.type=on?"text":"password";$("showPw").textContent=on?"Hide":"Show"};
 function showErr(m){$("err").textContent=m;$("err").hidden=false}
+const WORKING={login:"Logging in…",signup:"Creating account…",forgot:"Sending…",newpw:"Saving…"};
 $("form").addEventListener("submit",async e=>{
-  e.preventDefault(); $("err").hidden=true;
-  const payload={email:$("email").value,password:$("password").value};
+  e.preventDefault(); $("err").hidden=true; $("okMsg").hidden=true;
+  let url="/api/"+mode, payload={};
+  if(mode!=="newpw"){payload.email=$("email").value; if(!payload.email.trim()) return showErr("Enter your email.")}
+  if(mode!=="forgot"){payload.password=$("password").value; if(payload.password.length<8) return showErr(mode==="login"?"Enter your password.":"Use a password with at least 8 characters.")}
   if(mode==="signup"){payload.name=$("name").value; if(!payload.name.trim()) return showErr("Enter your name.")}
-  if(mode==="reset"){payload.code=$("code").value; if(payload.code.replace(/[^a-z0-9]/gi,"").length<12) return showErr("Enter your 12-character recovery code.")}
-  if(!payload.email.trim()) return showErr("Enter your email.");
-  if(payload.password.length<8) return showErr(mode==="login"?"Enter your password.":"Use a password with at least 8 characters.");
-  $("submit").disabled=true; $("submit").textContent=mode==="signup"?"Creating account…":mode==="reset"?"Resetting…":"Logging in…";
+  if(mode==="newpw"){url="/api/reset"; payload.token=resetToken}
+  $("submit").disabled=true; $("submit").textContent=WORKING[mode];
   try{
-    const r=await fetch("/api/"+mode,{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify(payload),credentials:"same-origin"});
+    const r=await fetch(url,{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify(payload),credentials:"same-origin"});
     const j=await r.json().catch(()=>({}));
     if(!r.ok) throw new Error(j.error||"That didn't work. Try again.");
+    if(mode==="forgot"){$("okMsg").textContent="If an account uses that email, a reset link is on its way. Check your inbox (and junk folder); the link expires in an hour.";$("okMsg").hidden=false;$("submit").hidden=true;return}
     try{localStorage.removeItem("bu111-guest")}catch(_){}
-    if(j.recoveryCode) showCode(j.recoveryCode); else location.replace("/");
+    location.replace("/");
   }catch(err){showErr(err.message==="Failed to fetch"?"Couldn't reach the server. Check your connection and try again.":err.message)}
   finally{$("submit").disabled=false; $("submit").textContent=LABEL[mode]}
 });
 $("guest").onclick=()=>{try{localStorage.setItem("bu111-guest","1")}catch(_){} location.href="/"};
-fetch("/api/me",{credentials:"same-origin"}).then(r=>{if(r.ok&&$("saved").hidden) location.replace("/")}).catch(()=>{});
+if(!resetToken) fetch("/api/me",{credentials:"same-origin"}).then(r=>{if(r.ok) location.replace("/")}).catch(()=>{});
 fetch("/api/config").then(r=>r.ok?r.json():null).then(c=>{if(c&&c.domains&&c.domains.length){$("domHint").textContent="Use your "+c.domains.map(d=>"@"+d).join(" or ")+" email."; if(mode==="signup") $("domHint").hidden=false}}).catch(()=>{});
-if(location.hash==="#signup") setMode("signup");
+if(resetToken) setMode("newpw"); else if(location.hash==="#signup") setMode("signup");
 (function cd(){const ms=Date.UTC(2026,9,9,20,0,0)-Date.now();if(ms<=0)return;const h=Math.floor(ms/36e5),d=Math.floor(h/24);$("cd").textContent=d>=1?`in ${d} day${d>1?"s":""}, ${h%24} h`:`in ${h} h`})();
 </script>
 </body>
