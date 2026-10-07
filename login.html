@@ -1,0 +1,157 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Log in · BU111 Midterm Deck</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 64 64%27%3E%3Crect width=%2764%27 height=%2764%27 rx=%2714%27 fill=%27%234f2683%27/%3E%3Cpath d=%27M18 46V18h16a8 8 0 0 1 0 16h-16m16 0a6 6 0 0 1 0 12H18%27 fill=%27none%27 stroke=%27%23e3b84a%27 stroke-width=%276%27 stroke-linejoin=%27round%27/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Familjen+Grotesk:wght@400;500;600;700&family=Newsreader:opsz,wght@6..72,400;6..72,500;6..72,600&display=swap">
+<style>
+/* Login: pitch on the left, one form card on the right; stacks on phones. Laurier purple + gold, same tokens as the deck. */
+:root{
+  --bg:#f3f1f6; --surface:#ffffff; --ink:#1f1a2b; --muted:#6b6478; --rule:#e3dfea;
+  --accent:#4f2683; --accent-soft:#ece5f5; --gold:#c99a1e; --gold-soft:#fbf3dc; --good:#2f7a4f; --again:#b0473a;
+  --display:"Familjen Grotesk","Helvetica Neue",Arial,sans-serif; --body:"Newsreader",Georgia,"Times New Roman",serif;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#15121c; --surface:#1f1b29; --ink:#ece8f3; --muted:#a39cb2; --rule:#332d40;
+  --accent:#b996ec; --accent-soft:#2c2240; --gold:#e3b84a; --gold-soft:#332a14; --good:#6cc391; --again:#e58a7c; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#15121c; --surface:#1f1b29; --ink:#ece8f3; --muted:#a39cb2; --rule:#332d40;
+  --accent:#b996ec; --accent-soft:#2c2240; --gold:#e3b84a; --gold-soft:#332a14; --good:#6cc391; --again:#e58a7c; color-scheme:dark}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font-family:var(--display);font-size:15px;line-height:1.5;min-height:100vh}
+.page{max-width:1040px;margin:0 auto;padding-inline:16px;padding-block:48px 40px;display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,.9fr);gap:56px;align-items:center;min-height:100vh}
+.eyebrow{font-size:12px;letter-spacing:.12em;text-transform:uppercase;color:var(--accent);font-weight:700}
+.cd{display:inline-block;margin-left:8px;padding:1px 8px;border-radius:999px;background:var(--gold-soft);color:var(--ink);font-weight:700}
+.cd:empty{display:none}
+h1{font-size:clamp(34px,5.4vw,52px);line-height:1.04;margin:10px 0 14px;letter-spacing:-.015em;text-wrap:balance}
+h1 em{font-family:var(--body);font-style:italic;font-weight:500;color:var(--accent)}
+.lede{font-family:var(--body);font-size:19px;line-height:1.5;margin:0 0 22px;max-width:46ch}
+.feats{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;max-width:520px}
+.feats li{border-top:2px solid var(--accent);padding-top:8px;font-size:14px;color:var(--muted)}
+.feats b{display:block;color:var(--ink);font-size:15px}
+.card{background:var(--surface);border:1px solid var(--rule);border-radius:14px;padding:26px;box-shadow:0 18px 40px -28px rgba(40,20,70,.45);display:flex;flex-direction:column;gap:16px}
+.tabs{display:grid;grid-template-columns:1fr 1fr;background:var(--bg);border-radius:10px;padding:4px;gap:4px}
+.tabs button{font:inherit;font-weight:700;font-size:14px;border:0;border-radius:7px;padding:9px;background:none;color:var(--muted);cursor:pointer}
+.tabs button[aria-selected="true"]{background:var(--surface);color:var(--accent);box-shadow:0 1px 2px rgba(0,0,0,.08)}
+form{display:flex;flex-direction:column;gap:12px}
+label{display:flex;flex-direction:column;gap:5px;font-size:13px;font-weight:600}
+input{font:inherit;font-size:16px;padding:11px 12px;border:1px solid var(--rule);border-radius:8px;background:var(--bg);color:var(--ink)}
+input:focus{outline:2px solid var(--accent);outline-offset:1px;border-color:transparent}
+.hint{font-size:12.5px;font-weight:400;color:var(--muted)}
+.pwrow{position:relative;display:flex}
+.pwrow input{flex:1;padding-right:64px}
+.pwrow button{position:absolute;right:6px;top:50%;transform:translateY(-50%);font:inherit;font-size:12.5px;font-weight:700;border:0;background:none;color:var(--accent);cursor:pointer;padding:6px}
+.primary{font:inherit;font-weight:700;font-size:15px;border:0;border-radius:9px;padding:12px;background:var(--accent);color:var(--surface);cursor:pointer}
+.primary:disabled{opacity:.6;cursor:default}
+.err{margin:0;font-size:14px;color:var(--again);background:color-mix(in srgb,var(--again) 10%,var(--surface));border-radius:8px;padding:9px 12px}
+.guest{font:inherit;font-size:14px;font-weight:600;border:1px solid var(--rule);border-radius:9px;padding:10px;background:none;color:var(--ink);cursor:pointer}
+.or{display:flex;align-items:center;gap:10px;color:var(--muted);font-size:12px}
+.or::before,.or::after{content:"";flex:1;height:1px;background:var(--rule)}
+.link{font:inherit;font-size:13px;font-weight:600;border:0;background:none;color:var(--accent);cursor:pointer;padding:0;align-self:flex-start}
+.saved{display:flex;flex-direction:column;gap:12px}
+.saved h2{margin:0;font-size:20px}
+.saved p{margin:0;font-size:14px;color:var(--muted)}
+.code{font-size:26px;letter-spacing:.1em;font-weight:700;background:var(--gold-soft);border-radius:10px;padding:14px;text-align:center;user-select:all}
+.row{display:flex;gap:8px;flex-wrap:wrap}
+.fine{margin:0;font-size:12.5px;color:var(--muted)}
+button:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+@media (max-width:820px){.page{grid-template-columns:1fr;gap:28px;padding-block:28px;min-height:0}.feats{grid-template-columns:1fr 1fr}}
+@media (max-width:420px){.card{padding:18px}.feats{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<main class="page">
+  <section>
+    <span class="eyebrow">BU111 · Midterm Fri Oct 9 · 4:00 pm<span class="cd" id="cd"></span></span>
+    <h1>Study for the BU111 midterm, <em>and see what's sticking.</em></h1>
+    <p class="lede">Notes built from the lecture slides and readings, with the course diagrams inside, plus flashcards, a multiple-choice bank and short-answer practice. Your account remembers what you've covered and what you keep missing.</p>
+    <ul class="feats">
+      <li><b>Study notes + 12 diagrams</b>Slide wording highlighted, readings alongside</li>
+      <li><b>174 flashcards</b>Spaced review brings cards back before you forget</li>
+      <li><b>87 multiple choice</b>Smart practice targets your weak spots</li>
+      <li><b>Progress dashboard</b>Readiness by topic and a plan for what to study next</li>
+    </ul>
+  </section>
+  <section class="card" aria-label="Account">
+    <div class="tabs" role="tablist">
+      <button type="button" role="tab" id="tLogin" aria-selected="true">Log in</button>
+      <button type="button" role="tab" id="tSignup" aria-selected="false">Sign up</button>
+    </div>
+    <form id="form" novalidate>
+      <label id="nameRow" hidden>Name<input id="name" name="name" autocomplete="name" maxlength="60"></label>
+      <label>Email<input id="email" name="email" type="email" autocomplete="email" required><span class="hint" id="domHint" hidden></span></label>
+      <label id="codeRow" hidden>Recovery code<input id="code" name="code" autocomplete="one-time-code" placeholder="XXXX-XXXX-XXXX" maxlength="20"><span class="hint">The code you saved when you signed up.</span></label>
+      <label><span id="pwLabel">Password</span>
+        <span class="pwrow"><input id="password" name="password" type="password" autocomplete="current-password" required minlength="8"><button type="button" id="showPw">Show</button></span>
+        <span class="hint" id="pwHint" hidden>At least 8 characters.</span>
+      </label>
+      <p class="err" id="err" role="alert" hidden></p>
+      <button class="primary" id="submit" type="submit">Log in</button>
+      <button class="link" type="button" id="forgot">Forgot password?</button>
+    </form>
+    <div class="saved" id="saved" hidden>
+      <h2>Save your recovery code</h2>
+      <p>If you ever forget your password, this code lets you reset it. Copy it somewhere safe, like your notes app. It won't be shown again.</p>
+      <div class="code" id="codeOut"></div>
+      <div class="row"><button class="guest" type="button" id="copyCode">Copy code</button><button class="primary" type="button" id="continue">I've saved it, continue</button></div>
+    </div>
+    <div class="or">or</div>
+    <button class="guest" id="guest" type="button">Continue without an account</button>
+    <p class="fine">When you sign up you get a recovery code for resetting your password, since this site doesn't send email. Without an account, progress stays in this browser only. With one, we store your name, email, a hashed password and your study progress. Right and wrong answer counts are pooled anonymously to show which questions classmates miss most.</p>
+  </section>
+</main>
+<script>
+const $=id=>document.getElementById(id);
+let mode="login";
+const LABEL={login:"Log in",signup:"Create account",reset:"Reset password"};
+function setMode(m){
+  mode=m;
+  $("tLogin").setAttribute("aria-selected",m!=="signup"); $("tSignup").setAttribute("aria-selected",m==="signup");
+  $("nameRow").hidden=m!=="signup"; $("codeRow").hidden=m!=="reset"; $("pwHint").hidden=m==="login";
+  $("domHint").hidden=m!=="signup"||!$("domHint").textContent;
+  $("pwLabel").textContent=m==="reset"?"New password":"Password";
+  $("password").autocomplete=m==="login"?"current-password":"new-password";
+  $("forgot").textContent=m==="reset"?"Back to log in":"Forgot password?"; $("forgot").hidden=m==="signup";
+  $("submit").textContent=LABEL[m]; $("err").hidden=true;
+  (m==="signup"?$("name"):m==="reset"&&$("email").value?$("code"):$("email")).focus();
+}
+$("forgot").onclick=()=>setMode(mode==="reset"?"login":"reset");
+function showCode(code){
+  $("form").hidden=true; document.querySelector(".tabs").hidden=true; document.querySelector(".or").hidden=true; $("guest").hidden=true;
+  $("codeOut").textContent=code; $("saved").hidden=false; $("continue").focus();
+}
+$("copyCode").onclick=async()=>{try{await navigator.clipboard.writeText($("codeOut").textContent);$("copyCode").textContent="Copied"}catch(e){const r=document.createRange();r.selectNodeContents($("codeOut"));const s=getSelection();s.removeAllRanges();s.addRange(r);$("copyCode").textContent="Selected, press Cmd+C"}};
+$("continue").onclick=()=>location.replace("/");
+$("tLogin").onclick=()=>setMode("login"); $("tSignup").onclick=()=>setMode("signup");
+$("showPw").onclick=()=>{const p=$("password"),on=p.type==="password";p.type=on?"text":"password";$("showPw").textContent=on?"Hide":"Show"};
+function showErr(m){$("err").textContent=m;$("err").hidden=false}
+$("form").addEventListener("submit",async e=>{
+  e.preventDefault(); $("err").hidden=true;
+  const payload={email:$("email").value,password:$("password").value};
+  if(mode==="signup"){payload.name=$("name").value; if(!payload.name.trim()) return showErr("Enter your name.")}
+  if(mode==="reset"){payload.code=$("code").value; if(payload.code.replace(/[^a-z0-9]/gi,"").length<12) return showErr("Enter your 12-character recovery code.")}
+  if(!payload.email.trim()) return showErr("Enter your email.");
+  if(payload.password.length<8) return showErr(mode==="login"?"Enter your password.":"Use a password with at least 8 characters.");
+  $("submit").disabled=true; $("submit").textContent=mode==="signup"?"Creating account…":mode==="reset"?"Resetting…":"Logging in…";
+  try{
+    const r=await fetch("/api/"+mode,{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify(payload),credentials:"same-origin"});
+    const j=await r.json().catch(()=>({}));
+    if(!r.ok) throw new Error(j.error||"That didn't work. Try again.");
+    try{localStorage.removeItem("bu111-guest")}catch(_){}
+    if(j.recoveryCode) showCode(j.recoveryCode); else location.replace("/");
+  }catch(err){showErr(err.message==="Failed to fetch"?"Couldn't reach the server. Check your connection and try again.":err.message)}
+  finally{$("submit").disabled=false; $("submit").textContent=LABEL[mode]}
+});
+$("guest").onclick=()=>{try{localStorage.setItem("bu111-guest","1")}catch(_){} location.href="/"};
+fetch("/api/me",{credentials:"same-origin"}).then(r=>{if(r.ok&&$("saved").hidden) location.replace("/")}).catch(()=>{});
+fetch("/api/config").then(r=>r.ok?r.json():null).then(c=>{if(c&&c.domains&&c.domains.length){$("domHint").textContent="Use your "+c.domains.map(d=>"@"+d).join(" or ")+" email."; if(mode==="signup") $("domHint").hidden=false}}).catch(()=>{});
+if(location.hash==="#signup") setMode("signup");
+(function cd(){const ms=Date.UTC(2026,9,9,20,0,0)-Date.now();if(ms<=0)return;const h=Math.floor(ms/36e5),d=Math.floor(h/24);$("cd").textContent=d>=1?`in ${d} day${d>1?"s":""}, ${h%24} h`:`in ${h} h`})();
+</script>
+</body>
+</html>
