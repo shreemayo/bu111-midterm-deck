@@ -30,6 +30,10 @@ Set these under **Settings → Environment Variables**, then redeploy.
 |---|---|---|
 | `ALLOWED_EMAIL_DOMAINS` | Comma-separated email domains allowed to sign up. Use `*` to let anyone sign up. | `mylaurier.ca,wlu.ca` |
 | `AUTH_SECRET` | Key used to sign login sessions. If unset, one is derived from the database URL. Changing it logs everyone out. | derived |
+| `SMTP_USER` / `SMTP_PASS` | The email account that sends password reset links. For Gmail, use the address and a 16-character app password (Google Account → Security → 2-Step Verification → App passwords). | not set |
+| `SMTP_HOST` / `SMTP_PORT` | Only needed for a non-Gmail SMTP server. | `smtp.gmail.com` / `465` |
+| `MAIL_FROM` | Sender shown on reset emails. | `BU111 Midterm Deck <SMTP_USER>` |
+| `RESEND_API_KEY` | Use Resend instead of SMTP (needs a domain verified in Resend). | not set |
 | `ANTHROPIC_API_KEY` | Turns on AI marking for short answers ("Mark my answer"). Without it, people get the built-in keyword check. | not set |
 | `MARK_MODEL` | Claude model used for AI marking. | `claude-haiku-4-5-20251001` |
 | `MARK_DAILY_LIMIT` | AI markings each person can use per day (keeps API costs predictable). | `25` |
@@ -37,10 +41,10 @@ Set these under **Settings → Environment Variables**, then redeploy.
 ## How it works
 
 - **Pages:** `index.html` is the deck; `login.html` is the login and sign-up page. Visitors without a session are sent to `/login`, where they can also continue as a guest (progress then stays in that browser only).
-- **API** (`/api`, Vercel serverless functions): `signup`, `login`, `logout`, `reset` (forgotten password, with a recovery code), `account` (change password, new recovery code), `me` (current user and saved progress), `progress` (save), `stats` (pooled answer counts), `mark` (AI marking), `config` (allowed domains).
-- **Storage:** Neon Postgres: `bu_users` (name, email, bcrypt hashes of the password and recovery code), `bu_progress` (one JSON document of study progress per user), `bu_qstats` (anonymous right/wrong totals per multiple-choice question), `bu_limits` (rate-limit log) and `bu_usage` (daily AI marking counts).
-- **Forgotten passwords:** the site doesn't send email, so everyone gets a recovery code at sign-up. **Forgot password?** on the login page takes the email, the code and a new password, then issues a fresh code. Signed-in people can change their password or make a new code under Progress → Account settings.
-- **Rate limits:** stored in the database, so they apply across all server instances: 10 login attempts per email and 40 per IP per 15 minutes, 5 resets per email per 15 minutes, 10 sign-ups per IP per hour.
+- **API** (`/api`, Vercel serverless functions): `signup`, `login`, `logout`, `forgot` (emails a reset link), `reset` (sets a new password from the link), `account` (change password), `me` (current user and saved progress), `progress` (save), `stats` (pooled answer counts), `mark` (AI marking), `config` (allowed domains).
+- **Storage:** Neon Postgres: `bu_users` (name, email, bcrypt password hash), `bu_progress` (one JSON document of study progress per user), `bu_qstats` (anonymous right/wrong totals per multiple-choice question), `bu_tokens` (hashed one-time reset links), `bu_limits` (rate-limit log) and `bu_usage` (daily AI marking counts).
+- **Forgotten passwords:** "Forgot password?" emails a one-time link that expires in an hour (sent through `SMTP_USER`/`SMTP_PASS` or Resend). The request always answers the same way, so it can't be used to find out who has an account. Signed-in people can change their password under Progress → Account settings.
+- **Rate limits:** stored in the database, so they apply across all server instances: 10 login attempts per email and 40 per IP per 15 minutes, 3 reset emails per address per 15 minutes, 10 sign-ups per IP per hour.
 - **Short-answer feedback:** with `ANTHROPIC_API_KEY` set, answers are marked by Claude against the model points (capped per person per day). Without it, or if the AI call fails, the keyword check scores each part by how many model points and slide terms the answer covers.
 - **Sessions:** a signed, httpOnly, SameSite=Lax cookie that lasts 30 days.
 - **Sync:** progress is merged with the account when you log in (so guest progress carries over), saved a few seconds after changes and again when the tab is closed. Logging out clears the progress cached in that browser.
@@ -54,5 +58,4 @@ Set these under **Settings → Environment Variables**, then redeploy.
 
 ## Good to know
 
-- If someone loses both their password and recovery code, delete their row in `bu_users` from the Neon console and they can sign up again.
 - The keyword check can't judge how well a point is explained, so it tells people to compare with the model answer.
