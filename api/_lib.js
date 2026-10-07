@@ -3,6 +3,7 @@ import { neon } from '@neondatabase/serverless';
 import bcrypt from 'bcryptjs';
 import { SignJWT, jwtVerify } from 'jose';
 import crypto from 'node:crypto';
+import nodemailer from 'nodemailer';
 
 const DB_URL = process.env.DATABASE_URL || process.env.POSTGRES_URL || '';
 const COOKIE = 'bu111_session';
@@ -40,6 +41,8 @@ export function db() {
       await run(`CREATE TABLE IF NOT EXISTS bu_qstats (
         qid TEXT PRIMARY KEY, attempts INTEGER NOT NULL DEFAULT 0, wrong INTEGER NOT NULL DEFAULT 0)`);
       await run(`CREATE TABLE IF NOT EXISTS bu_limits (k TEXT NOT NULL, at BIGINT NOT NULL)`);
+      await run(`CREATE TABLE IF NOT EXISTS bu_tokens (
+        token_hash TEXT PRIMARY KEY, user_id BIGINT NOT NULL, expires_at BIGINT NOT NULL, used BOOLEAN NOT NULL DEFAULT false)`);
       await run(`CREATE TABLE IF NOT EXISTS bu_usage (
         user_id BIGINT NOT NULL, day TEXT NOT NULL, n INTEGER NOT NULL DEFAULT 0, PRIMARY KEY (user_id, day))`);
     })().catch(e => { ready = null; throw e; });
@@ -105,15 +108,37 @@ export async function limit(sql, key, max, windowMs) {
   if (Math.random() < 0.02) await sql('DELETE FROM bu_limits WHERE at < $1', [now - 864e5]);
 }
 
-// Recovery codes let people reset a forgotten password without email.
-const ALPHABET = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
-export function newRecoveryCode() {
-  const bytes = crypto.randomBytes(12);
-  let out = '';
-  for (let i = 0; i < 12; i++) { out += ALPHABET[bytes[i] % ALPHABET.length]; if (i % 4 === 3 && i < 11) out += '-'; }
-  return out;
+// ---- email (password reset links) ----
+// Works with any SMTP account (e.g. Gmail with an app password) or Resend. Tests can swap in their own sender.
+let mailer = null;
+export function setMailer(fn) { mailer = fn; }
+export const mailReady = () => !!(mailer || process.env.RESEND_API_KEY || (process.env.SMTP_USER && process.env.SMTP_PASS));
+export async function sendMail({ to, subject, text, html }) {
+  if (mailer) return mailer({ to, subject, text, html });
+  const from = process.env.MAIL_FROM || (process.env.SMTP_USER ? `BU111 Midterm Deck <${process.env.SMTP_USER}>` : '');
+  if (process.env.RESEND_API_KEY) {
+    const r = await fetch('https://api.resend.com/emails', {
+      method: 'POST', headers: { 'content-type': 'application/json', authorization: `Bearer ${process.env.RESEND_API_KEY}` },
+      body: JSON.stringify({ from: from || 'BU111 Midterm Deck <onboarding@resend.dev>', to: [to], subject, text, html })
+    });
+    if (!r.ok) throw new Error('resend ' + r.status + ' ' + await r.text());
+    return;
+  }
+  if (!(process.env.SMTP_USER && process.env.SMTP_PASS)) throw new HttpError(503, 'Password reset emails aren\'t set up on this site yet.');
+  const t = nodemailer.createTransport({
+    host: process.env.SMTP_HOST || 'smtp.gmail.com', port: Number(process.env.SMTP_PORT || 465),
+    secure: Number(process.env.SMTP_PORT || 465) === 465, auth: { user: process.env.SMTP_USER, pass: process.env.SMTP_PASS }
+  });
+  await t.sendMail({ from, to, subject, text, html });
 }
-export const normCode = c => String(c || '').toUpperCase().replace(/[^A-Z0-9]/g, '').replace(/(.{4})(?=.)/g, '$1-');
+export const newToken = () => crypto.randomBytes(32).toString('base64url');
+export const tokenHash = t => crypto.createHash('sha256').update(String(t || '')).digest('hex');
+export function siteUrl(req) {
+  const host = req.headers['x-forwarded-host'] || req.headers.host;
+  const proto = req.headers['x-forwarded-proto'] || (/^(localhost|127\.0\.0\.1)/.test(String(host)) ? 'http' : 'https');
+  return process.env.SITE_URL || `${proto}://${host}`;
+}
+
 export function checkNewPassword(pw) {
   pw = String(pw || '');
   if (pw.length < 8) throw new HttpError(400, 'Use a password with at least 8 characters.');
