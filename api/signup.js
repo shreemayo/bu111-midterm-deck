@@ -8,7 +8,7 @@ export default route(['POST'], async (req, res) => {
   if (!name) throw new HttpError(400, 'Enter your name.');
   const pw = checkNewPassword(b.password);
   const sql = await db();
-  await limit(sql, 'signup:' + clientIp(req), 10, 60 * 60e3);
+  await limit(sql, 'signup:' + clientIp(req), 100, 60 * 60e3);
   const existing = await sql('SELECT id FROM bu_users WHERE email = $1', [email]);
   if (existing.length) throw new HttpError(409, 'An account with this email already exists. Log in instead.');
   const rows = await sql('INSERT INTO bu_users (email, name, pass_hash) VALUES ($1, $2, $3) RETURNING id, email, name', [email, name, await hashPassword(pw)]);
