@@ -38,7 +38,7 @@
       '<button class="x" type="button" aria-label="Close">×</button>' +
       '<span class="k">2-minute survey</span>' +
       '<h3>How did the deck help on the midterm?</h3>' +
-      '<p>I\'d love to know what helped and what didn\'t. I read every answer, and I\'ll use them to build the final exam version.</p>' +
+      '<p>I\'d love to know what helped and what didn\'t. I read every answer, and they\'ll help me make the final exam version even better.</p>' +
       '<span class="perk"><b>Finish it and get early access</b> to the BU111 final exam deck.</span>' +
       '<div class="row"><a class="go" href="/survey">Take the survey</a><button class="later" type="button">Later</button></div>';
     document.body.appendChild(d);
