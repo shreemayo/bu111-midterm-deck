@@ -1,0 +1,268 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Survey · BU111 Midterm Deck</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 64 64%27%3E%3Crect width=%2764%27 height=%2764%27 rx=%2714%27 fill=%27%234f2683%27/%3E%3Cpath d=%27M18 46V18h16a8 8 0 0 1 0 16h-16m16 0a6 6 0 0 1 0 12H18%27 fill=%27none%27 stroke=%27%23e3b84a%27 stroke-width=%276%27 stroke-linejoin=%27round%27/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Familjen+Grotesk:wght@400;500;600;700&family=Newsreader:opsz,wght@6..72,400;6..72,500;6..72,600&display=swap">
+<style>
+:root{
+  --bg:#f3f1f6; --surface:#ffffff; --ink:#1f1a2b; --muted:#6b6478; --rule:#e3dfea;
+  --accent:#4f2683; --accent-soft:#ece5f5; --gold:#c99a1e; --gold-soft:#fbf3dc; --good:#2f7a4f; --again:#b0473a;
+  --display:"Familjen Grotesk","Helvetica Neue",Arial,sans-serif; --body:"Newsreader",Georgia,"Times New Roman",serif;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#15121c; --surface:#1f1b29; --ink:#ece8f3; --muted:#a39cb2; --rule:#332d40;
+  --accent:#b996ec; --accent-soft:#2c2240; --gold:#e3b84a; --gold-soft:#332a14; --good:#6cc391; --again:#e58a7c; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#15121c; --surface:#1f1b29; --ink:#ece8f3; --muted:#a39cb2; --rule:#332d40;
+  --accent:#b996ec; --accent-soft:#2c2240; --gold:#e3b84a; --gold-soft:#332a14; --good:#6cc391; --again:#e58a7c; color-scheme:dark}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font-family:var(--display);font-size:15px;line-height:1.5}
+.wrap{max-width:680px;margin:0 auto;padding:40px 16px 64px}
+.top{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:28px}
+.brand{font-weight:700;color:var(--accent);text-decoration:none;font-size:14px;letter-spacing:.02em}
+.brand:hover{text-decoration:underline}
+.eyebrow{font-size:12px;letter-spacing:.12em;text-transform:uppercase;color:var(--accent);font-weight:700}
+h1{font-size:clamp(30px,5vw,42px);line-height:1.06;margin:8px 0 12px;letter-spacing:-.015em;text-wrap:balance}
+h1 em{font-family:var(--body);font-style:italic;font-weight:500;color:var(--accent)}
+.lede{font-family:var(--body);font-size:18px;margin:0 0 10px;max-width:52ch}
+.perk{display:flex;gap:10px;align-items:flex-start;background:var(--gold-soft);border-radius:12px;padding:12px 14px;margin:18px 0 26px;font-size:14px}
+.perk b{display:block;font-size:15px}
+.perk svg{flex:none;margin-top:2px;color:var(--gold)}
+form{display:flex;flex-direction:column;gap:14px}
+.q{background:var(--surface);border:1px solid var(--rule);border-radius:14px;padding:18px 18px 16px;margin:0}
+.q legend,.q .lab{font-weight:700;font-size:16px;padding:0;margin-bottom:10px;display:block}
+.q legend{float:left;width:100%}
+.q legend+*{clear:both}
+.q .sub{margin-top:-6px}
+.q .sub{font-size:13px;color:var(--muted);margin:0 0 12px}
+.q .req{color:var(--accent);font-weight:700}
+.opts{display:flex;flex-wrap:wrap;gap:8px}
+.opts label{position:relative;cursor:pointer}
+.opts input{position:absolute;opacity:0;pointer-events:none}
+.opts span{display:inline-block;padding:8px 13px;border:1px solid var(--rule);border-radius:999px;font-size:14px;font-weight:500;background:var(--bg);transition:background .12s,border-color .12s}
+.opts label:hover span{border-color:var(--accent)}
+.opts input:checked+span{background:var(--accent);border-color:var(--accent);color:var(--surface);font-weight:600}
+.opts input:focus-visible+span{outline:2px solid var(--accent);outline-offset:2px}
+.scale{display:grid;grid-template-columns:repeat(var(--n),minmax(0,1fr));gap:6px}
+.scale span{display:block;text-align:center;padding:9px 0;border-radius:9px}
+.ends{display:flex;justify-content:space-between;font-size:12px;color:var(--muted);margin-top:6px}
+textarea,input[type=email]{width:100%;font:inherit;font-size:16px;padding:11px 12px;border:1px solid var(--rule);border-radius:9px;background:var(--bg);color:var(--ink)}
+textarea{min-height:84px;resize:vertical;font-family:var(--body);font-size:17px;line-height:1.45}
+textarea:focus,input[type=email]:focus{outline:2px solid var(--accent);outline-offset:1px;border-color:transparent}
+.check{display:flex;gap:10px;align-items:flex-start;font-size:15px;font-weight:600;cursor:pointer}
+.check input{width:18px;height:18px;margin-top:2px;accent-color:var(--accent)}
+.primary{font:inherit;font-weight:700;font-size:16px;border:0;border-radius:10px;padding:14px;background:var(--accent);color:var(--surface);cursor:pointer}
+.primary:disabled{opacity:.6;cursor:default}
+.btn{display:inline-block;text-decoration:none;font:inherit;font-weight:600;font-size:14px;border:1px solid var(--rule);border-radius:9px;padding:9px 14px;background:var(--surface);color:var(--ink);cursor:pointer}
+.err{margin:0;font-size:14px;color:var(--again);background:color-mix(in srgb,var(--again) 10%,var(--surface));border-radius:9px;padding:10px 12px}
+.ok{margin:0;font-size:14px;color:var(--good);background:color-mix(in srgb,var(--good) 10%,var(--surface));border-radius:9px;padding:10px 12px}
+.done{background:var(--surface);border:1px solid var(--rule);border-radius:14px;padding:28px;text-align:center}
+.done h2{margin:6px 0 8px;font-size:26px}
+.done p{font-family:var(--body);font-size:17px;margin:0 auto 18px;max-width:44ch}
+.done .tick{width:52px;height:52px;border-radius:50%;background:var(--accent-soft);color:var(--accent);display:grid;place-items:center;margin:0 auto}
+.fine{font-size:12.5px;color:var(--muted);margin:4px 0 0}
+.owner{margin-top:40px;border-top:2px dashed var(--rule);padding-top:24px}
+.owner h2{font-size:18px;margin:0 0 4px}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:10px;margin:14px 0}
+.stat{background:var(--surface);border:1px solid var(--rule);border-radius:12px;padding:12px}
+.stat b{display:block;font-size:26px;font-variant-numeric:tabular-nums;color:var(--accent)}
+.stat span{font-size:12.5px;color:var(--muted)}
+.res{background:var(--surface);border:1px solid var(--rule);border-radius:12px;padding:14px;margin-top:10px}
+.res h3{font-size:14px;margin:0 0 8px}
+.bar{display:grid;grid-template-columns:minmax(0,1fr) 44px;gap:8px;align-items:center;font-size:13px;margin:4px 0}
+.bar i{display:block;height:8px;border-radius:4px;background:var(--accent);margin-top:3px}
+.bar em{font-style:normal;text-align:right;font-variant-numeric:tabular-nums;color:var(--muted)}
+.res ul{margin:0;padding-left:18px;font-family:var(--body);font-size:15px}
+.res li{margin:4px 0}
+@media (max-width:480px){.wrap{padding-top:24px}.q{padding:16px 14px}.scale span{padding:8px 0;font-size:13px}}
+</style>
+</head>
+<body>
+<main class="wrap">
+  <div class="top"><a class="brand" href="/">← BU111 Midterm Deck</a><span class="eyebrow">2-minute survey</span></div>
+
+  <section id="intro">
+    <span class="eyebrow">The midterm's done</span>
+    <h1>How did the deck <em>actually</em> help?</h1>
+    <p class="lede">I'm building a version for the BU111 final. Your answers decide what changes. Only the first three questions are required.</p>
+    <div class="perk"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2l3 6.5 7 .9-5.2 4.8 1.4 7L12 17.8 5.8 21.2l1.4-7L2 9.4l7-.9z"/></svg>
+      <div><b>Finish it and get early access to the final exam deck.</b>You'll get it a few days before it opens to everyone else.</div></div>
+  </section>
+
+  <p class="ok" id="unsub" hidden>You're unsubscribed. We won't send you survey emails again.</p>
+
+  <form id="f" novalidate>
+    <fieldset class="q"><legend>How much did you use the deck before the midterm? <span class="req">*</span></legend>
+      <div class="opts" data-name="used" data-type="radio" data-opts="A lot, most of my studying|Some|A little|Barely or not at all"></div></fieldset>
+
+    <fieldset class="q"><legend>How helpful was it for the midterm? <span class="req">*</span></legend>
+      <div class="opts scale" style="--n:5" data-name="helpful" data-type="radio" data-opts="1|2|3|4|5"></div>
+      <div class="ends"><span>Not helpful</span><span>Very helpful</span></div></fieldset>
+
+    <fieldset class="q"><legend>How did it fit into your studying? <span class="req">*</span></legend>
+      <div class="opts" data-name="role" data-type="radio" data-opts="My main resource|A complement to the slides and notes|Last-minute review only|I didn't really use it"></div></fieldset>
+
+    <fieldset class="q"><legend>Which parts did you use?</legend><p class="sub">Pick all that apply.</p>
+      <div class="opts" data-name="parts" data-type="checkbox" data-opts="Study notes|Diagrams|Flashcards|Multiple choice|Short answers|Progress and Study next"></div></fieldset>
+
+    <fieldset class="q"><legend>Which part helped the most?</legend>
+      <div class="opts" data-name="best" data-type="radio" data-opts="Study notes|Diagrams|Flashcards|Multiple choice|Short answers|Progress and Study next"></div></fieldset>
+
+    <fieldset class="q"><legend>Did the deck cover what was on the midterm?</legend>
+      <div class="opts" data-name="coverage" data-type="radio" data-opts="Almost everything|Most of it|Some of it|Very little|Not sure"></div></fieldset>
+
+    <div class="q"><label class="lab" for="missing">Was anything on the midterm missing from the deck, or wrong in it?</label>
+      <textarea id="missing" name="missing" maxlength="1500" placeholder="e.g. a question on a reading the deck skipped"></textarea></div>
+
+    <fieldset class="q"><legend>What should be better for the final?</legend><p class="sub">Pick all that apply.</p>
+      <div class="opts" data-name="improve" data-type="checkbox" data-opts="Notes with more depth|Shorter, simpler notes|More practice questions|Better short-answer marking|More diagrams and examples|Easier to use|Better on my phone|Faster to load"></div></fieldset>
+
+    <div class="q"><label class="lab" for="ideas">If you could change or add one thing, what would it be?</label>
+      <textarea id="ideas" name="ideas" maxlength="1500"></textarea></div>
+
+    <fieldset class="q"><legend>What did you mostly study on?</legend>
+      <div class="opts" data-name="device" data-type="radio" data-opts="Laptop|Phone|Both"></div></fieldset>
+
+    <fieldset class="q"><legend>Short answers are marked by a keyword check. Would AI marking be worth it?</legend>
+      <div class="opts" data-name="ai" data-type="radio" data-opts="Yes, even for a small fee|Only if it's free|The keyword check is fine|I didn't use short answers"></div></fieldset>
+
+    <fieldset class="q"><legend>Will you use it for the final?</legend>
+      <div class="opts" data-name="final" data-type="radio" data-opts="Definitely|Probably|Not sure|No"></div></fieldset>
+
+    <fieldset class="q"><legend>How likely are you to recommend it to a friend in BU111?</legend>
+      <div class="opts scale" style="--n:11" data-name="recommend" data-type="radio" data-opts="0|1|2|3|4|5|6|7|8|9|10"></div>
+      <div class="ends"><span>Not likely</span><span>Very likely</span></div></fieldset>
+
+    <fieldset class="q"><legend>How did you find out about it?</legend>
+      <div class="opts" data-name="heard" data-type="radio" data-opts="A friend|A group chat|Instagram|LinkedIn|Other"></div></fieldset>
+
+    <fieldset class="q"><legend>How do you feel the midterm went?</legend><p class="sub">Optional. It helps me see whether the deck made a difference.</p>
+      <div class="opts" data-name="midterm" data-type="radio" data-opts="Well|Okay|Not great|Prefer not to say"></div></fieldset>
+
+    <div class="q"><label class="lab" for="other">Anything else you want to tell me?</label>
+      <textarea id="other" name="other" maxlength="1500"></textarea></div>
+
+    <div class="q">
+      <label class="check"><input type="checkbox" id="early" checked> Email me early access to the final exam deck</label>
+      <div id="emailBox" hidden style="margin-top:12px">
+        <label class="lab" for="email" style="font-size:14px">Your Laurier email</label>
+        <input type="email" id="email" autocomplete="email" placeholder="abcd1234@mylaurier.ca">
+        <p class="fine">Only used to send you early access. Not shared with anyone.</p>
+      </div>
+      <p class="fine" id="emailMine" hidden></p>
+    </div>
+
+    <p class="err" id="err" role="alert" hidden></p>
+    <button class="primary" id="go" type="submit">Submit</button>
+  </form>
+
+  <section class="done" id="thanks" hidden>
+    <div class="tick"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></div>
+    <h2>Thank you!</h2>
+    <p id="thanksMsg">You're on the early-access list for the final exam deck. Watch your email.</p>
+    <a class="btn" href="/">Back to the deck</a>
+  </section>
+
+  <section class="owner" id="owner" hidden>
+    <h2>Owner view</h2>
+    <p class="fine">Only you can see this section.</p>
+    <div class="stats" id="ostats"></div>
+    <div id="sendBox">
+      <button class="btn" id="sendBtn" type="button">Send survey email to the next 25 users</button>
+      <p class="fine" id="sendMsg" role="status"></p>
+    </div>
+    <div id="ores"></div>
+  </section>
+</main>
+<script>
+(function(){
+  const $=id=>document.getElementById(id);
+  const esc=s=>String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;");
+  const LABELS={used:"How much they used it",helpful:"Helpfulness (1-5)",role:"Role in studying",parts:"Parts used",best:"Most helpful part",coverage:"Covered the midterm",improve:"What should be better",device:"Device",ai:"AI marking worth it",final:"Use it for the final",recommend:"Recommend (0-10)",heard:"How they found it",midterm:"How the midterm went",missing:"Missing or wrong",ideas:"One thing to change",other:"Anything else"};
+  const markDone=()=>{try{localStorage.setItem("bu111survey","done")}catch(e){}};
+
+  // Build the chip options from data attributes.
+  document.querySelectorAll(".opts").forEach(box=>{
+    const name=box.dataset.name, type=box.dataset.type;
+    box.setAttribute("role", type==="radio"?"radiogroup":"group");
+    box.innerHTML=box.dataset.opts.split("|").map(o=>`<label><input type="${type}" name="${name}" value="${esc(o)}"><span>${esc(o)}</span></label>`).join("");
+  });
+
+  if(new URLSearchParams(location.search).get("unsubscribed")) $("unsub").hidden=false;
+
+  let me=null;
+  function showThanks(early){
+    $("f").hidden=true; $("intro").hidden=true; $("thanks").hidden=false;
+    $("thanksMsg").textContent=early?"You're on the early-access list for the final exam deck. Watch your email.":"Your answers are in. They'll shape the final exam version.";
+    window.scrollTo({top:0});
+  }
+  function syncEmail(){
+    const early=$("early").checked;
+    $("emailBox").hidden=!(early&&!me);
+    $("emailMine").hidden=!(early&&me);
+    if(me) $("emailMine").textContent=`We'll send it to ${me.email}.`;
+  }
+  $("early").onchange=syncEmail;
+
+  $("f").onsubmit=async e=>{
+    e.preventDefault(); $("err").hidden=true;
+    const fd=new FormData($("f")), a={};
+    for(const [k,v] of fd.entries()){ if(k==="email") continue; const box=document.querySelector(`.opts[data-name="${k}"]`); if(box&&box.dataset.type==="checkbox") (a[k]||(a[k]=[])).push(v); else if(String(v).trim()) a[k]=/^\d+$/.test(v)&&box?Number(v):v; }
+    if(!a.used||!a.helpful||!a.role){ $("err").textContent="Answer the first three questions, then submit."; $("err").hidden=false; document.querySelector('.opts[data-name="'+(!a.used?"used":!a.helpful?"helpful":"role")+'"]').scrollIntoView({behavior:"smooth",block:"center"}); return; }
+    const early=$("early").checked, email=$("email").value.trim();
+    if(early&&!me&&!email){ $("err").textContent="Add your Laurier email so I can send you early access, or untick the box."; $("err").hidden=false; $("email").focus(); return; }
+    $("go").disabled=true; $("go").textContent="Submitting…";
+    try{
+      const r=await fetch("/api/survey",{method:"POST",headers:{"content-type":"application/json"},credentials:"same-origin",body:JSON.stringify({action:"submit",answers:a,early,email:me?undefined:email||undefined})});
+      const j=await r.json().catch(()=>({}));
+      if(!r.ok) throw new Error(j.error||"That didn't go through. Try again.");
+      markDone(); showThanks(early);
+    }catch(err){ $("err").textContent=err.message; $("err").hidden=false; }
+    finally{ $("go").disabled=false; $("go").textContent="Submit"; }
+  };
+
+  async function loadOwner(){
+    const r=await fetch("/api/survey?summary=1",{credentials:"same-origin",cache:"no-store"}); if(!r.ok) return;
+    const s=await r.json();
+    $("owner").hidden=false;
+    $("ostats").innerHTML=[[s.responses,"responses"],[s.early,"want early access"],[s.users,"signed-up users"],[s.emailed,"emails sent"],[s.toEmail,"still to email"],[s.optedOut,"unsubscribed"]].map(([n,l])=>`<div class="stat"><b>${n}</b><span>${l}</span></div>`).join("");
+    $("sendBox").hidden=s.toEmail===0;
+    const blocks=[];
+    for(const k of Object.keys(LABELS)){
+      if(s.counts[k]){ const tot=Object.values(s.counts[k]).reduce((x,y)=>x+y,0); const rows=Object.entries(s.counts[k]).sort((x,y)=>isNaN(x[0])?y[1]-x[1]:x[0]-y[0]);
+        blocks.push(`<div class="res"><h3>${LABELS[k]}</h3>${rows.map(([v,n])=>`<div class="bar"><div>${esc(v)}<i style="width:${Math.round(100*n/Math.max(1,s.responses))}%"></i></div><em>${n}</em></div>`).join("")}</div>`); }
+      if(s.texts[k]) blocks.push(`<div class="res"><h3>${LABELS[k]} (${s.texts[k].length})</h3><ul>${s.texts[k].map(t=>`<li>${esc(t)}</li>`).join("")}</ul></div>`);
+    }
+    $("ores").innerHTML=blocks.join("");
+  }
+  $("sendBtn").onclick=async()=>{
+    const b=$("sendBtn"); b.disabled=true; $("sendMsg").textContent="Sending… this takes about 30 seconds.";
+    try{
+      const r=await fetch("/api/survey",{method:"POST",headers:{"content-type":"application/json"},credentials:"same-origin",body:JSON.stringify({action:"send",limit:25})});
+      const j=await r.json().catch(()=>({}));
+      if(!r.ok) throw new Error(j.error||"Sending failed.");
+      $("sendMsg").textContent=`Sent ${j.sent}.${j.failed.length?` ${j.failed.length} failed.`:""} ${j.remaining} left to email.`;
+      await loadOwner();
+    }catch(e){ $("sendMsg").textContent=e.message; }
+    finally{ b.disabled=false; }
+  };
+
+  (async()=>{
+    try{
+      const r=await fetch("/api/survey",{credentials:"same-origin",cache:"no-store"}); const j=await r.json();
+      me=j.user;
+      if(j.done){ markDone(); showThanks(true); $("thanksMsg").textContent="You've already done the survey. Thanks for helping shape the final exam version."; }
+      if(j.owner) loadOwner();
+    }catch(e){}
+    syncEmail();
+  })();
+})();
+</script>
+</body>
+</html>
