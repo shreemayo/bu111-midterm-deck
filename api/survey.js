@@ -1,4 +1,4 @@
-Over 400 of you used it over the past 3 days.Over 400 of you used it over the past 3 days.<p>Thanks,<br>Shreemayi Kurup</p>Shreemayi Kurup// Post-midterm survey.
+// Post-midterm survey.
 // GET  /api/survey                 -> { done, user, owner }
 // GET  /api/survey?summary=1       -> owner only: response counts per question + text answers
 // GET  /api/survey?optout=EMAIL&t= -> unsubscribes that email from survey emails, then redirects
@@ -55,7 +55,7 @@ function surveyEmail(base, email, name) {
   const hi = name ? `Hi ${String(name).split(' ')[0]},` : 'Hi,';
   const text = `${hi}
 
-Thanks for studying with the BU111 Midterm Deck. Over 400 of you used it, which I did not expect.
+Thanks for studying with the BU111 Midterm Deck. Over 400 of you used it over the past 3 days.
 
 I'm building a version for the BU111 final exam, and I want it to be better. Could you take 2 minutes to tell me what worked and what didn't?
 
@@ -64,16 +64,16 @@ Take the survey: ${link}
 Everyone who finishes it gets early access to the final exam deck before it opens to everyone else.
 
 Thanks,
-Shreemayi
+Shreemayi Kurup
 
 You're getting this because you signed up for the BU111 Midterm Deck. Don't want these emails? ${optout}`;
   const html = `<div style="font-family:Arial,Helvetica,sans-serif;font-size:15px;line-height:1.55;color:#1f1a2b;max-width:520px">
 <p>${hi}</p>
-<p>Thanks for studying with the BU111 Midterm Deck. Over 400 of you used it, which I did not expect.</p>
+<p>Thanks for studying with the BU111 Midterm Deck. Over 400 of you used it over the past 3 days.</p>
 <p>I'm building a version for the <b>BU111 final exam</b>, and I want it to be better. Could you take 2 minutes to tell me what worked and what didn't?</p>
 <p style="margin:24px 0"><a href="${link}" style="background:#4f2683;color:#ffffff;text-decoration:none;font-weight:bold;padding:12px 20px;border-radius:8px;display:inline-block">Take the 2-minute survey</a></p>
 <p>Everyone who finishes it gets <b>early access to the final exam deck</b> before it opens to everyone else.</p>
-<p>Thanks,<br>Shreemayi</p>
+<p>Thanks,<br>Shreemayi Kurup</p>
 <p style="font-size:12px;color:#6b6478;margin-top:28px">You're getting this because you signed up for the BU111 Midterm Deck. <a href="${optout}" style="color:#6b6478">Don't want these emails?</a></p>
 </div>`;
   return { subject: '2 minutes for early access to the BU111 final exam deck', text, html };
