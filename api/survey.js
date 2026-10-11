@@ -1,4 +1,4 @@
-// Post-midterm survey.
+Over 400 of you used it over the past 3 days.Over 400 of you used it over the past 3 days.<p>Thanks,<br>Shreemayi Kurup</p>Shreemayi Kurup// Post-midterm survey.
 // GET  /api/survey                 -> { done, user, owner }
 // GET  /api/survey?summary=1       -> owner only: response counts per question + text answers
 // GET  /api/survey?optout=EMAIL&t= -> unsubscribes that email from survey emails, then redirects
