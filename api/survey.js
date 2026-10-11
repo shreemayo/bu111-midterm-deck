@@ -145,7 +145,8 @@ export default route(['GET', 'POST'], async (req, res) => {
         await sendMail({ to: u.email, ...surveyEmail(base, u.email, u.name) });
         await sql('INSERT INTO bu_survey_mail (email, sent_at) VALUES ($1, now())', [u.email]);
         sent++;
-      } catch (e) { console.error('survey mail', u.email, e && e.message); failed.push(u.email); }
+      } catch (e) { console.error('survey mail', u.email, e && e.message); failed.push(u.email); if (/login|auth/i.test(String(e && e.message))) break; }
+      await new Promise(r => setTimeout(r, 400));
     }
     const left = await sql(`SELECT count(DISTINCT u.id) AS n FROM bu_users u
       LEFT JOIN bu_survey_mail m ON m.email = u.email
