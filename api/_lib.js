@@ -111,6 +111,7 @@ export async function limit(sql, key, max, windowMs) {
 // ---- email (password reset links) ----
 // Works with any SMTP account (e.g. Gmail with an app password) or Resend. Tests can swap in their own sender.
 let mailer = null;
+let transport = null;
 export function setMailer(fn) { mailer = fn; }
 export const mailReady = () => !!(mailer || process.env.RESEND_API_KEY || (process.env.SMTP_USER && process.env.SMTP_PASS));
 export async function sendMail({ to, subject, text, html }) {
@@ -125,11 +126,14 @@ export async function sendMail({ to, subject, text, html }) {
     return;
   }
   if (!(process.env.SMTP_USER && process.env.SMTP_PASS)) throw new HttpError(503, 'Password reset emails aren\'t set up on this site yet.');
-  const t = nodemailer.createTransport({
+  // One pooled connection per server instance, so a batch signs in to Gmail once instead of once per email.
+  if (!transport) transport = nodemailer.createTransport({
+    pool: true, maxConnections: 1, maxMessages: 100,
     host: process.env.SMTP_HOST || 'smtp.gmail.com', port: Number(process.env.SMTP_PORT || 465),
     secure: Number(process.env.SMTP_PORT || 465) === 465, auth: { user: process.env.SMTP_USER, pass: process.env.SMTP_PASS }
   });
-  await t.sendMail({ from, to, subject, text, html });
+  try { await transport.sendMail({ from, to, subject, text, html }); }
+  catch (e) { try { transport.close(); } catch {} transport = null; throw e; }
 }
 export const newToken = () => crypto.randomBytes(32).toString('base64url');
 export const tokenHash = t => crypto.createHash('sha256').update(String(t || '')).digest('hex');
