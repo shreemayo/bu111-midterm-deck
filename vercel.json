@@ -22,6 +22,9 @@
   "functions": {
     "api/mark.js": {
       "maxDuration": 60
+    },
+    "api/survey.js": {
+      "maxDuration": 60
     }
   }
 }
