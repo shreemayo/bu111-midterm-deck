@@ -26,5 +26,24 @@
     "api/survey.js": {
       "maxDuration": 60
     }
-  }
+  },
+  "redirects": [
+    {
+      "source": "/",
+      "has": [
+        {
+          "type": "host",
+          "value": "bu111-midterm-deck.vercel.app"
+        }
+      ],
+      "destination": "/bu111",
+      "permanent": false
+    }
+  ],
+  "rewrites": [
+    {
+      "source": "/courses",
+      "destination": "/"
+    }
+  ]
 }

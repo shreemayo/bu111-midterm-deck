@@ -37,7 +37,7 @@
   function renderChip(){
     var slot = document.getElementById("acctSlot"); if (!slot) return;
     if (user) {
-      slot.innerHTML = '<a class="btn" href="/">All courses</a><span><b>' + esc(user.name) + '</b></span><span class="sync ok">Saved</span><button class="btn" type="button" id="logoutBtn">Log out</button>';
+      slot.innerHTML = '<a class="btn" href="/courses">All courses</a><span><b>' + esc(user.name) + '</b></span><span class="sync ok">Saved</span><button class="btn" type="button" id="logoutBtn">Log out</button>';
       setState(state);
       document.getElementById("logoutBtn").onclick = function(){
         var b = this; b.disabled = true; b.textContent = "Logging out…";
@@ -47,7 +47,7 @@
         });
       };
     } else {
-      slot.innerHTML = '<a class="btn" href="/">All courses</a><span>Guest</span><a class="btn" href="/login?next=' + NEXT + '#signup">Log in or sign up</a>';
+      slot.innerHTML = '<a class="btn" href="/courses">All courses</a><span>Guest</span><a class="btn" href="/login?next=' + NEXT + '#signup">Log in or sign up</a>';
     }
   }
 

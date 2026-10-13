@@ -72,7 +72,7 @@ h1 em{font-family:var(--body);font-style:italic;font-weight:500;color:var(--acce
 <body>
 <div class="wrap">
   <header class="top">
-    <a class="brand" href="/"><svg viewBox="0 0 64 64" aria-hidden="true"><rect width="64" height="64" rx="14" fill="#4f2683"/><rect x="12" y="16" width="30" height="22" rx="4" fill="none" stroke="#e3b84a" stroke-width="4"/><rect x="22" y="26" width="30" height="22" rx="4" fill="#4f2683" stroke="#e3b84a" stroke-width="4"/></svg>Study Deck</a>
+    <a class="brand" href="/courses"><svg viewBox="0 0 64 64" aria-hidden="true"><rect width="64" height="64" rx="14" fill="#4f2683"/><rect x="12" y="16" width="30" height="22" rx="4" fill="none" stroke="#e3b84a" stroke-width="4"/><rect x="22" y="26" width="30" height="22" rx="4" fill="#4f2683" stroke="#e3b84a" stroke-width="4"/></svg>Study Deck</a>
     <div class="acct" id="acct"></div>
   </header>
   <div class="boot" id="boot">Loading your courses…</div>
@@ -82,7 +82,7 @@ h1 em{font-family:var(--body);font-style:italic;font-weight:500;color:var(--acce
       <h1 id="hi">Pick a course.</h1>
       <p class="lede">Each deck teaches the material, tests you on it and remembers what you keep missing. Progress is saved separately for each course.</p>
     </div>
-    <p class="note" id="guestNote" hidden>You're studying as a guest, so progress stays in this browser. <a href="/login#signup">Create a free account</a> with your @mylaurier.ca, @wlu.ca or @uwaterloo.ca email to keep it on every device.</p>
+    <p class="note" id="guestNote" hidden>You're studying as a guest, so progress stays in this browser. <a href="/login?next=/courses#signup">Create a free account</a> with your @mylaurier.ca, @wlu.ca or @uwaterloo.ca email to keep it on every device.</p>
     <div class="grid" id="grid"></div>
     <p class="fine">Study Deck is a student-made study tool and is not affiliated with Wilfrid Laurier University or the University of Waterloo. Always check exam details on your course page.</p>
   </main>
@@ -127,7 +127,7 @@ function render(user,courses){
 }
 function renderAcct(user){
   const a=$("acct");
-  if(!user){a.innerHTML=`<span>Guest</span><a class="btn" href="/login">Log in or sign up</a>`;return}
+  if(!user){a.innerHTML=`<span>Guest</span><a class="btn" href="/login?next=/courses">Log in or sign up</a>`;return}
   a.innerHTML=`<span><b>${esc(user.name)}</b></span><button class="btn" type="button" id="logout">Log out</button>`;
   $("logout").onclick=async()=>{
     const b=$("logout");b.disabled=true;b.textContent="Logging out…";
@@ -140,7 +140,7 @@ function renderAcct(user){
 (async function boot(){
   let r=null;
   try{r=await fetch("/api/me?summary=1",{credentials:"same-origin",cache:"no-store"})}catch(e){}
-  if(r&&r.status===401&&!ls.get("sd-guest")&&!ls.get("bu111-guest")){location.replace("/login");return}
+  if(r&&r.status===401&&!ls.get("sd-guest")&&!ls.get("bu111-guest")){location.replace("/login?next="+(location.pathname==="/courses"?"/courses":"/"));return}
   let user=null,courses={};
   if(r&&r.ok){const j=await r.json();user=j.user;courses=j.courses||{}}
   renderAcct(user); render(user,courses);
