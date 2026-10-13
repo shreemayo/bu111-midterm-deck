@@ -2009,7 +2009,7 @@ if(!$("paneProgress").hidden) renderProgress();
   function renderChip(){
     const slot=document.getElementById("acctSlot"); if(!slot) return;
     if(user){
-      slot.innerHTML=`<a class="btn" href="/">All courses</a><span><b>${esc(user.name)}</b></span><span class="sync ok">Saved</span><button class="btn" type="button" id="logoutBtn">Log out</button>`;
+      slot.innerHTML=`<a class="btn" href="/courses">All courses</a><span><b>${esc(user.name)}</b></span><span class="sync ok">Saved</span><button class="btn" type="button" id="logoutBtn">Log out</button>`;
       setState(state);
       document.getElementById("logoutBtn").onclick=async()=>{
         const b=document.getElementById("logoutBtn"); b.disabled=true; b.textContent="Logging out…";
@@ -2017,7 +2017,7 @@ if(!$("paneProgress").hidden) renderProgress();
         clearLocal(); ls.del("bu111-uid"); location.replace("/login");
       };
     } else {
-      slot.innerHTML=`<a class="btn" href="/">All courses</a><span>Guest</span><a class="btn" href="/login?next=/bu111">Log in or sign up</a>`;
+      slot.innerHTML=`<a class="btn" href="/courses">All courses</a><span>Guest</span><a class="btn" href="/login?next=/bu111">Log in or sign up</a>`;
     }
   }
   window.BU_renderAcct=el=>{
