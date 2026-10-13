@@ -15,7 +15,7 @@ export default route(['POST'], async req => {
     const name = rows[0].name.split(' ')[0];
     await sendMail({
       to: email,
-      subject: 'Reset your BU111 Midterm Deck password',
+      subject: 'Reset your Study Deck password',
       text: `Hi ${name},\n\nUse this link to choose a new password. It works once and expires in an hour:\n${link}\n\nIf you didn't ask for this, you can ignore this email.`,
       html: `<p>Hi ${name.replace(/[<>&]/g, '')},</p><p>Use this link to choose a new password. It works once and expires in an hour:</p><p><a href="${link}">Reset my password</a></p><p>If you didn't ask for this, you can ignore this email.</p>`
     });

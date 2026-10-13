@@ -1,6 +1,11 @@
-# BU111 Midterm Deck
+# Study Deck
 
-Study notes with the course diagrams built in, flashcards, a multiple-choice bank, short-answer practice and a progress dashboard. People can sign up, their progress saves to their account, and the deck adapts to what each person keeps missing.
+Course study decks for Laurier and Waterloo students under one account:
+
+- **BU111** (Laurier) at `/bu111`: study notes with the course diagrams built in, flashcards, a multiple-choice bank, short-answer practice and a progress dashboard that adapts to what each person keeps missing.
+- **MATH 135** (Waterloo) at `/math135`: lessons that teach every midterm topic from zero, 250+ practice questions with full solutions and marking checklists, two timed mock midterms, flashcards, and a "Mark with AI" prompt people paste into their own AI chat.
+
+`/` is the course picker, and `/login` is the shared login and sign-up page. Anyone with an `@mylaurier.ca`, `@wlu.ca` or `@uwaterloo.ca` email can sign up, and each course keeps its own progress under the same account.
 
 ## Deploy on Vercel (about 5 minutes)
 
@@ -28,11 +33,11 @@ Set these under **Settings → Environment Variables**, then redeploy.
 
 | Name | What it does | Default |
 |---|---|---|
-| `ALLOWED_EMAIL_DOMAINS` | Comma-separated email domains allowed to sign up. Use `*` to let anyone sign up. | `mylaurier.ca,wlu.ca` |
+| `ALLOWED_EMAIL_DOMAINS` | Comma-separated email domains allowed to sign up. Use `*` to let anyone sign up. If you set this, include `uwaterloo.ca` so Waterloo students can join. | `mylaurier.ca,wlu.ca,uwaterloo.ca` |
 | `AUTH_SECRET` | Key used to sign login sessions. If unset, one is derived from the database URL. Changing it logs everyone out. | derived |
 | `SMTP_USER` / `SMTP_PASS` | The email account that sends password reset links. For Gmail, use the address and a 16-character app password (Google Account → Security → 2-Step Verification → App passwords). | not set |
 | `SMTP_HOST` / `SMTP_PORT` | Only needed for a non-Gmail SMTP server. | `smtp.gmail.com` / `465` |
-| `MAIL_FROM` | Sender shown on reset emails. | `BU111 Midterm Deck <SMTP_USER>` |
+| `MAIL_FROM` | Sender shown on reset emails. | `Study Deck <SMTP_USER>` |
 | `RESEND_API_KEY` | Use Resend instead of SMTP (needs a domain verified in Resend). | not set |
 | `ANTHROPIC_API_KEY` | Turns on AI marking for short answers ("Mark my answer"). Without it, people get the built-in keyword check. | not set |
 | `MARK_MODEL` | Claude model used for AI marking. | `claude-haiku-4-5-20251001` |
@@ -40,16 +45,23 @@ Set these under **Settings → Environment Variables**, then redeploy.
 
 ## How it works
 
-- **Pages:** `index.html` is the deck; `login.html` is the login and sign-up page. Visitors without a session are sent to `/login`, where they can also continue as a guest (progress then stays in that browser only).
-- **API** (`/api`, Vercel serverless functions): `signup`, `login`, `logout`, `forgot` (emails a reset link), `reset` (sets a new password from the link), `account` (change password), `me` (current user and saved progress), `progress` (save), `stats` (pooled answer counts), `mark` (AI marking), `config` (allowed domains).
-- **Storage:** Neon Postgres: `bu_users` (name, email, bcrypt password hash), `bu_progress` (one JSON document of study progress per user), `bu_qstats` (anonymous right/wrong totals per multiple-choice question), `bu_tokens` (hashed one-time reset links), `bu_limits` (rate-limit log) and `bu_usage` (daily AI marking counts).
+- **Pages:** `index.html` is the course picker, `bu111.html` and `math135.html` are the course decks (served at `/bu111` and `/math135`), and `login.html` is the login and sign-up page. Visitors without a session are sent to `/login?next=<page>` and come back to that page after logging in. They can also continue as a guest (progress then stays in that browser only).
+- **MATH 135 source:** `math135.html` is built from the files in `src/math135/` (lessons, questions, solutions and the deck engine). Edit those, then run `python3 src/math135/build.py` and commit the new `math135.html`. `src/` is not deployed (see `.vercelignore`).
+- **API** (`/api`, Vercel serverless functions): `signup`, `login`, `logout`, `forgot` (emails a reset link), `reset` (sets a new password from the link), `account` (change password), `me` (current user and saved progress; `?course=math135` for another course, `?summary=1` for the course picker), `progress` (save; `?course=` as above), `stats` (pooled answer counts), `mark` (AI marking), `config` (allowed domains).
+- **Storage:** Neon Postgres: `bu_users` (name, email, bcrypt password hash), `bu_progress` (one JSON document of BU111 progress per user, unchanged so existing accounts carry over), `sd_progress` (one JSON document per user per other course), `bu_qstats` (anonymous right/wrong totals per multiple-choice question), `bu_tokens` (hashed one-time reset links), `bu_limits` (rate-limit log) and `bu_usage` (daily AI marking counts).
 - **Forgotten passwords:** "Forgot password?" emails a one-time link that expires in an hour (sent through `SMTP_USER`/`SMTP_PASS` or Resend). The request always answers the same way, so it can't be used to find out who has an account. Signed-in people can change their password under Progress → Account settings.
 - **Rate limits:** stored in the database, so they apply across all server instances: 10 login attempts per email and 40 per IP per 15 minutes, 3 reset emails per address per 15 minutes, 10 sign-ups per IP per hour.
 - **Short-answer feedback:** with `ANTHROPIC_API_KEY` set, answers are marked by Claude against the model points (capped per person per day). Without it, or if the AI call fails, the keyword check scores each part by how many model points and slide terms the answer covers.
 - **Sessions:** a signed, httpOnly, SameSite=Lax cookie that lasts 30 days.
 - **Sync:** progress is merged with the account when you log in (so guest progress carries over), saved a few seconds after changes and again when the tab is closed. Logging out clears the progress cached in that browser.
 
-### How it adapts to each person
+### Adding a course
+
+1. Add the course id to `COURSES` in `api/_lib.js`.
+2. Add its page (for example `newcourse.html`, served at `/newcourse`). It saves with `PUT /api/progress?course=newcourse` and loads with `GET /api/me?course=newcourse`. Include a `sum: {ready: 0-100}` field in the saved document to show readiness on the course picker.
+3. Add a card for it to `COURSES` in `index.html`.
+
+### How BU111 adapts to each person
 
 - **Spaced review:** every flashcard has a recall level from 0 to 5. "Got it" moves it up and pushes the next review further out (10 min, 1 h, 6 h, 1 day, 3 days); "Again" drops it to 0. **Smart review** shows due cards first, then new cards from your weakest topics.
 - **Smart practice:** multiple-choice questions are picked with weights that favour ones you've never tried, ones you got wrong, topics where your mastery is low, and questions classmates commonly miss.

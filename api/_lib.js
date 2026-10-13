@@ -9,9 +9,19 @@ const DB_URL = process.env.DATABASE_URL || process.env.POSTGRES_URL || '';
 const COOKIE = 'bu111_session';
 const MAX_AGE = 60 * 60 * 24 * 30; // 30 days
 
-// Sign-ups are limited to Laurier emails unless ALLOWED_EMAIL_DOMAINS says otherwise ("*" = anyone).
-const RAW_DOMAINS = (process.env.ALLOWED_EMAIL_DOMAINS ?? 'mylaurier.ca,wlu.ca').trim();
+// Sign-ups are limited to Laurier and Waterloo emails unless ALLOWED_EMAIL_DOMAINS says otherwise ("*" = anyone).
+const RAW_DOMAINS = (process.env.ALLOWED_EMAIL_DOMAINS ?? 'mylaurier.ca,wlu.ca,uwaterloo.ca').trim();
 export const DOMAINS = RAW_DOMAINS === '*' || RAW_DOMAINS === '' ? [] : RAW_DOMAINS.split(',').map(s => s.trim().toLowerCase()).filter(Boolean);
+
+// Courses on Study Deck. BU111 keeps its original bu_progress table so existing accounts carry over untouched;
+// every other course stores one progress document per person per course in sd_progress.
+export const COURSES = ['bu111', 'math135'];
+export function courseOf(req) {
+  const raw = (req.query && req.query.course) || new URL(String(req.url || '/'), 'http://x').searchParams.get('course') || 'bu111';
+  const c = String(raw).toLowerCase();
+  if (!COURSES.includes(c)) throw new HttpError(400, 'Unknown course.');
+  return c;
+}
 
 export class HttpError extends Error {
   constructor(status, message) { super(message); this.status = status; }
@@ -38,6 +48,9 @@ export function db() {
       await run(`CREATE TABLE IF NOT EXISTS bu_progress (
         user_id BIGINT PRIMARY KEY REFERENCES bu_users(id) ON DELETE CASCADE,
         data JSONB NOT NULL DEFAULT '{}'::jsonb, updated_at TIMESTAMPTZ NOT NULL DEFAULT now())`);
+      await run(`CREATE TABLE IF NOT EXISTS sd_progress (
+        user_id BIGINT NOT NULL REFERENCES bu_users(id) ON DELETE CASCADE, course TEXT NOT NULL,
+        data JSONB NOT NULL DEFAULT '{}'::jsonb, updated_at TIMESTAMPTZ NOT NULL DEFAULT now(), PRIMARY KEY (user_id, course))`);
       await run(`CREATE TABLE IF NOT EXISTS bu_qstats (
         qid TEXT PRIMARY KEY, attempts INTEGER NOT NULL DEFAULT 0, wrong INTEGER NOT NULL DEFAULT 0)`);
       await run(`CREATE TABLE IF NOT EXISTS bu_limits (k TEXT NOT NULL, at BIGINT NOT NULL)`);
@@ -91,7 +104,10 @@ export function cleanEmail(e) {
 export function checkDomain(email) {
   if (!DOMAINS.length) return;
   const dom = email.split('@')[1];
-  if (!DOMAINS.includes(dom)) throw new HttpError(403, `Sign-up is limited to ${DOMAINS.map(d => '@' + d).join(' or ')} emails.`);
+  if (!DOMAINS.includes(dom)) {
+    const ds = DOMAINS.map(d => '@' + d);
+    throw new HttpError(403, `Sign-up is limited to ${ds.length > 1 ? ds.slice(0, -1).join(', ') + ' or ' + ds[ds.length - 1] : ds[0]} emails.`);
+  }
 }
 export function body(req) {
   if (req.body && typeof req.body === 'object') return req.body;
@@ -116,11 +132,11 @@ export function setMailer(fn) { mailer = fn; }
 export const mailReady = () => !!(mailer || process.env.RESEND_API_KEY || (process.env.SMTP_USER && process.env.SMTP_PASS));
 export async function sendMail({ to, subject, text, html }) {
   if (mailer) return mailer({ to, subject, text, html });
-  const from = process.env.MAIL_FROM || (process.env.SMTP_USER ? `BU111 Midterm Deck <${process.env.SMTP_USER}>` : '');
+  const from = process.env.MAIL_FROM || (process.env.SMTP_USER ? `Study Deck <${process.env.SMTP_USER}>` : '');
   if (process.env.RESEND_API_KEY) {
     const r = await fetch('https://api.resend.com/emails', {
       method: 'POST', headers: { 'content-type': 'application/json', authorization: `Bearer ${process.env.RESEND_API_KEY}` },
-      body: JSON.stringify({ from: from || 'BU111 Midterm Deck <onboarding@resend.dev>', to: [to], subject, text, html })
+      body: JSON.stringify({ from: from || 'Study Deck <onboarding@resend.dev>', to: [to], subject, text, html })
     });
     if (!r.ok) throw new Error('resend ' + r.status + ' ' + await r.text());
     return;
