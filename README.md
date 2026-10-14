@@ -41,13 +41,14 @@ Set these under **Settings → Environment Variables**, then redeploy.
 | `RESEND_API_KEY` | Use Resend instead of SMTP (needs a domain verified in Resend). | not set |
 | `ANTHROPIC_API_KEY` | Turns on AI marking for short answers ("Mark my answer"). Without it, people get the built-in keyword check. | not set |
 | `MARK_MODEL` | Claude model used for AI marking. | `claude-haiku-4-5-20251001` |
+| `ADMIN_EMAILS` | Site owners: can see user counts and the Course requests panel (comma-separated). | `kuru3516@mylaurier.ca` |
 | `MARK_DAILY_LIMIT` | AI markings each person can use per day (keeps API costs predictable). | `25` |
 
 ## How it works
 
 - **Pages:** `index.html` is the course picker, `bu111.html` and `math135.html` are the course decks (served at `/bu111` and `/math135`), and `login.html` is the login and sign-up page. Visitors without a session are sent to `/login?next=<page>` and come back to that page after logging in. They can also continue as a guest (progress then stays in that browser only).
 - **MATH 135 source:** `math135.html` is built from the files in `src/math135/` (lessons, questions, solutions and the deck engine). Edit those, then run `python3 src/math135/build.py` and commit the new `math135.html`. `src/` is not deployed (see `.vercelignore`).
-- **API** (`/api`, Vercel serverless functions): `signup`, `login`, `logout`, `forgot` (emails a reset link), `reset` (sets a new password from the link), `account` (change password), `me` (current user and saved progress; `?course=math135` for another course, `?summary=1` for the course picker), `progress` (save; `?course=` as above), `stats` (pooled answer counts), `mark` (AI marking), `config` (allowed domains).
+- **API** (`/api`, Vercel serverless functions): `suggest` (course suggestions and votes), `signup`, `login`, `logout`, `forgot` (emails a reset link), `reset` (sets a new password from the link), `account` (change password), `me` (current user and saved progress; `?course=math135` for another course, `?summary=1` for the course picker), `progress` (save; `?course=` as above), `stats` (pooled answer counts), `mark` (AI marking), `config` (allowed domains).
 - **Storage:** Neon Postgres: `bu_users` (name, email, bcrypt password hash), `bu_progress` (one JSON document of BU111 progress per user, unchanged so existing accounts carry over), `sd_progress` (one JSON document per user per other course), `bu_qstats` (anonymous right/wrong totals per multiple-choice question), `bu_tokens` (hashed one-time reset links), `bu_limits` (rate-limit log) and `bu_usage` (daily AI marking counts).
 - **Forgotten passwords:** "Forgot password?" emails a one-time link that expires in an hour (sent through `SMTP_USER`/`SMTP_PASS` or Resend). The request always answers the same way, so it can't be used to find out who has an account. Signed-in people can change their password under Progress → Account settings.
 - **Rate limits:** stored in the database, so they apply across all server instances: 10 login attempts per email and 40 per IP per 15 minutes, 3 reset emails per address per 15 minutes, 10 sign-ups per IP per hour.
@@ -59,7 +60,12 @@ Set these under **Settings → Environment Variables**, then redeploy.
 
 1. Add the course id to `COURSES` in `api/_lib.js`.
 2. Add its page (for example `newcourse.html`, served at `/newcourse`). It saves with `PUT /api/progress?course=newcourse` and loads with `GET /api/me?course=newcourse`. Include a `sum: {ready: 0-100}` field in the saved document to show readiness on the course picker.
-3. Add a card for it to `COURSES` in `index.html`.
+3. Add it to `courses.js`. That adds its card to the course picker and its exam to the login page countdown.
+4. Add it to `LIVE` in `api/suggest.js`, so people can't request a course that's already here.
+
+### Course suggestions
+
+The course picker ends with a "Suggest a course" card. Signed-in people suggest a course (code, school, optional note) or tap **Me too** on one of the most requested courses, so each person counts once per course. Site owners (`ADMIN_EMAILS`) also see a "Course requests" panel with every request and note. Stored in `sd_suggest` and `sd_suggest_votes`.
 
 ### How BU111 adapts to each person
 

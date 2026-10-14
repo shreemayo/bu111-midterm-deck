@@ -32,6 +32,7 @@ h1{font-size:clamp(34px,5.4vw,52px);line-height:1.04;margin:10px 0 14px;letter-s
 h1 em{font-family:var(--body);font-style:italic;font-weight:500;color:var(--accent)}
 .lede{font-family:var(--body);font-size:19px;line-height:1.5;margin:0 0 22px;max-width:46ch}
 .feats{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;max-width:520px}
+.feats li:only-child{grid-column:1/-1}
 .feats li{border-top:2px solid var(--accent);padding-top:8px;font-size:14px;color:var(--muted)}
 .feats b{display:block;color:var(--ink);font-size:15px}
 .card{background:var(--surface);border:1px solid var(--rule);border-radius:14px;padding:26px;box-shadow:0 18px 40px -28px rgba(40,20,70,.45);display:flex;flex-direction:column;gap:16px}
@@ -70,10 +71,8 @@ button:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
   <section>
     <span class="eyebrow">Study Deck · Laurier + Waterloo<span class="cd" id="cd"></span></span>
     <h1>Study for your midterms <em>with a plan.</em></h1>
-    <p class="lede">One account for every course deck: lessons built from the course material, practice that brings back what you keep missing, and progress that follows you to any device.</p>
+    <p class="lede">Notes built from the course material, practice that targets what you keep missing, and progress saved to every device.</p>
     <ul class="feats">
-      <li><b>BU111 · Laurier</b>Study notes with 12 course diagrams, 174 flashcards, 87 multiple choice, short-answer practice</li>
-      <li><b>MATH 135 · Waterloo</b>Learn every topic from zero, 250+ practice questions with full solutions, 2 timed mock midterms</li>
       <li><b>One login</b>Sign up with your @mylaurier.ca, @wlu.ca or @uwaterloo.ca email</li>
       <li><b>Progress per course</b>Readiness by topic and what to study next</li>
     </ul>
@@ -98,9 +97,10 @@ button:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
     </form>
     <div class="or" id="or">or</div>
     <button class="guest" id="guest" type="button">Continue without an account</button>
-    <p class="fine">Without an account, progress stays in this browser only. With one, we store your name, email, a hashed password and your study progress for each course. In BU111, right and wrong answer counts are pooled anonymously to show which questions classmates miss most.</p>
+    <p class="fine">Without an account, progress stays in this browser. With one, we save your name, email and study progress.</p>
   </section>
 </main>
+<script src="/courses.js"></script>
 <script>
 const $=id=>document.getElementById(id);
 const params=new URLSearchParams(location.search), resetToken=params.get("reset");
@@ -152,8 +152,8 @@ $("guest").onclick=()=>{try{localStorage.setItem("sd-guest","1");localStorage.se
 if(!resetToken) fetch("/api/me",{credentials:"same-origin"}).then(r=>{if(r.ok) location.replace(NEXT)}).catch(()=>{});
 fetch("/api/config").then(r=>r.ok?r.json():null).then(c=>{if(c&&c.domains&&c.domains.length){const ds=c.domains.map(d=>"@"+d);$("domHint").textContent="Use your "+(ds.length>1?ds.slice(0,-1).join(", ")+" or "+ds[ds.length-1]:ds[0])+" email."; if(mode==="signup") $("domHint").hidden=false}}).catch(()=>{});
 if(resetToken) setMode("newpw"); else if(location.hash==="#signup") setMode("signup");
-// Countdown to the next midterm on the site.
-(function cd(){const exams=[["MATH 135",Date.UTC(2026,9,21,23,0,0)]].filter(e=>e[1]>Date.now());if(!exams.length)return;const [n,t]=exams[0],h=Math.floor((t-Date.now())/36e5),d=Math.floor(h/24);$("cd").textContent=n+" midterm "+(d>=1?`in ${d} day${d>1?"s":""}`:`in ${h} h`)})();
+// Countdown to the soonest upcoming midterm among the courses in courses.js.
+(function cd(){const exams=(window.SD_COURSES||[]).filter(c=>c.exam>Date.now()).sort((a,b)=>a.exam-b.exam);if(!exams.length)return;const c=exams[0],h=Math.floor((c.exam-Date.now())/36e5),d=Math.floor(h/24);$("cd").textContent=c.code+" midterm "+(d>=1?`in ${d} day${d>1?"s":""}`:`in ${h} h`)})();
 </script>
 </body>
 </html>

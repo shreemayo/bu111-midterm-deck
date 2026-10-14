@@ -16,6 +16,9 @@ export const DOMAINS = RAW_DOMAINS === '*' || RAW_DOMAINS === '' ? [] : RAW_DOMA
 // Courses on Study Deck. BU111 keeps its original bu_progress table so existing accounts carry over untouched;
 // every other course stores one progress document per person per course in sd_progress.
 export const COURSES = ['bu111', 'math135'];
+
+// Site owners: can see user counts and everyone's course suggestions (comma-separated emails).
+export const ADMINS = (process.env.ADMIN_EMAILS || 'kuru3516@mylaurier.ca').toLowerCase().split(',').map(s => s.trim()).filter(Boolean);
 export function courseOf(req) {
   const raw = (req.query && req.query.course) || new URL(String(req.url || '/'), 'http://x').searchParams.get('course') || 'bu111';
   const c = String(raw).toLowerCase();
@@ -51,6 +54,12 @@ export function db() {
       await run(`CREATE TABLE IF NOT EXISTS sd_progress (
         user_id BIGINT NOT NULL REFERENCES bu_users(id) ON DELETE CASCADE, course TEXT NOT NULL,
         data JSONB NOT NULL DEFAULT '{}'::jsonb, updated_at TIMESTAMPTZ NOT NULL DEFAULT now(), PRIMARY KEY (user_id, course))`);
+      await run(`CREATE TABLE IF NOT EXISTS sd_suggest (
+        id BIGSERIAL PRIMARY KEY, key TEXT UNIQUE NOT NULL, code TEXT NOT NULL, school TEXT NOT NULL,
+        created_by BIGINT, created_at TIMESTAMPTZ NOT NULL DEFAULT now())`);
+      await run(`CREATE TABLE IF NOT EXISTS sd_suggest_votes (
+        suggest_id BIGINT NOT NULL REFERENCES sd_suggest(id) ON DELETE CASCADE, user_id BIGINT NOT NULL REFERENCES bu_users(id) ON DELETE CASCADE,
+        note TEXT, created_at TIMESTAMPTZ NOT NULL DEFAULT now(), PRIMARY KEY (suggest_id, user_id))`);
       await run(`CREATE TABLE IF NOT EXISTS bu_qstats (
         qid TEXT PRIMARY KEY, attempts INTEGER NOT NULL DEFAULT 0, wrong INTEGER NOT NULL DEFAULT 0)`);
       await run(`CREATE TABLE IF NOT EXISTS bu_limits (k TEXT NOT NULL, at BIGINT NOT NULL)`);

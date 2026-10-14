@@ -64,6 +64,40 @@ h1 em{font-family:var(--body);font-style:italic;font-weight:500;color:var(--acce
 .c-foot{margin-top:auto}
 .c-foot .btn{width:100%;justify-content:center;padding:12px;font-size:15px}
 .fine{margin:0;font-size:12.5px;color:var(--muted);max-width:70ch}
+/* Suggest a course: the last card in the grid */
+.course.suggest{grid-column:1/-1;background:var(--gold-soft);border-style:dashed;border-color:color-mix(in srgb,var(--gold) 60%,var(--rule));box-shadow:none}
+.s-grid{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,.9fr);gap:28px}
+.s-left{display:flex;flex-direction:column;gap:14px}
+.s-title{font-size:23px;line-height:1.15}
+.s-form{display:flex;flex-direction:column;gap:10px}
+.s-row{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:10px}
+.s-form label{display:flex;flex-direction:column;gap:4px;font-size:12.5px;font-weight:600}
+.s-form input,.s-form select,.s-form textarea{font:inherit;font-size:15px;padding:9px 10px;border:1px solid var(--rule);border-radius:8px;background:var(--surface);color:var(--ink);width:100%}
+.s-form input:focus,.s-form select:focus,.s-form textarea:focus{outline:2px solid var(--accent);outline-offset:1px;border-color:transparent}
+.s-form textarea{resize:vertical;min-height:58px}
+.s-form .btn{align-self:flex-start}
+.opt{font-weight:400;color:var(--muted)}
+.s-msg{margin:0;font-size:13.5px}.s-msg:empty{display:none}.s-msg.ok{color:var(--good)}.s-msg.err{color:var(--again)}
+.s-top{border-left:1px solid color-mix(in srgb,var(--gold) 45%,var(--rule));padding-left:24px;display:flex;flex-direction:column;gap:8px}
+.s-h{font-size:11.5px;letter-spacing:.12em;text-transform:uppercase;font-weight:700;color:var(--muted)}
+.s-list{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:6px}
+.s-list li{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:10px;align-items:center;font-size:14px}
+.s-list .empty{display:block;color:var(--muted);font-size:13.5px}
+.s-votes{font-variant-numeric:tabular-nums;color:var(--muted);font-size:13px;white-space:nowrap}
+.s-me{padding:5px 10px;font-size:12.5px}
+.s-me:disabled{opacity:.7;cursor:default}
+/* Site owner's view of every request */
+.admin{background:var(--surface);border:1px solid var(--rule);border-radius:14px;padding:18px 20px;display:flex;flex-direction:column;gap:12px}
+.a-head{display:flex;align-items:baseline;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.admin h2{margin:0;font-size:18px}
+.a-item{border-top:1px solid var(--rule);padding-top:10px;display:flex;flex-direction:column;gap:4px}
+.a-item:first-child{border-top:0;padding-top:0}
+.a-top{display:flex;gap:10px;align-items:baseline;flex-wrap:wrap;font-size:14.5px}
+.a-top .s-votes{margin-left:auto}
+.a-notes{margin:0;padding-left:18px;font-size:13.5px;color:var(--muted)}
+.a-notes b{color:var(--ink);font-weight:600}
+@media (max-width:760px){.s-grid{grid-template-columns:1fr;gap:16px}.s-top{border-left:0;padding-left:0;border-top:1px solid color-mix(in srgb,var(--gold) 45%,var(--rule));padding-top:12px}}
+@media (max-width:420px){.s-row{grid-template-columns:1fr}}
 .boot{min-height:60vh;display:grid;place-items:center;color:var(--muted)}
 @media (max-width:760px){.grid{grid-template-columns:1fr}}
 @media (prefers-reduced-motion:reduce){.meter i{transition:none}}
@@ -78,24 +112,22 @@ h1 em{font-family:var(--body);font-style:italic;font-weight:500;color:var(--acce
   <div class="boot" id="boot">Loading your courses…</div>
   <main id="main" hidden>
     <div class="hello">
-      <span class="eyebrow">Laurier + Waterloo</span>
+      <span class="eyebrow">Your courses</span>
       <h1 id="hi">Pick a course.</h1>
-      <p class="lede">Each deck teaches the material, tests you on it and remembers what you keep missing. Progress is saved separately for each course.</p>
+      <p class="lede">Each course saves its own progress.</p>
     </div>
-    <p class="note" id="guestNote" hidden>You're studying as a guest, so progress stays in this browser. <a href="/login?next=/courses#signup">Create a free account</a> with your @mylaurier.ca, @wlu.ca or @uwaterloo.ca email to keep it on every device.</p>
+    <p class="note" id="guestNote" hidden>You're studying as a guest, so progress stays in this browser. <a href="/login?next=/courses#signup">Create a free account</a> to keep it.</p>
     <div class="grid" id="grid"></div>
-    <p class="fine">Study Deck is a student-made study tool and is not affiliated with Wilfrid Laurier University or the University of Waterloo. Always check exam details on your course page.</p>
+    <section class="admin" id="adminPanel" hidden>
+      <div class="a-head"><h2>Course requests</h2><span class="fine">Only you can see this panel.</span></div>
+      <div id="adminList"></div>
+    </section>
+    <p class="fine">Study Deck is student-made and not affiliated with Laurier or Waterloo. Check exam details on your course page.</p>
   </main>
 </div>
+<script src="/courses.js"></script>
 <script>
-const COURSES=[
-  {id:"math135",href:"/math135",school:"University of Waterloo",code:"MATH 135",name:"Algebra for Honours Mathematics",
-   exam:Date.UTC(2026,9,21,23,0,0),examText:"Midterm Wed Oct 21 · 7:00 to 8:50 pm",
-   inside:["11 topics from zero","250+ practice questions","2 mock midterms","AI marking prompts"]},
-  {id:"bu111",href:"/bu111",school:"Wilfrid Laurier University",code:"BU111",name:"Understanding the Business Environment",
-   exam:Date.UTC(2026,9,9,20,0,0),examText:"Midterm Fri Oct 9 · 4:00 to 5:30 pm",
-   inside:["Study notes + 12 diagrams","174 flashcards","87 multiple choice","Short answers"]}
-];
+const COURSES=window.SD_COURSES||[];
 const $=id=>document.getElementById(id);
 const esc=s=>String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;");
 const ls={get:k=>{try{return localStorage.getItem(k)}catch(e){return null}},del:k=>{try{localStorage.removeItem(k)}catch(e){}}};
@@ -123,7 +155,61 @@ function render(user,courses){
       <ul class="inside">${c.inside.map(x=>`<li>${esc(x)}</li>`).join("")}</ul>
       ${prog}
       <div class="c-foot"><a class="btn${c.id===nextId?" primary":""}" href="${c.href}">${p?"Continue":"Open"} ${esc(c.code)} →</a></div>
-    </article>`}).join("");
+    </article>`}).join("")+suggestCard(user);
+  if(user) wireSuggest(user);
+}
+
+/* ---- Suggest a course ---- */
+function suggestCard(user){
+  const head=`<div><div class="school">Suggest a course</div><div class="code s-title">Don't see your course?</div><p class="cname">Tell us what to build next.</p></div>`;
+  if(!user) return `<article class="course suggest">${head}<div class="c-foot"><a class="btn" href="/login?next=/courses#signup">Log in to suggest a course</a></div></article>`;
+  const dom=(user.email.split("@")[1]||"").toLowerCase();
+  const mine=dom==="uwaterloo.ca"?"Waterloo":/^(mylaurier|wlu)\.ca$/.test(dom)?"Laurier":"Other";
+  return `<article class="course suggest" id="suggestCard"><div class="s-grid"><div class="s-left">${head}
+    <form class="s-form" id="sForm" novalidate>
+      <div class="s-row"><label>Course code<input id="sCode" maxlength="14" placeholder="e.g. ECON 101" autocomplete="off" required></label>
+      <label>School<select id="sSchool">${["Waterloo","Laurier","Other"].map(x=>`<option${x===mine?" selected":""}>${x}</option>`).join("")}</select></label></div>
+      <label><span>Note <span class="opt">(optional)</span></span><textarea id="sNote" maxlength="300" rows="2" placeholder="Exam date, what you'd want in it"></textarea></label>
+      <button class="btn primary" type="submit" id="sBtn">Suggest course</button>
+      <p class="s-msg" id="sMsg" role="status"></p>
+    </form></div>
+    <div class="s-top"><div class="s-h">Most requested</div><ol class="s-list" id="sTop"><li class="empty">Loading…</li></ol></div></div>
+  </article>`;
+}
+function renderTop(list){
+  const el=$("sTop"); if(!el) return;
+  if(!list.length){el.innerHTML=`<li class="empty">No requests yet. Be the first.</li>`;return}
+  el.innerHTML=list.map(t=>`<li><span><b>${esc(t.code)}</b> · ${esc(t.school)}</span><span class="s-votes">${t.votes} ${t.votes===1?"request":"requests"}</span>
+    <button class="btn s-me" type="button" data-id="${esc(t.id)}"${t.mine?" disabled":""}>${t.mine?"✓ Asked":"Me too"}</button></li>`).join("");
+  el.querySelectorAll("[data-id]:not([disabled])").forEach(b=>b.onclick=()=>send({id:b.dataset.id},b));
+}
+async function send(payload,btn){
+  const msg=$("sMsg"); if(btn){btn.disabled=true}
+  try{
+    const r=await fetch("/api/suggest",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify(payload),credentials:"same-origin"});
+    const j=await r.json().catch(()=>({}));
+    if(!r.ok) throw new Error(j.error||"That didn't work. Try again.");
+    renderTop(j.top||[]); return true;
+  }catch(e){msg.className="s-msg err";msg.textContent=e.message==="Failed to fetch"?"Couldn't reach the server. Try again.":e.message;if(btn)btn.disabled=false;return false}
+}
+function wireSuggest(user){
+  fetch("/api/suggest",{credentials:"same-origin",cache:"no-store"}).then(r=>r.ok?r.json():{top:[]}).then(j=>renderTop(j.top||[])).catch(()=>renderTop([]));
+  $("sForm").onsubmit=async e=>{
+    e.preventDefault(); const msg=$("sMsg"), btn=$("sBtn"), code=$("sCode").value.trim();
+    if(!code){msg.className="s-msg err";msg.textContent="Enter a course code.";return}
+    btn.textContent="Sending…";
+    const ok=await send({code,school:$("sSchool").value,note:$("sNote").value},btn);
+    btn.textContent="Suggest course"; btn.disabled=false;
+    if(ok){msg.className="s-msg ok";msg.textContent="Thanks, it's on the list.";$("sCode").value="";$("sNote").value="";if(!$("adminPanel").hidden)renderAdmin()}
+  };
+}
+async function renderAdmin(){
+  const r=await fetch("/api/suggest?all=1",{credentials:"same-origin",cache:"no-store"}).catch(()=>null);
+  if(!r||!r.ok) return;
+  const {suggestions}=await r.json();
+  $("adminList").innerHTML=suggestions.length?suggestions.map(s=>`<div class="a-item"><div class="a-top"><b>${esc(s.code)}</b><span>${esc(s.school)}</span><span class="s-votes">${s.votes} ${s.votes===1?"request":"requests"}</span></div>
+    ${s.notes.length?`<ul class="a-notes">${s.notes.map(n=>`<li><b>${esc(n.name)}:</b> ${esc(n.note)}</li>`).join("")}</ul>`:""}</div>`).join(""):`<p class="fine">No requests yet.</p>`;
+  $("adminPanel").hidden=false;
 }
 function renderAcct(user){
   const a=$("acct");
@@ -142,8 +228,10 @@ function renderAcct(user){
   try{r=await fetch("/api/me?summary=1",{credentials:"same-origin",cache:"no-store"})}catch(e){}
   if(r&&r.status===401&&!ls.get("sd-guest")&&!ls.get("bu111-guest")){location.replace("/login?next="+(location.pathname==="/courses"?"/courses":"/"));return}
   let user=null,courses={};
-  if(r&&r.ok){const j=await r.json();user=j.user;courses=j.courses||{}}
+  let admin=false;
+  if(r&&r.ok){const j=await r.json();user=j.user;courses=j.courses||{};admin=!!j.admin}
   renderAcct(user); render(user,courses);
+  if(admin) renderAdmin();
   $("boot").hidden=true; $("main").hidden=false;
 })();
 </script>
