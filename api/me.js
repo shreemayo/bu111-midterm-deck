@@ -1,9 +1,12 @@
-import { route, db, requireUser, endSession, publicUser, courseOf, ADMINS, HttpError } from './_lib.js';
+import { route, db, requireUser, endSession, publicUser, courseOf, ADMINS, DOMAINS, HttpError } from './_lib.js';
 
 // GET /api/me                  current user + saved BU111 progress (unchanged for the BU111 deck)
 // GET /api/me?course=math135   current user + saved progress for that course
+// GET /api/me?config=1         sign-up email domains (public)
 // GET /api/me?summary=1        current user + when each course was last studied and its readiness (for the course picker)
 export default route(['GET'], async (req, res) => {
+  // GET /api/me?config=1: which email domains can sign up (no login needed; used by the login page).
+  if (/[?&]config=1\b/.test(String(req.url || ''))) return { domains: DOMAINS };
   const uid = await requireUser(req);
   const sql = await db();
   const users = await sql('SELECT id, email, name FROM bu_users WHERE id = $1', [uid]);
