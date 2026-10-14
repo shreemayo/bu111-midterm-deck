@@ -1,4 +1,4 @@
-import { route, db, requireUser, endSession, publicUser, courseOf, HttpError } from './_lib.js';
+import { route, db, requireUser, endSession, publicUser, courseOf, ADMINS, HttpError } from './_lib.js';
 
 // GET /api/me                  current user + saved BU111 progress (unchanged for the BU111 deck)
 // GET /api/me?course=math135   current user + saved progress for that course
@@ -16,7 +16,7 @@ export default route(['GET'], async (req, res) => {
     if (bu.length) courses.bu111 = { updated_at: bu[0].updated_at, sum: bu[0].sum || null };
     const rest = await sql(`SELECT course, updated_at, data->'sum' AS sum FROM sd_progress WHERE user_id = $1`, [uid]);
     for (const r of rest) courses[r.course] = { updated_at: r.updated_at, sum: r.sum || null };
-    return { user, courses };
+    return { user, courses, admin: ADMINS.includes(users[0].email) };
   }
 
   const course = courseOf(req);

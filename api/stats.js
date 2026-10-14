@@ -1,7 +1,4 @@
-import { route, db, requireUser, HttpError } from './_lib.js';
-
-// Site owners who can see the user count at /admin (comma-separated emails).
-const ADMINS = (process.env.ADMIN_EMAILS || 'kuru3516@mylaurier.ca').toLowerCase().split(',').map(s => s.trim()).filter(Boolean);
+import { route, db, requireUser, ADMINS, HttpError } from './_lib.js';
 
 // GET /api/stats: per-question totals across all users (signed-in users only, questions with 5+ attempts).
 // GET /api/stats?count=1: user totals, for site owners only.
