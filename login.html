@@ -150,7 +150,7 @@ $("form").addEventListener("submit",async e=>{
 });
 $("guest").onclick=()=>{try{localStorage.setItem("sd-guest","1");localStorage.setItem("bu111-guest","1")}catch(_){} location.href=NEXT};
 if(!resetToken) fetch("/api/me",{credentials:"same-origin"}).then(r=>{if(r.ok) location.replace(NEXT)}).catch(()=>{});
-fetch("/api/config").then(r=>r.ok?r.json():null).then(c=>{if(c&&c.domains&&c.domains.length){const ds=c.domains.map(d=>"@"+d);$("domHint").textContent="Use your "+(ds.length>1?ds.slice(0,-1).join(", ")+" or "+ds[ds.length-1]:ds[0])+" email."; if(mode==="signup") $("domHint").hidden=false}}).catch(()=>{});
+fetch("/api/me?config=1").then(r=>r.ok?r.json():null).then(c=>{if(c&&c.domains&&c.domains.length){const ds=c.domains.map(d=>"@"+d);$("domHint").textContent="Use your "+(ds.length>1?ds.slice(0,-1).join(", ")+" or "+ds[ds.length-1]:ds[0])+" email."; if(mode==="signup") $("domHint").hidden=false}}).catch(()=>{});
 if(resetToken) setMode("newpw"); else if(location.hash==="#signup") setMode("signup");
 // Countdown to the soonest upcoming midterm among the courses in courses.js.
 (function cd(){const exams=(window.SD_COURSES||[]).filter(c=>c.exam>Date.now()).sort((a,b)=>a.exam-b.exam);if(!exams.length)return;const c=exams[0],h=Math.floor((c.exam-Date.now())/36e5),d=Math.floor(h/24);$("cd").textContent=c.code+" midterm "+(d>=1?`in ${d} day${d>1?"s":""}`:`in ${h} h`)})();
