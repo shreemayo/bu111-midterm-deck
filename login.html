@@ -25,14 +25,19 @@
 html,body{margin:0}
 body{background:var(--bg);color:var(--ink);font-family:var(--display);font-size:15px;line-height:1.5;min-height:100vh}
 .page{max-width:1040px;margin:0 auto;padding-inline:16px;padding-block:48px 40px;display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,.9fr);gap:56px;align-items:center;min-height:100vh}
-.eyebrow{font-size:12px;letter-spacing:.12em;text-transform:uppercase;color:var(--accent);font-weight:700}
+.eyebrow{font-size:12px;letter-spacing:.12em;text-transform:uppercase;color:var(--accent);font-weight:700;display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px}
+.eyebrow .cd{margin-left:0}
 .cd{display:inline-block;margin-left:8px;padding:1px 8px;border-radius:999px;background:var(--gold-soft);color:var(--ink);font-weight:700}
 .cd:empty{display:none}
 h1{font-size:clamp(34px,5.4vw,52px);line-height:1.04;margin:10px 0 14px;letter-spacing:-.015em;text-wrap:balance}
 h1 em{font-family:var(--body);font-style:italic;font-weight:500;color:var(--accent)}
-.lede{font-family:var(--body);font-size:19px;line-height:1.5;margin:0 0 22px;max-width:46ch}
+.lede{font-family:var(--body);font-size:19px;line-height:1.5;margin:0 0 22px;max-width:46ch;text-wrap:pretty}
 .feats{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;max-width:520px}
 .feats li:only-child{grid-column:1/-1}
+.cline{margin:16px 0 0;font-size:14px;color:var(--muted);display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.cline b{color:var(--ink);font-weight:700;margin-right:2px}
+.cline .c{font-weight:600;color:var(--ink);border:1px solid var(--rule);background:var(--surface);border-radius:999px;padding:2px 10px}
+.cline i{font-style:italic;font-family:var(--body);font-size:15px}
 .feats li{border-top:2px solid var(--accent);padding-top:8px;font-size:14px;color:var(--muted)}
 .feats b{display:block;color:var(--ink);font-size:15px}
 .card{background:var(--surface);border:1px solid var(--rule);border-radius:14px;padding:26px;box-shadow:0 18px 40px -28px rgba(40,20,70,.45);display:flex;flex-direction:column;gap:16px}
@@ -69,13 +74,14 @@ button:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
 <body>
 <main class="page">
   <section>
-    <span class="eyebrow">Study Deck · Laurier + Waterloo<span class="cd" id="cd"></span></span>
+    <span class="eyebrow">Study Deck · Free for Laurier + Waterloo students<span class="cd" id="cd"></span></span>
     <h1>Study for your midterms <em>with a plan.</em></h1>
-    <p class="lede">Notes built from the course material, practice that targets what you keep missing, and progress saved to every device.</p>
+    <p class="lede">Notes built from the course material, practice that targets what you keep missing, and progress saved across devices.</p>
     <ul class="feats">
       <li><b>One login</b>Sign up with your @mylaurier.ca, @wlu.ca or @uwaterloo.ca email</li>
       <li><b>Progress per course</b>Readiness by topic and what to study next</li>
     </ul>
+    <p class="cline" id="courseLine" hidden></p>
   </section>
   <section class="card" aria-label="Account">
     <div class="tabs" role="tablist" id="tabs">
@@ -152,6 +158,8 @@ $("guest").onclick=()=>{try{localStorage.setItem("sd-guest","1");localStorage.se
 if(!resetToken) fetch("/api/me",{credentials:"same-origin"}).then(r=>{if(r.ok) location.replace(NEXT)}).catch(()=>{});
 fetch("/api/me?config=1").then(r=>r.ok?r.json():null).then(c=>{if(c&&c.domains&&c.domains.length){const ds=c.domains.map(d=>"@"+d);$("domHint").textContent="Use your "+(ds.length>1?ds.slice(0,-1).join(", ")+" or "+ds[ds.length-1]:ds[0])+" email."; if(mode==="signup") $("domHint").hidden=false}}).catch(()=>{});
 if(resetToken) setMode("newpw"); else if(location.hash==="#signup") setMode("signup");
+// Courses on the site, from courses.js, so new ones appear here automatically.
+(function courses(){const cs=window.SD_COURSES||[];if(!cs.length)return;$("courseLine").innerHTML="<b>Courses:</b>"+cs.map(c=>`<span class=\"c\">${c.code.replace(/[<>&]/g,"")}</span>`).join("")+"<i>more coming</i>";$("courseLine").hidden=false})();
 // Countdown to the soonest upcoming midterm among the courses in courses.js.
 (function cd(){const exams=(window.SD_COURSES||[]).filter(c=>c.exam>Date.now()).sort((a,b)=>a.exam-b.exam);if(!exams.length)return;const c=exams[0],h=Math.floor((c.exam-Date.now())/36e5),d=Math.floor(h/24);$("cd").textContent=c.code+" midterm "+(d>=1?`in ${d} day${d>1?"s":""}`:`in ${h} h`)})();
 </script>
