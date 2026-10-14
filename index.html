@@ -90,6 +90,14 @@ h1 em{font-family:var(--body);font-style:italic;font-weight:500;color:var(--acce
 .admin{background:var(--surface);border:1px solid var(--rule);border-radius:14px;padding:18px 20px;display:flex;flex-direction:column;gap:12px}
 .a-head{display:flex;align-items:baseline;justify-content:space-between;gap:10px;flex-wrap:wrap}
 .admin h2{margin:0;font-size:18px}
+.admin h2.a-sub{margin-top:6px}
+.u-stats{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
+.u-stat{border:1px solid var(--rule);border-radius:10px;padding:10px 12px;display:flex;flex-direction:column;gap:2px;min-width:0}
+.u-stat b{font-size:24px;font-variant-numeric:tabular-nums;line-height:1.1}
+.u-stat span{font-size:12.5px;color:var(--muted)}
+.u-split{grid-column:1/-1;font-size:13.5px;color:var(--muted);display:flex;flex-wrap:wrap;gap:4px 16px}
+.u-split b{color:var(--ink);font-weight:600;font-variant-numeric:tabular-nums}
+@media (max-width:520px){.u-stats{grid-template-columns:repeat(2,1fr)}}
 .a-item{border-top:1px solid var(--rule);padding-top:10px;display:flex;flex-direction:column;gap:4px}
 .a-item:first-child{border-top:0;padding-top:0}
 .a-top{display:flex;gap:10px;align-items:baseline;flex-wrap:wrap;font-size:14.5px}
@@ -119,7 +127,9 @@ h1 em{font-family:var(--body);font-style:italic;font-weight:500;color:var(--acce
     <p class="note" id="guestNote" hidden>You're studying as a guest, so progress stays in this browser. <a href="/login?next=/courses#signup">Create a free account</a> to keep it.</p>
     <div class="grid" id="grid"></div>
     <section class="admin" id="adminPanel" hidden>
-      <div class="a-head"><h2>Course requests</h2><span class="fine">Only you can see this panel.</span></div>
+      <div class="a-head"><h2>Users</h2><span class="fine">Only you can see this panel.</span></div>
+      <div class="u-stats" id="userStats"></div>
+      <h2 class="a-sub">Course requests</h2>
       <div id="adminList"></div>
     </section>
     <p class="fine">Study Deck is student-made and not affiliated with Laurier or Waterloo. Check exam details on your course page.</p>
@@ -203,7 +213,23 @@ function wireSuggest(user){
     if(ok){msg.className="s-msg ok";msg.textContent="Thanks, it's on the list.";$("sCode").value="";$("sNote").value="";if(!$("adminPanel").hidden)renderAdmin()}
   };
 }
+async function renderUsers(){
+  const r=await fetch("/api/stats?count=1&detail=1",{credentials:"same-origin",cache:"no-store"}).catch(()=>null);
+  if(!r||!r.ok) return;
+  const s=await r.json();
+  const ago=t=>{const m=Math.round((Date.now()-new Date(t))/60000);return m<1?"just now":m<60?m+" min ago":m<1440?Math.round(m/60)+" h ago":Math.round(m/1440)+" d ago"};
+  const sch=s.schools||{},cr=s.courses||{};
+  const names={math135:"MATH 135",bu111:"BU111"};
+  $("userStats").innerHTML=
+    `<div class="u-stat"><b>${s.users}</b><span>accounts</span></div>`+
+    `<div class="u-stat"><b>${s.day}</b><span>last 24 hours</span></div>`+
+    `<div class="u-stat"><b>${s.hour}</b><span>last hour</span></div>`+
+    `<div class="u-stat"><b>${s.latest?ago(s.latest):"none"}</b><span>latest sign-up</span></div>`+
+    `<div class="u-split"><span>Laurier <b>${sch.Laurier||0}</b></span><span>Waterloo <b>${sch.Waterloo||0}</b></span>${sch.Other?`<span>Other <b>${sch.Other}</b></span>`:""}</div>`+
+    `<div class="u-split">${(window.SD_COURSES||[]).map(c=>`<span>Studied ${esc(names[c.id]||c.code)} <b>${cr[c.id]||0}</b></span>`).join("")}</div>`;
+}
 async function renderAdmin(){
+  renderUsers();
   const r=await fetch("/api/suggest?all=1",{credentials:"same-origin",cache:"no-store"}).catch(()=>null);
   if(!r||!r.ok) return;
   const {suggestions}=await r.json();
