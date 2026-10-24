@@ -8,7 +8,7 @@ src = root  # sources sit next to this script in the site repo
 dist = root / 'dist'; dist.mkdir(exist_ok=True)
 read = lambda n: (src / n).read_text()
 
-data_files = ['units_a.js', 'units_b.js', 'units_c.js', 'bank_pp1.js', 'bank_pp2.js', 'bank_more.js', 'drills.js', 'mocks.js', 'notes.js', 'features.js', 'bank_notes.js', 'bank_quiz.js', 'bank_lect.js', 'cards_more.js']
+data_files = ['units_a.js', 'units_b.js', 'units_c.js', 'bank_pp1.js', 'bank_pp2.js', 'bank_more.js', 'drills.js', 'mocks.js', 'notes.js', 'features.js', 'bank_notes.js', 'bank_quiz.js', 'bank_lect.js', 'bank_mobius.js', 'cards_more.js']
 problems = []
 for f in data_files:
     t = read(f)
