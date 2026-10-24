@@ -4,6 +4,7 @@ Course study decks for Laurier and Waterloo students under one account:
 
 - **BU111** (Laurier) at `/bu111`: study notes with the course diagrams built in, flashcards, a multiple-choice bank, short-answer practice and a progress dashboard that adapts to what each person keeps missing.
 - **MATH 135** (Waterloo) at `/math135`: lessons that teach every midterm topic from zero, 250+ practice questions with full solutions and marking checklists, two timed mock midterms, flashcards, and a "Mark with AI" prompt people paste into their own AI chat.
+- **MATH 137** (Waterloo) at `/math137`: lessons from zero through continuity (notes 2.8), 450+ exam-style questions from the course notes, quizzes, every section's lecture notes and four past midterms, two timed mocks, an N and δ checker, proof drills and flashcards.
 
 `/` is the course picker, and `/login` is the shared login and sign-up page. Anyone with an `@mylaurier.ca`, `@wlu.ca` or `@uwaterloo.ca` email can sign up, and each course keeps its own progress under the same account.
 

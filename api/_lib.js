@@ -15,7 +15,7 @@ export const DOMAINS = RAW_DOMAINS === '*' || RAW_DOMAINS === '' ? [] : RAW_DOMA
 
 // Courses on Study Deck. BU111 keeps its original bu_progress table so existing accounts carry over untouched;
 // every other course stores one progress document per person per course in sd_progress.
-export const COURSES = ['bu111', 'math135'];
+export const COURSES = ['bu111', 'math135', 'math137'];
 
 // Site owners: can see user counts and everyone's course suggestions (comma-separated emails).
 export const ADMINS = (process.env.ADMIN_EMAILS || 'kuru3516@mylaurier.ca').toLowerCase().split(',').map(s => s.trim()).filter(Boolean);
