@@ -194,13 +194,13 @@ function epsBand(el){
 
 /* ================= PRACTICE ================= */
 const PM={mode:null,f:'all',src:'all',sel:null,mix:null,mi:0,ck:0,thm:0,sp:0,df:0};
-const SRC_GROUPS=[['all','All sources'],['cn','Course notes problems'],['aq','Quizzes and practice quizzes'],['lec','Instructors\' lecture notes'],['past','Past midterms'],['orig','Deck originals']];
-const srcGroup=s=>/^Notes/.test(s)&&!/new/.test(s)?'cn':/^(Quiz|Practice)/.test(s)?'aq':/^(Bembenek|Payne|Kotecha|Garbary|Yadavalli|Valencia|Lee)/.test(s)?'lec':/^F2\d/.test(s)?'past':'orig';
+const SRC_GROUPS=[['all','All sources'],['cn','Course notes problems'],['aq','Quizzes, practice quizzes and Mobius'],['lec','Instructors\' lecture notes'],['past','Past midterms'],['orig','Deck originals']];
+const srcGroup=s=>/^Notes/.test(s)&&!/new/.test(s)?'cn':/^(Quiz|Practice|Mobius)/.test(s)?'aq':/^(Bembenek|Payne|Kotecha|Garbary|Yadavalli|Valencia|Lee)/.test(s)?'lec':/^F2\d/.test(s)?'past':'orig';
 const missCount=()=>BANK.filter(b=>S.pr[b.id]==='miss'||S.pr[b.id]==='shaky').length;
 const nRight=o=>Object.values(o).filter(x=>x===1).length;
 const FL={u:'all',src:'all',k:'all',st:'all'};
 const PAPERS=['F25','F24','F23','F22'];
-const SRC_OPTS=[['all','All sources'],['cn','Course notes problems'],['aq','Quizzes and practice quizzes'],['lec','Instructors\' lecture notes (all sections)'],['past','All past midterms'],...PAPERS.map(p=>['p:'+p,'Fall 20'+p.slice(1)+' midterm, in paper order']),['orig','Deck originals']];
+const SRC_OPTS=[['all','All sources'],['cn','Course notes problems'],['aq','Quizzes, practice quizzes and Mobius'],['lec','Instructors\' lecture notes (all sections)'],['past','All past midterms'],...PAPERS.map(p=>['p:'+p,'Fall 20'+p.slice(1)+' midterm, in paper order']),['orig','Deck originals']];
 const ST_OPTS=[['all','Any status'],['new','Not tried yet'],['redo','Missed or Almost'],['got','Got it']];
 const K_OPTS=[['all','Any type'],['mc','Multiple choice'],['tf','True / false'],['sa','Short answer'],['la','Long answer']];
 const passFL=(b,f)=>{f=f||FL;if(f.src.startsWith('p:')){if(b.pp!==f.src.slice(2))return false;}else{if(b.out)return false;if(f.src!=='all'&&srcGroup(b.src)!==f.src)return false;}
@@ -228,7 +228,7 @@ function renderPractice(){
   <section class="psec"><p class="mgroup">Question bank</p><p class="small psub">One list of every question. Each card opens it with a filter already set, and you can change the unit, source, type or status from there.</p><div class="modes">
    ${card('data-bank="all"','All questions',`Every in-scope question, filterable by unit.`,prog(gotIn(inScope),inScope.length))}
    ${card('data-bank="cn"','Course notes problems','The end-of-section problems plus the worked examples. The outline says each quiz reuses one almost word for word.',prog(gotIn(pool('cn')),pool('cn').length))}
-   ${card('data-bank="aq"','Quizzes','Real quizzes and practice quizzes (last fall’s real quizzes).',prog(gotIn(pool('aq')),pool('aq').length))}
+   ${card('data-bank="aq"','Quizzes','Real quizzes, practice quizzes and the Mobius practice assignments (1 to 7).',prog(gotIn(pool('aq')),pool('aq').length))}
    ${card('data-bank="lec"','Lecture-note examples','Worked examples, exercises and in-class quick checks from every section’s lecture notes.',prog(gotIn(pool('lec')),pool('lec').length))}
    ${card('data-bank="past"','Past midterms','Fall 2022 to 2025, in paper order with rubrics. IVT questions are flagged.',prog(gotIn(pool('past')),pool('past').length))}
   </div></section>
