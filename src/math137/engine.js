@@ -230,7 +230,7 @@ function renderPractice(){
    ${card('data-bank="cn"','Course notes problems','The end-of-section problems plus the worked examples. The outline says each quiz reuses one almost word for word.',prog(gotIn(pool('cn')),pool('cn').length))}
    ${card('data-bank="aq"','Quizzes','Real quizzes, practice quizzes and the Mobius practice assignments (1 to 7).',prog(gotIn(pool('aq')),pool('aq').length))}
    ${card('data-bank="lec"','Lecture-note examples','Worked examples, exercises and in-class quick checks from every section’s lecture notes.',prog(gotIn(pool('lec')),pool('lec').length))}
-   ${card('data-bank="past"','Past midterms','Fall 2022 to 2025, in paper order with rubrics. IVT questions are flagged.',prog(gotIn(pool('past')),pool('past').length))}
+   ${card('data-bank="past"','Past midterms','Fall 2022 to 2025, in paper order with rubrics. Questions on later material (IVT, bisection) are left out.',prog(gotIn(pool('past')),pool('past').length))}
   </div></section>
   <section class="psec"><p class="mgroup">Proof skills</p><div class="modes">
    ${card('data-m="proof"','Proof walkthroughs',`${PROOFS.length} proofs, one line at a time: scratch work, then the write-up.`,prog(PROOFS.filter(p=>S.wk[p.u+':'+p.i]).length,PROOFS.length))}

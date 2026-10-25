@@ -222,19 +222,3 @@ checks:[
 {q:R`$f$ is continuous on $(0,2)$. Which must be true?`,o:[R`$f$ continuous on $[0,2]$`,R`$f$ defined on $[0,2]$`,R`$\lim_{x\to1}f(x)$ exists`,R`$f(c)=0$ for some $c\in(0,2)$`],a:2,why:'Fall 2024 MC 8.'},
 {q:R`If $f$ is continuous at $0$, then $\lim_{n\to\infty}f(e^{-n})=f(0)$.`,o:['True','False'],a:0,why:R`$e^{-n}\to0$; sequential definition of continuity.`}
 ]});
-
-/* ---------- UNIT 14 (bonus): past the cutoff ---------- */
-UNITS.push({id:'u14',n:14,short:'Past the cutoff (bonus)',title:'Past the cutoff: discontinuity types and the IVT (read only if you have time)',sec:'Notes 2.9–2.10 · not on this midterm',time:'15 min',p:'out',bonus:true,
-k:['removable','jump','infinite','oscillatory','IVT needs continuity','bisection'],
-lesson:R`
-<div class="why"><span class="lab">Why this unit is marked "bonus"</span>The Oct 19 announcement says the midterm covers <b>up to and including continuity, section 2.8</b>. Kotecha's L15 notes mark "MT CUTOFF" right after continuity, and Lee's L16 notes say "End of Midterm Coverage" right after 2.8.4 (continuity on an interval). But every past midterm (F22–F25) had IVT or bisection questions, because the cutoff used to be later. When you practise old papers, <b>skip</b> questions that need the IVT. This page exists so you aren't confused by them, and because you'll need it for the final.</div>
-<h2>Types of discontinuities (2.9)</h2>
-<ul>
-<li><b>Removable:</b> $\lim_{x\to a}f$ exists but $\neq f(a)$ (or $f(a)$ undefined). Fixable by redefining one point.</li>
-<li><b>Jump:</b> both one-sided limits exist (finite) but differ.</li>
-<li><b>Infinite:</b> at least one one-sided limit is $\pm\infty$.</li>
-<li><b>Oscillatory:</b> bounded but oscillating infinitely often, like $\sin\frac1x$ at 0.</li></ul>
-<h2>Intermediate Value Theorem (2.10)</h2>
-<div class="thm"><span class="lab">IVT</span>If $f$ is continuous on $[a,b]$ and $k$ is strictly between $f(a)$ and $f(b)$, then there is $c\in(a,b)$ with $f(c)=k$.</div>
-<p>Root-finding version: continuous and $f(a)$, $f(b)$ have opposite signs ⇒ a root in $(a,b)$. Typical proof: build $g(x)=$ (difference of the two sides), <b>state $g$ is continuous</b> (F25 grader took marks for missing this), show a sign change, apply IVT. Bisection: check the midpoint's sign and keep the half with the sign change; each step halves the interval.</p>`,
-worked:[],checks:[]});
