@@ -23,20 +23,21 @@ lesson:R`
 </ul>
 <h2>How the deck is built</h2>
 <ul>
-<li><b>Learn</b>: one unit per lecture, L01 to L12, written from zero. Each has a lesson, worked examples, a quick check and practice questions. If you're starting from scratch, go in order: everything builds on the stepping rules in L01 to L03 and the list template in L06.</li>
-<li><b>Practice</b>: multiple-choice sprints (17 questions like Question 1), a stepping trainer that checks each step you type against the CS135 rules, "value or ERROR" drills, and "write the function" problems that run your code against hidden tests.</li>
+<li><b>Learn</b>: one unit per lecture, L01 to L12, written from zero. Each has a lesson with live steppers, worked examples, a quick check, practice questions and a <b>"You should know" checklist</b> of that lecture's goals. If you're starting from scratch, go in order: everything builds on the stepping rules in L01 to L03 and the list template in L06.</li>
+<li><b>Practice</b>: multiple-choice sprints (17 questions like Question 1); a stepping trainer that checks each step you type against the CS135 rules (with an exam-format "first, second, final" mode); "value or ERROR" drills; "write the function" problems that run your code against hidden tests and the allowed-constructs list (including find-the-bug and fix-the-blow-up problems); <b>"write the tests"</b> problems that check your tests are right, cover every cond question, and catch buggy versions of the function; a <b>pattern drill</b> that trains you to recognize the shape of a question; and an AI prompt for fresh problems when you run out.</li>
 <li><b>Racket lab</b>: a small Beginning Student interpreter in the page, limited to the allowed constructs, with a stepper. Try things there instead of guessing.</li>
-<li><b>Mocks</b>: two full 77-mark papers in this term's layout, timed, mostly marked for you.</li>
-<li><b>Notes</b>: one-page sheets for the stepping rules, templates, contracts, the allowed constructs and the mistakes markers took marks off for on this term's quiz and assignments.</li>
+<li><b>Mocks</b>: three full 77-mark papers in this term's layout, timed, mostly marked for you (Mock C is closest to the official sample's style).</li>
+<li><b>Notes</b>: one-page sheets for the stepping rules, templates, the pattern library (question wording → code shape), contracts, the allowed constructs, errors to recognize and the mistakes markers took marks off for on this term's quiz and assignments. Print them or save them as a PDF for the night before.</li>
 </ul>
 <h2>A plan for the days you have</h2>
-<div class="tmpl"><span class="lab">If you have 3 days (Friday to Monday)</span><ol>
-<li><b>Day 1:</b> L01 to L06 in Learn (stepping, cond, recursion on numbers and lists). Do every stepping question. One multiple-choice sprint at night.</li>
-<li><b>Day 2:</b> L07 to L12 in Learn. Then "Write the function" problems: aim for at least 12 passing. Go to the Saturday review session (3 to 5 pm, EXP 1689) if you can.</li>
-<li><b>Day 3:</b> Mock A, timed, on paper first, then type your answers in. Redo every part you lost marks on. Write the official sample midterm. Two more MC sprints.</li>
-<li><b>Exam day:</b> Today's review, the notes sheets, then rest.</li>
+<div class="tmpl"><span class="lab">The days you have (Friday to Monday)</span><ol>
+<li><b>Friday:</b> L01 to L06 in Learn (stepping, cond, tests, recursion on numbers and lists). Do every stepping question in exam format, and the "write the tests" problems for L03 to L07. One multiple-choice sprint at night.</li>
+<li><b>Saturday:</b> L07 to L12 in Learn, then the pattern drill. Then "write the function" problems: aim for at least 15 passing, mixing lectures. Go to the review session (3 to 5 pm, EXP 1689) if you can.</li>
+<li><b>Sunday:</b> Mock A timed, on paper first, then type your answers in. Redo every part you lost marks on. Then the official sample midterm on paper, and Mock B or C in the evening. Tick the "You should know" checklists honestly.</li>
+<li><b>Monday (exam day):</b> Today's review, one MC sprint, the printed notes (stepping rules, pattern library, where marks were lost), then rest. Exam at 7 pm.</li>
 </ol></div>
 <div class="trap"><span class="lab">Practise on paper</span>On the exam you won't have DrRacket, its stepper or its error messages. The ISAs' main advice for this midterm: write code by hand, trace it by hand, then check it. Use the code editor here after you've written your answer on paper, not instead of it.</div>
+<p>From the course's own advice: midterm questions resemble assignment questions but are shorter (no computer, no time for trial and error), and you won't be asked to recite memorized definitions. If you miss the midterm with a declared short-term absence (religious observance included), its weight moves to the final.</p>
 <p class="small">This deck is student-made. It follows the Fall 2026 lecture notes, assignments, post-mortems, the F26 sample midterm and the instructors' Piazza posts, but every question and explanation in it is original. Course material itself isn't reproduced here.</p>`,
 worked:[],checks:[]});
 

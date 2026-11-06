@@ -11,7 +11,7 @@ const CORE=UNITS.filter(u=>!u.bonus);
 const inScope=BANK;
 
 /* ---------- state ---------- */
-const fresh=()=>({done:{},ls:{},ck:{},pr:{},draft:{},code:{},rub:{},cards:{},wk:{},mock:{},rev:{},err:{},sprint:[],lpos:null,theme:'auto',sbx:''});
+const fresh=()=>({done:{},ls:{},ck:{},pr:{},draft:{},code:{},rub:{},cards:{},wk:{},mock:{},rev:{},err:{},sprint:[],know:{},lpos:null,theme:'auto',sbx:''});
 let S=fresh();
 try{const r=localStorage.getItem(KEY);if(r)S=Object.assign(fresh(),JSON.parse(r));}catch(e){}
 const LOAD_T=S._t||0;
@@ -40,7 +40,7 @@ const esc=s=>String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'
 const L='ABCDEFG';
 const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;};
 const stLabel={got:'Got it',shaky:'Almost',miss:'Missed'};
-const kindLabel={mc:'Multiple choice',val:'Value or ERROR',step:'Stepping',code:'Write the function',sa:'Written answer'};
+const kindLabel={mc:'Multiple choice',val:'Value or ERROR',step:'Stepping',code:'Write the function',tests:'Write the tests',sa:'Written answer'};
 const toPlain=h=>String(h).replace(/<br\s*\/?>/g,'\n').replace(/<\/(p|li|div|pre)>/g,'\n').replace(/<li>/g,'- ').replace(/<[^>]+>/g,'').replace(/&lt;/g,'<').replace(/&gt;/g,'>').replace(/&amp;/g,'&').replace(/\n{3,}/g,'\n\n').trim();
 const plainStem=h=>toPlain(h).replace(/\s+/g,' ');
 const confirm2=(btn,fn,label='Tap again to confirm')=>{if(btn.dataset.armed){fn();return;}const t=btn.textContent;btn.dataset.armed=1;btn.textContent=label;btn.classList.add('again');setTimeout(()=>{if(document.body.contains(btn)){delete btn.dataset.armed;btn.textContent=t;btn.classList.remove('again');}},4000);};
@@ -95,19 +95,19 @@ const goPractice=m=>{PM.mode=m;PM.sel=null;showTab('practice');};
 const goNotes=id=>{showTab('notes',id);setTimeout(()=>{const s=$('#ns-'+id);if(s)s.scrollIntoView({behavior:'smooth'});},60);};
 
 /* ================= LEARN ================= */
-const STEPS=[['Lesson','Read it'],['Worked examples','Step through'],['Quick check','A few questions'],['Practice','Exam-style questions']];
+const STEPS=[['Lesson','Read it'],['Worked examples','Step through'],['Quick check','A few questions'],['Practice','Exam-style questions'],['You should know','Tick what you can do']];
 const LP={u:(S.lpos&&S.lpos.u&&UNITS.some(x=>x.id===S.lpos.u))?S.lpos.u:'u0',step:(S.lpos&&S.lpos.step)||0};
 const unitStatus=u=>S.done[u.id]?'done':(S.ls[u.id]||S.ck[u.id])?'part':'';
 const unitBank=uid=>BANK.filter(b=>b.t===uid);
-const avail=u=>[0,1,2,3].filter(i=>i===0||(i===1&&(u.worked||[]).length)||(i===2&&(u.checks||[]).length)||(i===3&&unitBank(u.id).length));
+const avail=u=>[0,1,2,3,4].filter(i=>i===0||(i===1&&(u.worked||[]).length)||(i===2&&(u.checks||[]).length)||(i===3&&unitBank(u.id).length)||(i===4&&(u.know||[]).length));
 function renderLearn(){
  const pane=$('#pane-learn');const u=UNIT(LP.u)||UNITS[0];const av=avail(u);if(!av.includes(LP.step))LP.step=0;
  const toc=`<nav class="toc" aria-label="Units"><p class="toc-h">Lectures</p><ol>${UNITS.map(x=>`<li><button class="toc-i ${x.id===u.id?'on':''} ${unitStatus(x)}" data-u="${x.id}"><span class="toc-n">${S.done[x.id]?'✓':x.n}</span><span>${esc(x.short)}</span></button></li>`).join('')}</ol><p class="toc-p">${Object.keys(S.done).filter(k=>UNIT(k)&&!UNIT(k).bonus).length} of ${CORE.length} done</p></nav>`;
  const nav=`<div class="ntnav">${UNITS.map(x=>`<button class="btn ${x.id===u.id?'on':''} ${S.done[x.id]?'done':''}" data-u="${x.id}">${x.n}. ${esc(x.short)}</button>`).join('')}</div>`;
  const pri=u.p==='must'?'<span class="pri must">Heavily tested</span>':u.p==='well'?'<span class="pri well">Quick marks</span>':u.p==='light'?'<span class="pri out">Lighter coverage</span>':'';
  const nb=unitBank(u.id).length;
- const okStep=i=>i===0?S.ls[u.id]>=1:i===1?((u.worked||[]).length&&(u.worked||[]).every((w,j)=>S.wk[u.id+':'+j])):i===2?((u.checks||[]).length&&u.checks.every((c,j)=>S.ck[u.id]&&S.ck[u.id][j]===1)):i===3?(nb&&unitBank(u.id).filter(b=>S.pr[b.id]==='got').length>=Math.min(5,nb)):false;
- const steps=av.map((i,k)=>{const sub=i===1?`${(u.worked||[]).length} examples`:i===2?`${u.checks.length} questions`:i===3?`${nb} questions`:STEPS[i][1];
+ const okStep=i=>i===0?S.ls[u.id]>=1:i===1?((u.worked||[]).length&&(u.worked||[]).every((w,j)=>S.wk[u.id+':'+j])):i===2?((u.checks||[]).length&&u.checks.every((c,j)=>S.ck[u.id]&&S.ck[u.id][j]===1)):i===3?(nb&&unitBank(u.id).filter(b=>S.pr[b.id]==='got').length>=Math.min(5,nb)):i===4?((u.know||[]).length&&u.know.every((k,j)=>S.know[u.id+':'+j])):false;
+ const steps=av.map((i,k)=>{const sub=i===1?`${(u.worked||[]).length} examples`:i===2?`${u.checks.length} questions`:i===3?`${nb} questions`:i===4?`${(u.know||[]).filter((k,j)=>S.know[u.id+':'+j]).length} of ${u.know.length} ticked`:STEPS[i][1];
   return `<button class="lstep ${okStep(i)?'ok':''}" role="tab" aria-selected="${LP.step===i}" data-step="${i}"><b>${k+1}. ${STEPS[i][0]}</b><span>${sub}</span></button>`;}).join('');
  const newbie=!Object.keys(S.ls).length&&!Object.keys(S.done).length;
  pane.innerHTML=`${toc}<div class="notes-main">${nav}${newbie&&u.id!=='u0'?`<p class="note">New here? <button class="linkbtn" data-u0>Start with the game plan</button>: what's on the paper and how to use this deck in the time you have.</p>`:''}<div class="lhead"><p class="ns-eye"><span>${u.id==='u0'?'Start':'Lecture '+esc(u.lec)}</span><span>·</span><span>${esc(u.time)}</span>${pri}</p><h2>${esc(u.title)}</h2>${u.k?`<div class="kws"><span class="kws-l">Key ideas</span>${u.k.map(k=>`<span class="kwc">${esc(k)}</span>`).join('')}</div>`:''}${av.length>1?`<div class="lsteps" role="tablist">${steps}</div>`:''}</div><div class="lstage" id="lstage"></div><div class="bar lnav"><button class="btn" id="lprev">← Back</button><button class="btn done-btn" id="ldone" aria-pressed="${!!S.done[u.id]}">${S.done[u.id]?'✓ Done':'Mark done'}</button><button class="btn primary" id="lnext">Next →</button></div></div>`;
@@ -124,9 +124,15 @@ function renderLearn(){
  if(LP.step===0){st.innerHTML=`<article class="notes"><section class="ns"><div class="sl">${u.lesson}</div></section></article>`;wireLesson(st);if(!S.ls[u.id]){S.ls[u.id]=1;save();}}
  else if(LP.step===1){st.innerHTML=(u.worked||[]).map((w,i)=>`<div class="qpanel" id="wk${i}"></div>`).join('');(u.worked||[]).forEach((w,i)=>player($('#wk'+i),w,u.id+':'+i));}
  else if(LP.step===2){st.innerHTML=u.checks.map((c,i)=>`<div class="qpanel" id="ck${i}"></div>`).join('');u.checks.forEach((c,i)=>checkQ($('#ck'+i),c,u.id,i));}
+ else if(LP.step===4){knowList(st,u);}
  else{const items=unitBank(u.id);st.innerHTML=`<p class="small">Every practice question for this lecture. Stepping and value questions are checked for you, code is run against hidden tests.</p><div class="practice"><div class="plist" id="lplist"></div><div id="lpanel"></div></div>`;listAndPanel($('#lplist'),$('#lpanel'),items);}
  paint(pane);
 }
+/* 'you should know' checklist: tick only what you can do on paper without notes */
+function knowList(st,u){st.innerHTML=`<div class="qpanel"><span class="lab">Can you do each of these on paper, without notes?</span><p class="small">Be honest: tick an item only if you could do it right now on the exam. Unticked items link back to the practice.</p><ul class="rubric know">${u.know.map((k,j)=>`<li><input type="checkbox" id="kn${u.id}${j}" ${S.know[u.id+':'+j]?'checked':''}><label for="kn${u.id}${j}">${k}</label></li>`).join('')}</ul><p class="small" id="knsum"></p><div class="row-btns"><button class="btn" data-kp>Practice this lecture</button></div></div>`;
+ const upd=()=>{const n=u.know.filter((k,j)=>S.know[u.id+':'+j]).length;$('#knsum').textContent=n===u.know.length?'All ticked. Keep them that way with Today\'s review.':`${n} of ${u.know.length} ticked.`;};
+ $$('.know input',st).forEach((c,j)=>c.onchange=()=>{if(c.checked)S.know[u.id+':'+j]=1;else delete S.know[u.id+':'+j];save();upd();});upd();
+ $('[data-kp]',st).onclick=()=>openBank({u:u.id});paint(st);}
 /* lessons can contain <div class="tryit" data-defs data-expr> blocks that turn into live steppers, and links to other parts */
 function wireLesson(root){
  $$('.tryit',root).forEach(el=>{const defs=el.dataset.defs||'',expr=el.dataset.expr||'';miniStepper(el,defs,expr);});
@@ -194,6 +200,7 @@ function bankQ(el,b,onGrade,next,o={}){
   paint(el);return;}
  if(b.k==='step'){stepQ(el,b,head,fin,nextBtn,wireNext,errUI);return;}
  if(b.k==='code'){codeQ(el,b,head,fin,nextBtn,wireNext,errUI,o);return;}
+ if(b.k==='tests'){testsQ(el,b,head,fin,nextBtn,wireNext,errUI);return;}
  /* written answer with rubric */
  el.innerHTML=`<div class="qpanel">${head}<div class="stem">${b.q}</div>${b.defs?defsBlock(b):''}<p class="small">Write it on paper (or below) before you open the solution.</p><details class="draft" ${S.draft[b.id]?'open':''}><summary>Answer box (saved here)</summary><textarea spellcheck="false" placeholder="Type your answer">${esc(S.draft[b.id]||'')}</textarea></details><div class="row-btns">${b.h&&b.h.length?'<button class="btn" data-hint>Hint</button>':''}<button class="btn primary" data-sol>Show model answer</button>${st?`<span class="st ${st}">Last time: ${stLabel[st]}</span>`:''}</div><div class="ladder"></div><div class="reveal" hidden></div></div>`;
  let peek=0;const rv=$('.reveal',el);
@@ -214,7 +221,7 @@ function stepQ(el,b,head,fin,nextBtn,wireNext,errUI){
  const mode=b.exam?'exam':'all';
  const draw=()=>{
   const lines=steps.slice(0,at+1).map((s,i)=>`<div class="sline"><span class="pb-n">${i?'⇒':''}</span><code>${hl(BSL.fmt(s))}</code></div>`).join('')+(done&&tr.error?`<div class="sline err"><span class="pb-n">⇒</span><code>error: ${esc(tr.error)}</code></div>`:'');
-  el.innerHTML=`<div class="qpanel">${head}<div class="stem">${b.q||'Show every substitution step until you reach a value. If the evaluation would cause an error, type <b>error</b> at the step where it happens.'}</div>${defsBlock(b)}<div class="strace">${lines}</div>${done?'':`<div class="ans-row"><span class="arrow">⇒</span><input class="tin" type="text" spellcheck="false" autocomplete="off" placeholder="Type the next step (or error)"><button class="btn primary" data-chk>Check</button></div><p class="small fbk" aria-live="polite"></p><div class="row-btns"><button class="btn" data-rev>Show this step</button><button class="btn" data-all>Show all</button><span class="small">Step ${at+1} of ${total}</span></div>`}<div class="reveal" ${done?'':'hidden'}></div></div>`;
+  el.innerHTML=`<div class="qpanel">${head}<div class="stem">${b.q||'Show every substitution step until you reach a value. If the evaluation would cause an error, type <b>error</b> at the step where it happens.'}</div>${defsBlock(b)}<div class="strace">${lines}</div>${done?'':`<div class="ans-row"><span class="arrow">⇒</span><input class="tin" type="text" spellcheck="false" autocomplete="off" placeholder="Type the next step (or error)"><button class="btn primary" data-chk>Check</button></div><p class="small fbk" aria-live="polite"></p><div class="row-btns"><button class="btn" data-rev>Show this step</button><button class="btn" data-all>Show all</button>${at===0?'<button class="btn" data-paper>Exam format: first, second, final</button>':''}<span class="small">Step ${at+1} of ${total}</span></div>`}<div class="reveal" ${done?'':'hidden'}></div></div>`;
   if(!done){const inp=$('.tin',el),fb=$('.fbk',el);inp.value=BSL.fmt(steps[at]);inp.focus();inp.setSelectionRange(0,inp.value.length);
    const adv=()=>{at++;if(at>=steps.length-1&&!tr.error||at>=steps.length){finish();return;}draw();};
    const check=()=>{const t=inp.value.trim();if(!t)return;const isErrStep=at===steps.length-1&&tr.error;
@@ -223,8 +230,11 @@ function stepQ(el,b,head,fin,nextBtn,wireNext,errUI){
     if(ok){fb.innerHTML='<span class="ok">Right.</span>';adv();}else{miss++;fb.innerHTML=`<span class="miss">That isn't the next step.</span> ${hint(steps[at])}`;}};
    $('[data-chk]',el).onclick=check;inp.onkeydown=e=>{if(e.key==='Enter')check();};
    $('[data-rev]',el).onclick=()=>{reveals++;adv();};
-   $('[data-all]',el).onclick=()=>{reveals+=total-at;at=steps.length;finish();};}
+   $('[data-all]',el).onclick=()=>{reveals+=total-at;at=steps.length;finish();};
+   const pb=$('[data-paper]',el);if(pb)pb.onclick=()=>paperMode();}
   paint(el);};
+ const paperMode=()=>{el.innerHTML=`<div class="qpanel">${head}<div class="stem">Like the exam: give the <b>first</b> step, the <b>second</b> step and the <b>final</b> value (or write error).</div>${defsBlock(b)}<pre class="rk expr">${hl(b.expr)}</pre>${['first','second','final'].map(w=>`<div class="ans-row"><span class="arrow">${w} ⇒</span><input class="tin" data-w="${w}" spellcheck="false" autocomplete="off"></div>`).join('')}<div class="row-btns"><button class="btn primary" data-pchk>Check</button></div><div class="reveal" hidden></div></div>`;
+  $('[data-pchk]',el).onclick=()=>{const ok=['first','second','final'].map(w=>stepOK(b,tr,w,$(`[data-w="${w}"]`,el).value));const n=ok.filter(Boolean).length;fin(n===3?'got':n===2?'shaky':'miss');const rv=$('.reveal',el);rv.hidden=false;rv.innerHTML=`<p class="note">${['first','second','final'].map((w,i)=>`${w}: ${ok[i]?'<span class="ok">✓</span>':'<span class="miss">✗</span>'}`).join(' · ')}</p>${traceHTML(tr)}${b.s?`<div class="solbox">${b.s}</div>`:''}<div class="perr"></div><div class="row-btns">${nextBtn()}</div>`;errUI(rv);wireNext(rv);paint(rv);};paint(el);};
  const finish=()=>{done=true;at=steps.length-1;const g=reveals?'miss':miss>2?'shaky':'got';fin(g);draw();const rv=$('.reveal',el);rv.hidden=false;rv.innerHTML=`<p class="note">${g==='got'?'<span class="ok">All steps right.</span>':g==='shaky'?'<span class="miss">Done, with a few wrong tries.</span> Redo it on paper.':'<span class="miss">You revealed some steps.</span> It comes back in your review.'} ${total} step${total===1?'':'s'} in total.</p>${b.s?`<div class="solbox">${b.s}</div>`:''}<div class="perr"></div><div class="row-btns">${nextBtn()}</div>`;errUI(rv);wireNext(rv);paint(rv);};
  draw();}
 /* explain what the next step should be about, without giving it away */
@@ -289,6 +299,46 @@ function runBox(src,testsOnly){
  else if(!r.results.length)h+=`<p class="small">Nothing to show yet: write some <code>check-expect</code> tests or an expression to evaluate.</p>`;
  return h;}
 
+
+/* ---------- test-writing questions: run your tests on the real function, measure cond coverage, try them on buggy versions ---------- */
+function condClauses(forms){const out=[];const walk=e=>{if(!Array.isArray(e))return;if(e[0]&&e[0].t==='id'&&e[0].name==='cond'){e.slice(1).forEach(c=>{if(Array.isArray(c))out.push(c);});}e.forEach(walk);};forms.forEach(walk);return out;}
+function gradeTests(b,src){
+ const res={fatal:null,tests:[],clauses:[],mut:[],dups:[],frac:0};
+ let forms;try{forms=BSL.read(src);}catch(e){res.fatal='Your tests could not be read: '+e.message;return res;}
+ const tf=forms.filter(f=>Array.isArray(f)&&f[0]&&f[0].t==='id'&&/^check-(expect|within)$/.test(f[0].name));
+ const extra=forms.length-tf.length;if(!tf.length){res.fatal='Write at least one check-expect (or check-within).';return res;}
+ const exN=new Set(BSL.read(b.ex||'').map(f=>BSL.fmt(f)));res.dups=tf.filter(f=>exN.has(BSL.fmt(f))).map(f=>BSL.fmt(f));
+ const defs=BSL.read(b.defs);const cov=new Map();
+ let r;try{r=BSL.evaluate(defs.concat(tf),{cov});}catch(e){if(!e.bsl)throw e;res.fatal=e.message;return res;}
+ res.tests=r.tests;res.ignored=extra;
+ const pass=r.tests.filter(t=>t.ok).length;
+ const cls=condClauses(defs);
+ res.clauses=cls.map(c=>{const k=cov.get(c)||{t:0,f:0,a:0};const isElse=c[0]&&c[0].t==='id'&&c[0].name==='else';return {q:isElse?'else':BSL.fmt(c[0]),isElse,ok:isElse?k.a>0:(k.t>0&&k.f>0),t:k.t,f:k.f,a:k.a};});
+ res.mut=(b.mut||[]).map(m=>{let caught=false;try{const rr=BSL.evaluate(BSL.read(m.code).concat(tf));caught=rr.tests.some(t=>!t.ok);}catch(e){caught=true;}return {why:m.why,caught};});
+ const parts=[r.tests.length?pass/r.tests.length:0,res.clauses.length?res.clauses.filter(c=>c.ok).length/res.clauses.length:1,res.mut.length?res.mut.filter(m=>m.caught).length/res.mut.length:1];
+ res.frac=(pass===r.tests.length?1:0)*0.34+parts[1]*0.33+parts[2]*0.33;if(pass<r.tests.length)res.frac=Math.min(res.frac,0.6*res.frac);
+ res.full=pass===r.tests.length&&parts[1]===1&&parts[2]===1&&!res.dups.length;
+ return res;}
+function testsReport(res,b,showMut){
+ if(res.fatal)return `<p class="note"><span class="miss">Problem:</span> ${esc(res.fatal)}</p>`;
+ const pass=res.tests.filter(t=>t.ok).length;
+ let h=`<p class="note">${res.full?'<span class="ok">Complete test set.</span> Every test is correct, every cond question is true in one test and false in another, and every buggy version is caught.':'<span class="miss">Not complete yet.</span>'}</p>`;
+ h+=`<span class="lab">1. Are your tests right? ${pass} of ${res.tests.length}</span><ul class="tests">${res.tests.map(t=>`<li class="${t.ok?'ok':'bad'}">${t.ok?'✓':'✗'} <code>${hl(t.src)}</code>${t.ok?'':t.error?`<br><span class="small">error: ${esc(t.error)}</span>`:`<br><span class="small">the function actually produces <code>${esc(BSL.fmt(t.got))}</code>, so your expected value is wrong</span>`}</li>`).join('')}</ul>`;
+ if(res.dups.length)h+=`<p class="small"><span class="miss">Copied from the examples:</span> on the exam your tests must be different from the examples given in the question.</p>`;
+ if(res.ignored)h+=`<p class="small">Only check-expect / check-within lines are used; ${res.ignored} other line${res.ignored>1?'s were':' was'} ignored.</p>`;
+ h+=`<span class="lab">2. Coverage of every cond question</span><ul class="tests">${res.clauses.map(c=>`<li class="${c.ok?'ok':'bad'}">${c.ok?'✓':'✗'} <code>${hl(c.q)}</code> <span class="small">${c.isElse?(c.a?'reached':'never reached'):`true in ${c.t} test${c.t===1?'':'s'}, false in ${c.f}`}</span></li>`).join('')}</ul>`;
+ if(res.mut.length)h+=`<span class="lab">3. Do your tests catch mistakes? ${res.mut.filter(m=>m.caught).length} of ${res.mut.length} buggy versions caught</span><ul class="tests">${res.mut.map((m,i)=>`<li class="${m.caught?'ok':'bad'}">${m.caught?'✓ caught':'✗ not caught'}: bug ${i+1}${showMut||m.caught?' · '+esc(m.why):''}</li>`).join('')}</ul>`;
+ return h;}
+function testsQ(el,b,head,fin,nextBtn,wireNext,errUI){
+ const st=S.pr[b.id];const saved=S.code[b.id];
+ el.innerHTML=`<div class="qpanel">${head}<div class="stem">${b.q}</div>${defsBlock(b)}${b.ex?`<span class="lab">Examples given in the question (don't reuse these)</span><pre class="rk">${hl(b.ex.trim())}</pre>`:''}<p class="small">Write <code>check-expect</code> tests only. They're run against the real function, coverage is measured on every cond question, and they're tried on ${(b.mut||[]).length} buggy versions that a good test set should catch.</p><textarea class="code-ed" spellcheck="false" rows="8">${esc(saved!=null?saved:';; Tests\n(check-expect ')}</textarea><div class="row-btns"><button class="btn primary" data-sub>Check my tests</button><button class="btn" data-sol>Show a model test set</button>${st?`<span class="st ${st}">Last time: ${stLabel[st]}</span>`:''}</div><div class="out" aria-live="polite"></div><div class="reveal" hidden></div></div>`;
+ const ta=$('.code-ed',el),out=$('.out',el),rv=$('.reveal',el);let peeked=false,tries=0;edKeys(ta);
+ ta.oninput=()=>{S.code[b.id]=ta.value;clearTimeout(ta._t);ta._t=setTimeout(save,600);};
+ $('[data-sub]',el).onclick=()=>{tries++;const res=gradeTests(b,ta.value);out.innerHTML=testsReport(res,b,peeked);paint(out);if(!peeked&&!res.fatal){if(res.full)fin(tries===1?'got':'shaky');else if(tries>=3)fin('miss');}if(res.full)show();};
+ const show=()=>{rv.hidden=false;rv.innerHTML=`<span class="lab">A model test set</span><pre class="rk">${hl(b.sol.trim())}</pre>${b.s?`<div class="solbox">${b.s}</div>`:''}<div class="perr"></div><div class="row-btns">${nextBtn()}</div>`;errUI(rv);wireNext(rv);paint(rv);};
+ $('[data-sol]',el).onclick=()=>{peeked=true;if(!S.pr[b.id])fin('miss');show();out.innerHTML=out.innerHTML?testsReport(gradeTests(b,ta.value),b,true):'';paint(out);};
+ paint(el);}
+
 /* ---------- AI marking prompt ---------- */
 const AI_RULES=`Course rules to apply (University of Waterloo CS 135, Fall 2026 midterm):
 - Language: Beginning Student with List Abbreviations. Only these constructs are allowed: ( ) [ ] + - * / = < > <= >= ; abs acos add1 and append asin atan boolean? char? char=? char<? check-expect check-within cond cons cons? cos define e else empty empty? even? exp expt false first inexact? length list list? log max min not number? odd? or pi quotient remainder rest reverse second sin sqr sqrt string? string=? string<? string->list list->string sub1 symbol? symbol=? tan third true zero? listof Any anyof Bool Char Int Nat Num Rat Str Sym. No if, local, lambda, member?, equal?, structures, map, filter or foldr.
@@ -317,7 +367,7 @@ function aiPanel(box,text){
 const PM={mode:null,sel:null,mix:null,mi:0,sp:null};
 const FL={u:'all',k:'all',st:'all',src:'all'};
 const ST_OPTS=[['all','Any status'],['new','Not tried yet'],['redo','Missed or Almost'],['got','Got it']];
-const K_OPTS=[['all','Any type'],['mc','Multiple choice'],['val','Value or ERROR'],['step','Stepping'],['code','Write the function'],['sa','Written answer']];
+const K_OPTS=[['all','Any type'],['mc','Multiple choice'],['val','Value or ERROR'],['step','Stepping'],['code','Write the function'],['tests','Write the tests'],['sa','Written answer']];
 const SRC_OPTS=[['all','Any source'],['sample','Sample-midterm style'],['course','From lectures and assignments'],['orig','Deck originals']];
 const srcG=b=>/sample/i.test(b.src||'')?'sample':/^(L\d|A\d|Lecture|Tutorial|Post-mortem|Quiz)/i.test(b.src||'')?'course':'orig';
 const passFL=(b,f)=>{f=f||FL;if(f.u!=='all'&&b.t!==f.u)return false;if(f.k!=='all'&&b.k!==f.k)return false;if(f.src!=='all'&&srcG(b)!==f.src)return false;const s=S.pr[b.id];if(f.st==='new'&&s)return false;if(f.st==='redo'&&!(s==='miss'||s==='shaky'))return false;if(f.st==='got'&&s!=='got')return false;return true;};
@@ -341,20 +391,25 @@ function renderPractice(){
    ${card('data-bank="step"','Stepping trainer','Type each substitution step; it\'s checked against the CS135 rules (leftmost innermost, Rule 1 for and/or, Rule 3 for cond).',prog(of('step')))}
    ${card('data-bank="val"','Value or ERROR','What does the expression produce? Lists, cons, first/rest, symbols, strings. Checked as you type.',prog(of('val')))}
    ${card('data-bank="code"','Write the function','Problems like the sample midterm\'s, from short Boolean functions to two-list recursion. Hidden tests plus an allowed-constructs check.',prog(of('code')))}
+   ${card('data-bank="tests"','Write the tests','You get a function; write the check-expects. They\'re checked for correctness, for full cond coverage and against buggy versions, like the sample midterm\'s "give an appropriate set of tests".',prog(of('tests')))}
+   ${card('data-m="pattern"','Spot the pattern','Read a question\'s wording and pick the shape of the answer before writing code: fold, filter, map, neighbours, lockstep, merge, wrapper.',prog(BANK.filter(b=>b.pat)))}
    ${card('data-bank="sa"','Contracts, data definitions and tests','Written answers with marking guides: precise contracts, Requires clauses, data definitions, test sets.',prog(of('sa')))}
    ${card('data-bank="all"','Whole question bank','Filter by lecture, type, source and status.',prog(BANK))}
-  </div></section>`;
+  </div></section>
+  <section class="psec"><p class="mgroup">Ran out of questions?</p><div class="modes three">${card('data-m="gen"','New problem from AI','Copies a prompt that asks any AI chat for a fresh problem in this term\'s exam style, with the course rules built in. Then paste your answer back for marking.')}</div></section>`;
   $$('[data-m]',pane).forEach(b=>b.onclick=()=>{PM.mode=b.dataset.m;PM.sel=null;if(PM.mode==='mixed')PM.mix=null;if(PM.mode==='sprint')PM.sp=null;setHash('practice/'+PM.mode);renderPractice();scrollTo({top:0});});
   $$('[data-bank]',pane).forEach(b=>b.onclick=()=>{const k=b.dataset.bank;openBank(k==='redo'?{st:'redo'}:k==='all'?{}:{k});});
   return;}
  const back=`<button class="btn" id="pback">← All practice</button>`;
  const wireBack=()=>{const b=$('#pback',pane);if(b)b.onclick=()=>{PM.mode=null;setHash('practice');renderPractice();};};
  if(PM.mode==='mixed'){mixedSet(pane,back,wireBack);return;}
+ if(PM.mode==='gen'){genPanel(pane,back,wireBack);return;}
+ if(PM.mode==='pattern'){const items=BANK.filter(b=>b.pat);pane.innerHTML=`<div class="bar">${back}<span class="small">Name the shape first; then the code mostly writes itself. The pattern library is in Notes.</span></div><div class="practice"><div class="plist" id="plist"></div><div id="ppanel"></div></div>`;wireBack();listAndPanel($('#plist'),$('#ppanel'),items);return;}
  if(PM.mode==='sprint'){sprint(pane,back,wireBack);return;}
  if(PM.mode==='review'){const items=dueList().map(id=>BYID[id]);
   pane.innerHTML=`<div class="bar">${back}<span class="small">${items.length?'Do each one again before looking.':''}</span></div>${items.length?'<div class="practice"><div class="plist" id="plist"></div><div id="ppanel"></div></div>':`<p class="empty">Nothing due right now.${upcoming()?` ${upcoming()} question${upcoming()>1?'s':''} will come back later.`:''} Questions you miss show up here.</p>`}`;
   wireBack();if(items.length)listAndPanel($('#plist'),$('#ppanel'),items);return;}
- if(['bank','step','val','code','sa'].includes(PM.mode)&&PM.mode!=='bank'){FL.k=PM.mode;PM.mode='bank';}
+ if(['bank','step','val','code','sa','tests'].includes(PM.mode)&&PM.mode!=='bank'){FL.k=PM.mode;PM.mode='bank';}
  const items=BANK.filter(b=>passFL(b));
  const sel=(id,label,opts,val)=>`<label class="fsel"><span>${label}</span><select id="${id}">${opts.map(([v,l])=>`<option value="${v}" ${v===val?'selected':''}>${esc(l)}</option>`).join('')}</select></label>`;
  const unitOpts=[['all','All lectures'],...CORE.filter(u=>u.id!=='u0').map(u=>[u.id,`L${u.lec}. ${u.short}`])];
@@ -368,6 +423,14 @@ function renderPractice(){
  const rs=$('#flReset',pane);if(rs)rs.onclick=()=>{Object.assign(FL,{u:'all',k:'all',st:'all',src:'all'});PM.sel=null;renderPractice();};
  if(items.length)listAndPanel($('#plist'),$('#ppanel'),items);}
 const listTitle=b=>b.k==='val'?b.expr:b.k==='step'?b.expr:plainStem(b.q||b.expr||'');
+/* AI problem generator: a prompt for the student's own chat */
+function genPanel(pane,back,wireBack){
+ const uo=CORE.filter(u=>u.id!=='u0').map(u=>`<option value="${u.id}">L${u.lec}. ${esc(u.short)}</option>`).join('');
+ pane.innerHTML=`<div class="bar">${back}</div><div class="pane-narrow"><div class="qpanel"><span class="lab">New problem from AI</span><p class="small">Pick what you want, copy the prompt into Claude, ChatGPT or Gemini, solve the problem on paper, then paste your answer into the same chat to have it marked. Problems come from the AI, not the course, so treat them as extra practice.</p><div class="filters"><label class="fsel"><span>Lecture</span><select id="gu"><option value="mix">Mix of L01 to L12</option>${uo}</select></label><label class="fsel"><span>Kind</span><select id="gk"><option value="code">Write a function (with design recipe)</option><option value="step">Stepping (first, second, final)</option><option value="val">Value or ERROR (5 parts)</option><option value="tests">Write the tests for a given function</option><option value="contract">Precise contract</option><option value="paper">A whole 6-question paper (77 marks)</option></select></label></div><div class="row-btns"><button class="btn primary" id="gmake">Make the prompt</button></div><div id="gbox"></div></div></div>`;
+ wireBack();$('#gmake').onclick=()=>{const u=$('#gu').value,k=$('#gk').value;const lec=u==='mix'?'any lectures from L01 to L12':`L${UNIT(u).lec} (${UNIT(u).title}), possibly combined with earlier lectures`;
+  const kinds={code:'one "write the function" question worth 6 to 10 marks, with a short story, 2 or 3 examples as check-expects, and which design recipe parts to include',step:'one stepping question: some definitions (already simplified) and two expressions; I must give the first step, second step and final value (or error) of each',val:'five "give the final value or write ERROR" expressions using some given definitions',tests:'one function definition (with several cond clauses) for which I must write a complete set of check-expect tests',contract:'one function definition for which I must give the most precise contract possible (with anyof where needed)',paper:'a complete practice midterm: Problem 1 is 17 multiple-choice questions (2 marks each), then 5 written problems worth 6, 10, 8, 10 and 9 marks'};
+  const text=`Make me ONE new practice problem for the University of Waterloo CS 135 Fall 2026 midterm: ${kinds[k]}, on ${lec}.\n\n${AI_RULES}\n- The paper covers L01 to L12: values and stepping, functions, cond, symbols, testing and contracts, recursion on Nat, lists and data definitions (lists as composite data, no structures), recursion on lists, producing lists, list abbreviations and efficiency, recursion on two arguments (lockstep, merge style), accumulators (only when asked), lists of lists, strings via string->list and association lists.\n- Stepping follows the CS 135 substitution rules: leftmost innermost; built-ins and user functions only applied to values; and/or short-circuit (and true ... false ...) => false; cond drops a clause whose question is false as its own step; replacing a constant is one step.\n\nGive me ONLY the problem now (no solution, no hints). When I reply with my answer, mark it strictly like a CS 135 marker: give a score, a marking guide, the model solution, and the one most important fix.`;
+  aiPanel($('#gbox'),text);};}
 function listAndPanel(list,panel,items){
  let sel=PM.sel&&items.find(b=>b.id===PM.sel)?PM.sel:items[0].id;
  const drawList=()=>{list.innerHTML=items.map(b=>{const st=S.pr[b.id];return `<button class="pitem" aria-pressed="${b.id===sel}" data-id="${b.id}"><small>${kindLabel[b.k]} · L${esc(UNIT(b.t).lec)}${st?` · <span class="st ${st}">${stLabel[st]}</span>`:''}</small><span class="pt">${esc(listTitle(b)).slice(0,130)}</span></button>`;}).join('');
@@ -376,7 +439,7 @@ function listAndPanel(list,panel,items){
  drawList();bankQ(panel,BYID[sel],()=>drawList(),next);}
 function makeMix(){
  const weak=new Set(CORE.filter(u=>unitMastery(u)<60).map(u=>u.id));const picked=[];
- ['mc','mc','val','step','code','code'].forEach(k=>{const pool=BANK.filter(b=>b.k===k&&!picked.includes(b));const notGot=pool.filter(b=>S.pr[b.id]!=='got');const c=shuffle(notGot.length?notGot:pool).sort((x,y)=>(weak.has(y.t)?1:0)-(weak.has(x.t)?1:0));if(c[0])picked.push(c[0]);});
+ ['mc','mc','val','step','tests','code','code'].forEach(k=>{const pool=BANK.filter(b=>b.k===k&&!picked.includes(b));const notGot=pool.filter(b=>S.pr[b.id]!=='got');const c=shuffle(notGot.length?notGot:pool).sort((x,y)=>(weak.has(y.t)?1:0)-(weak.has(x.t)?1:0));if(c[0])picked.push(c[0]);});
  return picked.map(b=>b.id);}
 function mixedSet(pane,back,wireBack){
  if(!PM.mix){PM.mix=makeMix();PM.mi=0;}
@@ -441,6 +504,7 @@ function partUI(q,p,pi,r,review){
  if(p.k==='step'){const tr=traceOf(p);const n=tr.steps.length-1+(tr.error?1:0);const want=stepTargets(tr);const vv=v||{};
   return `<div class="mpart">${lbl}<span class="small">${p.pts} marks</span><pre class="rk expr">${hl(p.expr)}</pre>${['first','second','final'].map(w=>`<div class="ans-row"><span class="arrow">${w} ⇒</span><input class="tin" data-p="${key}" data-w="${w}" ${review?'disabled':''} value="${esc(vv[w]||'')}" placeholder="${w==='final'?'final value, or error':'step'}"></div>`).join('')}${review?`<p class="small">${['first','second','final'].map(w=>`${w}: ${stepOK(p,tr,w,vv[w])?'<span class="ok">✓</span>':'<span class="miss">✗</span>'}`).join(' · ')}</p>${traceHTML(tr)}`:''}</div>`;}
  if(p.k==='code'){const res=review?(r.res&&r.res[key]):null;return `<div class="mpart">${lbl}<div class="stem">${p.q}</div>${p.ex?`<pre class="rk">${hl(p.ex.trim())}</pre>`:''}${p.recipe?`<p class="small"><b>Include:</b> ${esc(p.recipe)}</p>`:''}<textarea class="code-ed" data-p="${key}" rows="10" spellcheck="false" ${review?'readonly':''}>${esc(v||p.starter||'')}</textarea>${review?`<p class="small">${res?(res.fatal?`<span class="miss">Error:</span> ${esc(res.fatal)}`:`Hidden tests: <b>${res.pass} / ${res.total}</b>${res.lint&&res.lint.length?` · <span class="miss">${res.lint.length} allowed-constructs issue${res.lint.length>1?'s':''}</span>`:''}`):''}</p><span class="lab">Model solution</span><pre class="rk">${hl(p.sol.trim())}</pre>`:''}</div>`;}
+ if(p.k==='tests'){const res=review&&v?gradeTests(p,v):null;return `<div class="mpart">${lbl}<span class="small">${p.pts} marks</span><div class="stem">${p.q}</div>${p.defs?defsBlock(p):''}<textarea class="code-ed" data-p="${key}" rows="7" spellcheck="false" ${review?'readonly':''}>${esc(v||'(check-expect ')}</textarea>${review?(res?testsReport(res,p,true):'<p class="small">No tests written.</p>')+`<span class="lab">A model test set</span><pre class="rk">${hl(p.sol.trim())}</pre>`:''}</div>`;}
  return `<div class="mpart">${lbl}<div class="stem">${p.q}</div><textarea data-p="${key}" rows="6" spellcheck="false" ${review?'readonly':''}>${esc(v||'')}</textarea>${review?`<span class="lab">Model answer</span><div class="solbox">${p.s}</div>`:''}</div>`;}
 const stepTargets=tr=>({first:tr.steps[1],second:tr.steps[2],final:tr.error?null:tr.steps[tr.steps.length-1]});
 function stepOK(p,tr,w,txt){txt=(txt||'').trim();if(!txt)return false;const t=stepTargets(tr);const target=t[w];
@@ -461,6 +525,7 @@ function markMock(k){const m=MOCKS[k],r=S.mock[k];r.res={};r.auto={};
   if(p.k==='mc')r.auto[key]=v===p.a?p.pts:0;
   else if(p.k==='val')r.auto[key]=checkTyped(v||'',valAnswer(p))?p.pts:0;
   else if(p.k==='step'){const tr=traceOf(p);const vv=v||{};const w=['first','second','final'].filter(x=>stepOK(p,tr,x,vv[x])).length;r.auto[key]=Math.round(p.pts*w/3*2)/2;}
+  else if(p.k==='tests'){const res=v?gradeTests(p,v):null;r.auto[key]=res&&!res.fatal?Math.round(p.pts*res.frac*2)/2:0;}
   else if(p.k==='code'){const src=v||'';const ln=lint(src,p,(q.defs||'')+'\n'+(p.defs||''));const h=ln.fatal?{fatal:ln.fatal,pass:0,total:1}:runHidden((q.defs||'')+'\n'+src,p);h.lint=ln.notes||[];r.res[key]=h;const corr=p.pts-(p.r?p.r.reduce((s,x)=>s+x[1],0):0);r.auto[key]=h.fatal||!h.total?0:Math.round(corr*h.pass/h.total*2)/2;}}));
  r.score=mockScore(k);}
 const mockScore=k=>{const m=MOCKS[k],r=S.mock[k];let s=0;m.qs.forEach(q=>q.parts.forEach((p,pi)=>{const key=q.n+'.'+pi;s+=(r.auto&&r.auto[key])||0;(p.r||[]).forEach((x,i)=>{if((r.rub[key]||[])[i])s+=x[1];});}));return Math.round(s*2)/2;};
@@ -495,7 +560,8 @@ document.addEventListener('keydown',e=>{if(tab!=='cards'||/INPUT|TEXTAREA|SELECT
 /* ================= NOTES ================= */
 function renderNotes(){
  const pane=$('#pane-notes');
- pane.innerHTML=`<nav class="toc"><p class="toc-h">Notes</p><ol>${NOTES.map((s,i)=>`<li><button class="toc-i" data-s="${s[0]}"><span class="toc-n">${i+1}</span><span>${s[1]}</span></button></li>`).join('')}</ol></nav><div class="notes-main"><div class="ntnav">${NOTES.map(s=>`<button class="btn" data-s="${s[0]}">${s[1]}</button>`).join('')}</div><article class="notes">${NOTES.map(s=>`<section class="ns" id="ns-${s[0]}"><div class="sl">${s[2]}</div></section>`).join('')}</article></div>`;
+ pane.innerHTML=`<nav class="toc"><p class="toc-h">Notes</p><button class="btn" id="nprint" style="margin:0 0 10px">Print or save as PDF</button><ol>${NOTES.map((s,i)=>`<li><button class="toc-i" data-s="${s[0]}"><span class="toc-n">${i+1}</span><span>${s[1]}</span></button></li>`).join('')}</ol></nav><div class="notes-main"><div class="ntnav">${NOTES.map(s=>`<button class="btn" data-s="${s[0]}">${s[1]}</button>`).join('')}</div><article class="notes">${NOTES.map(s=>`<section class="ns" id="ns-${s[0]}"><div class="sl">${s[2]}</div></section>`).join('')}</article></div>`;
+ $('#nprint').onclick=()=>{document.documentElement.classList.add('print-notes');setTimeout(()=>{print();setTimeout(()=>document.documentElement.classList.remove('print-notes'),500);},50);};
  $$('[data-s]',pane).forEach(b=>b.onclick=()=>{setHash('notes/'+b.dataset.s);$('#ns-'+b.dataset.s).scrollIntoView({behavior:'smooth'});});
  wireLesson(pane);}
 
@@ -512,7 +578,7 @@ function readiness(){
  const um=CORE.map(unitMastery);
  const perf=core.map(unitPerf).reduce((s,x)=>s+x,0)/core.length;
  const learn=core.map(u=>((S.ls[u.id]?1:0)+((u.checks||[]).length?u.checks.filter((c,i)=>S.ck[u.id]&&S.ck[u.id][i]===1).length/u.checks.length:1))/2).reduce((s,x)=>s+x,0)/core.length;
- const kinds=['mc','val','step','code'].map(k=>{const a=BANK.filter(b=>b.k===k);return Math.min(1,a.filter(b=>S.pr[b.id]==='got').length/Math.min(12,a.length||1));});const skills=kinds.reduce((s,x)=>s+x,0)/kinds.length;
+ const kinds=['mc','val','step','code','tests'].map(k=>{const a=BANK.filter(b=>b.k===k);return Math.min(1,a.filter(b=>S.pr[b.id]==='got').length/Math.min(12,a.length||1));});const skills=kinds.reduce((s,x)=>s+x,0)/kinds.length;
  const ms=Object.entries(S.mock).filter(([k,r])=>r.done&&MOCKS[k]).map(([k,r])=>r.score/mockTot(MOCKS[k]));const mock=ms.length?Math.max(...ms):0;
  let pct=Math.round(100*(perf*0.35+learn*0.15+skills*0.2+mock*0.3));if(!ms.length)pct=Math.min(pct,70);
  return {pct,um,mock,perf,learn,skills,mocks:ms.length,kinds};}
@@ -523,13 +589,13 @@ function renderProgress(){
  const todo=[];
  if(due)todo.push([`Clear today's review (${due})`,'Questions you got wrong earlier, back for another try.',()=>goPractice('review')]);
  weak.forEach(([u,m])=>todo.push([`L${u.lec}: ${u.short} (${m}%)`,u.p==='must'?'Heavily tested.':'Quick marks.',()=>goLearn(u.id,0)]));
- const sk=[['mc','Multiple-choice sprint','34 of the 77 marks.','sprint'],['step','Stepping trainer','A full question on the sample.','step'],['code','Write the function','Most of the written marks.','code']];
- sk.forEach(([k,n,d,m],i)=>{if(R0.kinds[['mc','val','step','code'].indexOf(k)]<0.5)todo.push([n,d,()=>m==='sprint'?goPractice('sprint'):openBank({k})]);});
+ const sk=[['mc','Multiple-choice sprint','34 of the 77 marks.','sprint'],['step','Stepping trainer','A full question on the sample.','step'],['code','Write the function','Most of the written marks.','code'],['tests','Write the tests','Asked for on the sample and graded on every assignment.','tests']];
+ sk.forEach(([k,n,d,m],i)=>{if(R0.kinds[['mc','val','step','code','tests'].indexOf(k)]<0.5)todo.push([n,d,()=>m==='sprint'?goPractice('sprint'):openBank({k})]);});
  if(!Object.values(S.mock).some(r=>r.done)&&R0.pct>=30)todo.push(['Write Mock A, timed','110 minutes, no notes. Then redo every part you lost marks on.',()=>showTab('mock')]);
  const tally={};Object.entries(S.err).forEach(([id,a])=>{if(BYID[id])a.forEach(k=>tally[k]=(tally[k]||0)+1);});
  const fixes=ERR.filter(e=>tally[e[0]]).sort((a,b)=>tally[b[0]]-tally[a[0]]);
  const sp=S.sprint.slice(-5);
- pane.innerHTML=`<div class="pg-hero"><div class="pg-ready"><span class="pg-l">Midterm readiness</span><span class="pg-big">${R0.pct}%</span><div class="meter"><i style="width:${R0.pct}%"></i></div><p class="small">From results, not time spent: practice questions by lecture ${Math.round(R0.perf*100)}% (35%), best timed mock ${R0.mocks?Math.round(R0.mock*100)+'%':'not yet'} (30%), skills across MC, values, stepping and code ${Math.round(R0.skills*100)}% (20%), lessons and checks ${Math.round(R0.learn*100)}% (15%).${!R0.mocks?' Stays at 70% or below until you finish a timed mock.':''}</p><p class="small" id="syncNote">${esc(syncNote)}</p></div><div class="pg-kpis"><div class="tile"><span class="tile-v">${Object.keys(S.done).filter(k=>UNIT(k)).length}/${CORE.length}</span><span class="tile-s">lectures done</span></div><div class="tile"><span class="tile-v">${got}</span><span class="tile-s">questions right</span></div><div class="tile"><span class="tile-v">${due}</span><span class="tile-s">due for review</span></div><div class="tile"><span class="tile-v">${sp.length?sp.map(x=>x.s).join(', '):'–'}</span><span class="tile-s">recent MC sprints (/17)</span></div></div></div>
+ pane.innerHTML=`<div class="pg-hero"><div class="pg-ready"><span class="pg-l">Midterm readiness</span><span class="pg-big">${R0.pct}%</span><div class="meter"><i style="width:${R0.pct}%"></i></div><p class="small">From results, not time spent: practice questions by lecture ${Math.round(R0.perf*100)}% (35%), best timed mock ${R0.mocks?Math.round(R0.mock*100)+'%':'not yet'} (30%), skills across MC, values, stepping, code and tests ${Math.round(R0.skills*100)}% (20%), lessons and checks ${Math.round(R0.learn*100)}% (15%).${!R0.mocks?' Stays at 70% or below until you finish a timed mock.':''}</p><p class="small" id="syncNote">${esc(syncNote)}</p></div><div class="pg-kpis"><div class="tile"><span class="tile-v">${Object.keys(S.done).filter(k=>UNIT(k)).length}/${CORE.length}</span><span class="tile-s">lectures done</span></div><div class="tile"><span class="tile-v">${got}</span><span class="tile-s">questions right</span></div><div class="tile"><span class="tile-v">${due}</span><span class="tile-s">due for review</span></div><div class="tile"><span class="tile-v">${sp.length?sp.map(x=>x.s).join(', '):'–'}</span><span class="tile-s">recent MC sprints (/17)</span></div></div></div>
  ${todo.length?`<p class="pg-h">Do these next</p><div class="mrows">${todo.map((t,i)=>`<button class="mrow" data-todo="${i}"><span class="mrow-h"><b>${esc(t[0])}</b><span class="mpct">→</span></span><span class="msub">${esc(t[1])}</span></button>`).join('')}</div>`:''}
  ${fixes.length?`<p class="pg-h">Your fix list</p><p class="small">From the “what went wrong” tags on questions you missed.</p><div class="mrows">${fixes.map((e,i)=>`<button class="mrow" data-fix="${i}"><span class="mrow-h"><b>${esc(e[1])}</b><span class="mpct">${tally[e[0]]}×</span></span><span class="msub">${esc(e[2])} →</span></button>`).join('')}</div>`:''}
  <p class="pg-h">Every lecture</p><div class="mrows">${CORE.map((u,i)=>`<button class="mrow" data-u="${u.id}"><span class="mrow-h"><b>${u.id==='u0'?'':'L'+u.lec+'. '}${esc(u.short)}</b>${S.done[u.id]?'<span class="st got">done</span>':''}<span class="mpct">${R0.um[i]}%</span></span><span class="meter2"><i style="width:${R0.um[i]}%"></i></span><span class="msub">${unitBank(u.id).length} questions · ${u.p==='must'?'heavily tested':u.p==='light'?'lighter coverage':'quick marks'}</span></button>`).join('')}</div>

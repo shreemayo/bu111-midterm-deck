@@ -411,3 +411,11 @@ ul.tests li code{background:none;padding:0}
 .card .q,.card .a{font-size:17px}
 .card .a code,.card .q code{font-size:.85em}
 ul.plain{padding-left:18px}
+ul.know li label{font-size:15px}
+@media print{
+ html.print-notes .tabsbar,html.print-notes header.top,html.print-notes .toc,html.print-notes .ntnav,html.print-notes .wrap>p.small,html.print-notes .tryit,html.print-notes #pane-learn,html.print-notes #pane-practice,html.print-notes #pane-lab,html.print-notes #pane-mock,html.print-notes #pane-cards,html.print-notes #pane-progress{display:none!important}
+ html.print-notes #pane-notes{display:block!important}
+ html.print-notes body,html.print-notes .ns{background:#fff!important;color:#000!important}
+ html.print-notes pre.rk{white-space:pre-wrap;font-size:11px}
+ html.print-notes .ns{break-inside:auto;border:0;box-shadow:none}
+}

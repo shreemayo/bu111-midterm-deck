@@ -13,6 +13,7 @@ const NOTES=[
 ['plan','Exam at a glance',R`<h2>Exam at a glance</h2>
 <p class="lede"><b>Monday Nov 9, 7:00 to 8:50 pm.</b> Room: check Odyssey. L01 to L12 (dictionaries lighter). No aids.</p>
 <ul><li>6 questions, 77 marks: Q1 is 17 multiple choice × 2 = 34; then 6, 10, 8, 10, 9.</li><li>Beginning Student with List Abbreviations. list or cons both fine.</li><li>Each question names the design recipe parts it wants. Helpers: no recipe needed. Tests: check-expect / check-within, different from the question's examples. Contracts and data definitions: include Requires.</li><li>Recursion: L09 rules. Accumulators only if the question asks.</li><li>Not on the paper: the sample's Q1 material (Big-O true/false, writing a check-within, growth-rate classification question).</li></ul>
+<p>From the course's Thrival Guide: midterm questions resemble assignment questions but are shorter, because you have no computer and no time for trial and error, and you won't be asked to write out memorized definitions (you do need the syntax and the course's terms). If you miss the midterm with a declared short-term absence (including religious observance), its weight moves to the final.</p>
 <p class="small">Sources: the instructors' "Midterm Exam Info" Piazza post and its instruction sheet, the Exams page and L00.</p>`],
 ['rules','Stepping rules',R`<h2>Stepping rules (L01 to L03)</h2>
 <div class="def"><span class="lab">Which step next?</span>The leftmost innermost subexpression that can be simplified. A user function is applied only when all its arguments are values.</div>
@@ -54,6 +55,34 @@ const NOTES=[
 (define (str-fn s) (helper (string->list s)))</pre>
 <div class="def"><span class="lab">Rules for Recursion (final, what the midterm expects)</span>1. Each recursive call changes at least one argument closer to termination. Arguments not involved in the recursion don't change.<br>2. Nat: <c>(sub1 n)</c>, test <c>(zero? n)</c>.<br>3. List: <c>(rest lst)</c>, test <c>(empty? lst)</c>.<br>Not allowed unless asked: accumulators (an argument that changes some other way, including passing <c>(add x lst)</c> or <c>(append …)</c> as an argument).</div>
 <div class="tablewrap"><table class="cx"><thead><tr><th class="l">Task</th><th class="l">Base case answer</th></tr></thead><tbody><tr><td class="l">sum / count / length</td><td class="l">0</td></tr><tr><td class="l">product</td><td class="l">1</td></tr><tr><td class="l">"all items …?"</td><td class="l">true</td></tr><tr><td class="l">"some item …?" / contains</td><td class="l">false</td></tr><tr><td class="l">filter / map / build a list</td><td class="l">empty</td></tr><tr><td class="l">last item, largest item (non-empty list)</td><td class="l">(first lst) when (empty? (rest lst))</td></tr></tbody></table></div>`],
+['patterns','Pattern library',R`<h2>Pattern library: question wording → shape</h2>
+<p class="lede">Most written questions are a few shapes in new clothes. Match the wording to a shape, write the shape, then fill in the problem-specific parts. Practise this in Practice → Spot the pattern.</p>
+<div class="tablewrap"><table class="cx"><thead><tr><th class="l">If the question says…</th><th class="l">Shape</th><th class="l">Base case</th></tr></thead><tbody>
+<tr><td class="l">"how many", "count the"</td><td class="l">fold: add1 on a match, plain recursion otherwise</td><td class="l">0</td></tr>
+<tr><td class="l">"sum", "total", "product"</td><td class="l">fold with + or *</td><td class="l">0 or 1</td></tr>
+<tr><td class="l">"all", "every", "only"</td><td class="l">predicate: stop with false on a failure</td><td class="l">true</td></tr>
+<tr><td class="l">"any", "some", "contains", "is there"</td><td class="l">predicate: stop with true on a match</td><td class="l">false</td></tr>
+<tr><td class="l">"largest", "smallest", "last"</td><td class="l">non-empty list; call the recursion once, use max/min</td><td class="l">(first lst) when (empty? (rest lst)), plus Requires</td></tr>
+<tr><td class="l">"remove", "keep only", "filter out"</td><td class="l">filter: cons the kept item, skip the others</td><td class="l">empty</td></tr>
+<tr><td class="l">"remove the first …", "delete the key"</td><td class="l">on the match produce (rest lst) and stop</td><td class="l">empty</td></tr>
+<tr><td class="l">"change / convert / add … to each"</td><td class="l">map: cons a changed item every time</td><td class="l">empty</td></tr>
+<tr><td class="l">"remove duplicates"</td><td class="l">filter with your own membership helper on the rest</td><td class="l">empty</td></tr>
+<tr><td class="l">"list of n …", "count down from n"</td><td class="l">Nat template: (cons … (f (sub1 n)))</td><td class="l">empty (or (list 0))</td></tr>
+<tr><td class="l">"count up", "from a to b"</td><td class="l">accumulator counting up, or (- limit n) arithmetic</td><td class="l">empty</td></tr>
+<tr><td class="l">"sorted?", "each … than the next", "repeats in a row"</td><td class="l">neighbours: (first lst) vs (second lst), recur on (rest lst)</td><td class="l">two: empty and one item</td></tr>
+<tr><td class="l">"insert in order", "sort"</td><td class="l">insert: empty → (list n); belongs here → (cons n lst); else keep first. Sort = insert first into sorted rest</td><td class="l">(list n) / empty</td></tr>
+<tr><td class="l">"item at position k", "first k", "drop k"</td><td class="l">Nat and list together: sub1 and rest</td><td class="l">check empty? before using first</td></tr>
+<tr><td class="l">"matching positions", "pairwise", "zip"</td><td class="l">lockstep: rest on both</td><td class="l">decide what different lengths mean</td></tr>
+<tr><td class="l">two sorted lists: "merge", "in both", "remove these"</td><td class="l">merge style: compare firsts, move past the smaller (both on a tie)</td><td class="l">one per list</td></tr>
+<tr><td class="l">"add to the end", "join"</td><td class="l">(append lst (list x)); by hand: recur on the first list only</td><td class="l">the second list</td></tr>
+<tr><td class="l">"using accumulative recursion…", "running total", "position of"</td><td class="l">helper with an accumulator + wrapper that starts it</td><td class="l">the accumulator (or empty)</td></tr>
+<tr><td class="l">"every other item"</td><td class="l">accumulator flag (if allowed); never (rest (rest lst))</td><td class="l">empty</td></tr>
+<tr><td class="l">"perimeter", "back to the first"</td><td class="l">pass the first item along unchanged</td><td class="l">uses the saved first item</td></tr>
+<tr><td class="l">a string</td><td class="l">wrapper: string->list, helper on characters, list->string</td><td class="l">helper's own</td></tr>
+<tr><td class="l">"for each row", a table</td><td class="l">row helper + outer list template</td><td class="l">per level</td></tr>
+<tr><td class="l">"look up / update the key"</td><td class="l">search on (first (first al)); value is (second (first al))</td><td class="l">empty / false</td></tr>
+<tr><td class="l">"all subsets / combinations"</td><td class="l">solve the rest, then expand with the first item</td><td class="l">(list empty) or empty</td></tr>
+</tbody></table></div>`],
 ['contracts','Contracts, data definitions, tests',R`<h2>Contracts, data definitions and tests</h2>
 <pre class="rk">;; Produce the titles of the songs longer than limit seconds.
 ;; long-titles: (listof Song) Nat -> (listof Str)
@@ -103,12 +132,15 @@ const NOTES=[
 <li><b>Data definitions:</b> uncapitalized names, missing Requires, not writing or using the constructor, (listof Sym Num Nat), (listof mk-item).</li>
 <li><b>Tests:</b> no empty-case test; tests using raw lists when a constructor exists; too few tests; only checking two functions agree with each other instead of against the true answer.</li>
 <li><b>Syntax:</b> <c>-b</c> for <c>(- b)</c>, <c>2a</c> for <c>(* 2 a)</c>, calling a helper without its arguments, a two-item cons list missing its final <c>empty</c>.</li>
-<li><b>Reading:</b> parameters in the wrong order; producing one item when two were asked; writing a different function than the one asked.</li></ul>`],
+<li><b>Reading:</b> parameters in the wrong order; producing one item when two were asked; writing a different function than the one asked.</li>
+<li><b>Also worth knowing (checked in Racket):</b> <c>check-expect</c> on an inexact answer is reported as an error, not just a failed test; <c>(cond [A true] [else false])</c> is just <c>A</c>; recurring on <c>(rest (rest lst))</c> breaks the rules; <c>(list empty)</c> has length 1; <c>"10"</c> comes before <c>"9"</c> as strings; a base case of 0 in <c>largest</c> is wrong for negative numbers; <c>count-down</c> including 0 versus stopping at 1 is a classic off-by-one.</li></ul>`],
 ['old','Old exams and other resources',R`<h2>Old exams and other resources</h2>
 <ul><li><b>The F26 sample midterm</b> (course site → Assessment → Solutions) is the closest thing to the real paper. Write it timed on paper; staff will review your answers in office hours (solutions aren't posted). The real paper skips its Question 1 material and adds L11 and L12.</li>
 <li><b>Exams from 2024 and earlier</b> are a poor guide: the course was restructured in 2025. They use structures, different recursion vocabulary, and topics that moved later in the course. If you use one, skip anything with define-struct, local, lambda, map/filter/foldr, trees or "abstract list functions".</li>
 <li><b>Review sessions:</b> Thursday Nov 5, 5 to 7 pm (OPT 347) and Saturday Nov 7, 3 to 5 pm (EXP 1689); same content.</li>
 <li><b>The online stepping problems</b> (course site, from A01 to A04) are excellent practice for the stepping question. Redo the practice ones without the hint button.</li>
+<li><b>Other student guides:</b> zirui.ca/cs135study is another student-made Fall 2026 guide (a checklist of every "you should know" point and a practice lab). This deck took its best ideas (pattern library, test-coverage questions, checklists) and wrote its own versions.</li>
+<li><b>The MathSoc exam bank</b> and sites like CliffsNotes or Studocu mostly hold pre-2025 CS135 exams (structures, local, lambda) and uploads of course material the course asks you not to share. The old content doesn't match this term, so this deck doesn't use it.</li>
 <li><b>Post-mortems</b> for the quiz and A02 to A05 are on the Assessment page; this deck's "Where marks were lost" sums them up.</li>
 <li><b>Tutorials</b> this week aren't midterm review, but the staff recommend them anyway.</li></ul>`],
 ['day','Exam day',R`<h2>Exam day</h2>

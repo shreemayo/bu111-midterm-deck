@@ -145,7 +145,8 @@ const RESERVED=new Set(["*","+","-","->","..","...","....",".....","......","/",
 function makeEnv(){return {fns:{},consts:{},order:[]};}
 /* ---------- big-step evaluator (Code Lab) ---------- */
 function evaluate(prog,opt={}){
- const env=makeEnv();const tests=[];let fuel=opt.fuel||3e6;const outputs=[];
+ const env=makeEnv();const tests=[];let fuel=opt.fuel||3e6;const outputs=[];const cov=opt.cov||null;
+ const mark=(c,k)=>{if(!cov)return;let r=cov.get(c);if(!r){r={t:0,f:0,a:0};cov.set(c,r);}r[k]++;};
  const ev=(e,loc,depth)=>{
   if(--fuel<0)err('This took too long (more than a few million steps). Check for missing base cases, a recursive call that never gets smaller, or two recursive calls on the rest of the list.');
   if(depth>9000)err('Too much recursion (over 9000 calls deep). Is a recursive call missing (rest lst) or (sub1 n)?');
@@ -162,8 +163,8 @@ function evaluate(prog,opt={}){
   const hn=h.name;
   if(hn==='cond'){if(e.length<2)err('cond: expected a clause after cond, but nothing\'s there');
    for(let k=1;k<e.length;k++){const c=e[k];if(!Array.isArray(c)||c.length!==2)err('cond: expected a clause with a question and an answer');
-    if(c[0].t==='id'&&c[0].name==='else'){if(k!==e.length-1)err('cond: found an else clause that isn\'t the last clause in its cond expression');return ev(c[1],loc,depth);}
-    const q=ev(c[0],loc,depth);if(q.t!=='bool')err('cond: question result is not true or false: '+fmt(q));if(q.v)return ev(c[1],loc,depth);}
+    if(c[0].t==='id'&&c[0].name==='else'){if(k!==e.length-1)err('cond: found an else clause that isn\'t the last clause in its cond expression');mark(c,'a');return ev(c[1],loc,depth);}
+    const q=ev(c[0],loc,depth);if(q.t!=='bool')err('cond: question result is not true or false: '+fmt(q));mark(c,q.v?'t':'f');if(q.v)return ev(c[1],loc,depth);}
    err('cond: all question results were false');}
   if(hn==='and'||hn==='or'){if(e.length<3)err(`${hn}: expects at least 2 arguments, but found ${e.length-1===0?'none':'only '+(e.length-1)}`);
    for(let k=1;k<e.length;k++){const v=ev(e[k],loc,depth);if(v.t!=='bool')err(`${hn}: question result is not true or false: ${fmt(v)}`);if(hn==='and'&&!v.v)return F;if(hn==='or'&&v.v)return T;}return hn==='and'?T:F;}
@@ -202,7 +203,7 @@ function evaluate(prog,opt={}){
   results.push(ev(f,null,0));}
  /* tests run after everything, as in DrRacket */
  const tres=tests.map(({f,within})=>{const src=fmt(f);try{if(within){if(f.length!==4)err('check-within: expects 3 arguments');const a=ev(f[1],null,0),b=ev(f[2],null,0),d=ev(f[3],null,0);need('check-within',isNum,'a number',d,'3rd');return {src,ok:near(a,b,toF(d)),got:a,want:b};}
-   if(f.length!==3)err('check-expect: expects 2 arguments');const a=ev(f[1],null,0),b=ev(f[2],null,0);if(a.inex||b.inex)if(isNum(a)&&isNum(b)&&(a.inex||b.inex))return {src,ok:false,got:a,want:b,note:'check-expect cannot compare inexact numbers; use check-within'};return {src,ok:same(a,b),got:a,want:b};}catch(x){if(!x.bsl)throw x;return {src,ok:false,error:x.message};}});
+   if(f.length!==3)err('check-expect: expects 2 arguments');const a=ev(f[1],null,0),b=ev(f[2],null,0);if(isNum(a)&&isNum(b)&&(a.inex||b.inex))return {src,ok:false,got:a,want:b,error:'check-expect cannot compare inexact numbers (DrRacket reports this as an error); use check-within'};return {src,ok:same(a,b),got:a,want:b};}catch(x){if(!x.bsl)throw x;return {src,ok:false,error:x.message};}});
  return {env,results,tests:tres};}
 const same=(a,b)=>{if(a.t!==b.t)return false;switch(a.t){case 'num':return cmp(a,b)===0&&!!a.inex===!!b.inex;case 'cons':return same(a.a,b.a)&&same(a.d,b.d);case 'empty':return true;default:return a.v===b.v;}};
 const near=(a,b,d)=>{if(a.t!==b.t)return false;if(a.t==='num')return Math.abs(toF(a)-toF(b))<=d;if(a.t==='cons')return near(a.a,b.a,d)&&near(a.d,b.d,d);return same(a,b);};
