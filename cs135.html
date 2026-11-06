@@ -508,6 +508,18 @@ html[data-tab="home"] #countdown{display:none}
  .lstep{flex:none;min-width:118px}
 }
 @media (min-width:521px) and (max-width:820px){.tab{padding:10px 8px}.tab .tl{display:none}.tab .ts{display:inline}}
+/* phone polish */
+.xswitch .btn{flex:none;white-space:nowrap}
+.fsum .linkbtn{padding:6px 4px;min-height:32px}
+[id^="ns-"]{scroll-margin-top:110px}
+@media (max-width:520px){
+ h1{font-size:23px}
+ .eyebrow{font-size:11px;letter-spacing:.1em}
+}
+@media (max-width:420px){
+ .tabs{justify-content:space-between;gap:0}
+ .tab{padding:10px 3px;font-size:12.5px}
+}
 
 </style>
 </head>
@@ -807,7 +819,7 @@ const BANK=[];const B=o=>BANK.push(o);
 /* ---------- UNIT 0: about the exam ---------- */
 UNITS.push({id:'u0',n:0,lec:'0',short:'About the exam',title:'What is on the midterm and how it is marked',time:'8 min',p:'must',
 lesson:R`
-<p class="lede">The midterm is <b>Monday November 9, 7:00 to 8:50 pm</b> (110 minutes), in one of eight rooms. Odyssey shows yours. It covers <b>L01 to the end of L12</b>, with less on dictionaries. No calculators, no notes, no aids. It's worth 25% of your grade, and you need at least half of all exam marks (midterm plus final) to pass the course.</p>
+<p class="lede"><b>Fall 2026 midterm: Monday November 9, 7:00 to 8:50 pm</b> (110 minutes), in one of eight rooms. Odyssey shows yours. It covers <b>L01 to the end of L12</b>, with less on dictionaries. No calculators, no notes, no aids. It's worth 25% of your grade, and you need at least half of all exam marks (midterm plus final) to pass the course.</p>
 <h2>The paper: 6 questions, 77 marks</h2>
 <div class="tablewrap"><table class="cx"><thead><tr><th class="l">Question</th><th>Marks</th><th class="l">What to expect</th></tr></thead><tbody>
 <tr><td class="l">1</td><td>34</td><td class="l"><b>17 multiple choice</b>, 2 marks each, on a bubble sheet. This is almost half the paper.</td></tr>
@@ -831,8 +843,13 @@ lesson:R`
 <div class="trap"><span class="lab">You won't have DrRacket</span>On the exam there's no stepper, no error messages and no Run button. The ISAs' main advice for this midterm is to write code by hand, trace it by hand, and only then check it. Use the editors on this site after you've written your answer on paper. If you want the site to hold you to that, turn on <b>Exam conditions</b> in Practice.</div>
 <p>The course's Thrival Guide says midterm questions look like assignment questions, only shorter, since there's no computer and no time for trial and error. You won't be asked to recite memorized definitions.</p>
 <p>If you miss the midterm with a declared short-term absence (religious observance included), its weight moves to the final.</p>
+<h2>On the day</h2>
+<ul><li>Find your room before you leave. Odyssey lists it, and the midterm is spread over several rooms.</li>
+<li>Bring your WatCard, plus pencils and an eraser for the multiple-choice bubble sheet.</li>
+<li>Check Piazza the day before for anything new the instructors posted about the exam.</li>
+<li>If you're sick on the day, declare a short-term absence. The course's Assessment page explains what happens to the midterm's weight.</li></ul>
 <h2>Where to go from here</h2>
-<p>If you're starting from zero, do the lessons in order. Everything builds on the stepping rules in L01 to L03 and the list template in L06. <a href="#" data-go="learn:u1">Start with L01</a>, or go back to <a href="#" data-go="home">Home</a> for a day-by-day plan up to Monday.</p>
+<p>If you're starting from zero, do the lessons in order. Everything builds on the stepping rules in L01 to L03 and the list template in L06. <a href="#" data-go="learn:u1">Start with L01</a>. Home always shows the next thing worth doing, based on what you've done so far.</p>
 <p class="small">This site follows the Fall 2026 lecture notes, assignments, post-mortems, the sample midterm and the instructors' Piazza posts. The questions and explanations are written from scratch, and no course material is copied here.</p>`,
 worked:[],checks:[]});
 
@@ -924,7 +941,16 @@ lesson:R`
 <div class="def"><span class="lab">Rule 0 · built-in functions</span><code class="ic">(f v1 … vn)</code> ⇒ <code class="ic">v</code> when f is built in (not and/or), every argument is already a value, and v is the result. One step, however many arguments.</div>
 <div class="def"><span class="lab">Rule 1 · and, or, not</span><code class="ic">(and true … true false …)</code> ⇒ <code class="ic">false</code> · <code class="ic">(and true … true)</code> ⇒ <code class="ic">true</code> · <code class="ic">(or false … false true …)</code> ⇒ <code class="ic">true</code> · <code class="ic">(or false … false)</code> ⇒ <code class="ic">false</code> · <code class="ic">(not true)</code> ⇒ <code class="ic">false</code>, <code class="ic">(not false)</code> ⇒ <code class="ic">true</code>.<br>In practice: work through the arguments left to right. Simplify the first argument that isn't a value yet. As soon as a <code class="ic">false</code> appears in an <code class="ic">and</code> (or a <code class="ic">true</code> in an <code class="ic">or</code>), the whole thing becomes that value in one step, and the arguments after it are never touched.</div>
 <div class="def"><span class="lab">Rule 2 · user-defined functions</span><code class="ic">(f v1 … vn)</code> ⇒ the body of f with <b>every</b> occurrence of each parameter replaced by its argument, <b>all in one step</b>, provided f was defined above and <b>all arguments are values</b>.</div>
-<div class="def"><span class="lab">Constants</span>Replacing a constant's name by its value is a step of its own (a special case of Rule 2). On exam stepping questions, the definitions above the expression are already simplified, so you never step them.</div>
+<div class="def"><span class="lab">Constants</span>Replacing a constant's name by its value is a step of its own (a special case of Rule 2). On exam stepping questions, the definitions above the expression are usually already simplified, so you never step them.</div>
+<p>Some practice questions (the course's online stepping problems for A01, for one) instead ask you to <b>include the constant definitions in each step</b>. Then you simplify each definition's right-hand side first, top to bottom, and copy every <code class="ic">define</code> into every step:</p>
+<pre class="rk">(define x 3) (define y (* x x)) (/ y x)
+⇒ (define x 3) (define y (* 3 x)) (/ y x)
+⇒ (define x 3) (define y (* 3 3)) (/ y x)
+⇒ (define x 3) (define y 9) (/ y x)
+⇒ (define x 3) (define y 9) (/ 9 x)
+⇒ (define x 3) (define y 9) (/ 9 3)
+⇒ (define x 3) (define y 9) 3</pre>
+<p class="small">Each <code class="ic">x</code> is replaced in its own step, leftmost first, just like any other constant. This exact sequence was checked against the course's own stepping site.</p>
 <div class="thm"><span class="lab">The two rules people break</span>1. <b>Arguments first.</b> You can't apply a function (built-in or yours) until every argument is a value. <code class="ic">(f (- 3 1) 4)</code> ⇒ <code class="ic">(f 2 4)</code> first, then the body. The quiz post-mortem said "many students substituted the function before simplifying the function input."<br>2. <b>One step at a time, all copies at once.</b> Applying <code class="ic">(define (h x y) (+ x x x y))</code> to <code class="ic">(h 10 9)</code> gives <code class="ic">(+ 10 10 10 9)</code> in a single step, not one x at a time.</div>
 <h2>A full trace</h2>
 <pre class="rk">(define (cold? t) (&lt; t 8))
@@ -1020,7 +1046,17 @@ lesson:R`
 <li>A <b>Requires</b> clause on the next line states any restriction the types can't express: <code class="ic">;; Requires: n &gt; 0</code>. Exams and assignments take marks off when one is needed and missing.</li>
 <li>Write types, not parameter names: <code class="ic">;; f: Nat Nat -&gt; Nat</code>, never <code class="ic">;; f: factor days -&gt; Nat</code>.</li>
 </ul>
-<div class="tmpl"><span class="lab">Design recipe for a function (from A02 on)</span><ol><li>Purpose: what it consumes and produces, in English.</li><li>Contract (plus Requires if needed).</li><li>The definition.</li><li>Tests with full coverage.</li></ol><p class="small" style="margin:6px 0 0">On assignments: purpose 5%, contract 5%, tests 10%, correctness 80%. On the exam, each question says which parts it wants.</p></div>`,
+<div class="tmpl"><span class="lab">Design recipe for a function (from A02 on)</span><ol><li>Purpose: what it consumes and produces, in English.</li><li>Contract (plus Requires if needed).</li><li>The definition.</li><li>Tests with full coverage.</li></ol><p class="small" style="margin:6px 0 0">On assignments: purpose 5%, contract 5%, tests 10%, correctness 80%. On the exam, each question says which parts it wants.</p></div>
+<h2>What the style guide adds</h2>
+<p>The course's style guide (on the course website, under Assignments) turns the design recipe into a layout. Markers read your code with it in mind, so it's worth writing exam answers the same way. There's a one-page version in <a href="#" data-go="notes:style">Notes</a>.</p>
+<ul>
+<li><b>Order:</b> the purpose comes first, then the contract on the line directly above the <code class="ic">define</code>. A Requires line goes right after the contract.</li>
+<li><b>Purpose:</b> plain English that says what the function produces from what it consumes. Naming the parameters helps: <code class="ic">;; (f-&gt;c deg) produces the Celsius temperature for deg degrees Fahrenheit</code>.</li>
+<li><b>Names:</b> lowercase words joined by hyphens (<code class="ic">top-tax-bracket</code>), long enough to mean something. For values with no particular meaning, use the conventional short names: <code class="ic">n</code> for a Nat, <code class="ic">i</code> for an Int, <code class="ic">x</code> for a Num, <code class="ic">lst</code> or <code class="ic">lon</code> for lists. If the question gives a name, use exactly that name. Conversion functions get an arrow: <code class="ic">mph-&gt;kph</code>.</li>
+<li><b>Constants:</b> give a "magic number" a name, like <code class="ic">(define hst 0.13)</code>. The exceptions are 0 and 1, and a number used once inside a conversion function. Don't tie the name to the value: <code class="ic">hst-13-percent</code> stops being true when the rate changes.</li>
+<li><b>cond layout:</b> each question starts its own line. A short answer can share the line with its question; a long one goes underneath. An <code class="ic">else</code> whose answer is just another <code class="ic">cond</code> is poor style: merge the inner questions into the outer cond.</li>
+<li><b>Lines and brackets:</b> keep lines under 102 characters, and let the indentation show the nesting. Closing brackets pile up at the end of the last line; they don't get lines of their own.</li>
+</ul>`,
 worked:[
 {t:'Stepping a cond',q:R`<pre class="rk">(define (sign n)
   (cond [(&lt; n 0) 'neg]
@@ -1121,7 +1157,7 @@ checks:[
 UNITS.push({id:'u5',n:5,lec:'05',short:'Lists and data definitions',title:'Lists, composite data and data definitions',time:'40 min',p:'must',
 k:['cons / first / rest','empty, empty?, cons?, list?','first of empty = error','rest is always a list','Point, Card','constructor + accessors','anyof data definitions','Any'],
 lesson:R`
-<p class="lede">Lists are CS135's one way to build bigger data out of smaller values. In this term's version of the course there are <b>no structures</b>: a point, a card or a star is a short list, with helper functions to build it and take it apart.</p>
+<p class="lede">Lists are CS135's one way to build bigger data out of smaller values. In the Fall 2026 version of the course there are <b>no structures</b>: a point, a card or a star is a short list, with helper functions to build it and take it apart.</p>
 <h2>Building and taking apart lists</h2>
 <pre class="rk">empty                          ; the empty list
 (cons 'milk empty)             ; a list with one item
@@ -1178,7 +1214,7 @@ worked:[
            (symbol=? (first v) 'blue))
        (integer? (second v))
        (&lt;= 0 (second v) 100)))</pre>`,w:'Check symbol? before symbol=?, and that the number is a whole number in range. Short circuit keeps each check safe.',ask:{q:'Why must (symbol? (first v)) come before the symbol=? tests?',o:['symbol=? is an error on a non-symbol, and and stops at the first false','It\'s faster','It doesn\'t matter'],a:0,why:'If (first v) were 7, (symbol=? 7 \'red) would be an error. Because and short-circuits, the symbol=? tests are only reached when it is a symbol.'}},
-{s:R`<p class="small">Two notes. <code class="ic">integer?</code> isn't on this term's midterm constructs list; the sample midterm allowed it for exactly this kind of question, so a real exam would say if you may use it. Without it, a test like <code class="ic">(number? (second v))</code> plus range checks is the fallback. And <code class="ic">second</code> is L07; with L05 tools it would be <code class="ic">(first (rest v))</code>.</p>`}]},
+{s:R`<p class="small">Two notes. <code class="ic">integer?</code> isn't on the Fall 2026 midterm constructs list; the sample midterm allowed it for exactly this kind of question, so a real exam would say if you may use it. Without it, a test like <code class="ic">(number? (second v))</code> plus range checks is the fallback. And <code class="ic">second</code> is L07; with L05 tools it would be <code class="ic">(first (rest v))</code>.</p>`}]},
 {t:'Using the accessors',q:R`<p>With the Point definitions above, write <code class="ic">farther</code>: it consumes two Points and produces whichever is farther from the origin (the first one if they tie).</p>`,steps:[
 {s:R`<pre class="rk">;; farther: Point Point -&gt; Point
 (define (farther a b)
@@ -1770,7 +1806,7 @@ checks:[
 const KNOW={
 u1:['Translate a math expression into prefix notation, with no extra parentheses','Do every substitution step of an arithmetic expression, leftmost innermost','Say whether a number is a Nat, Int or Rat, and why Nat ⊆ Int ⊆ Rat','Use quotient, remainder, sqr, expt, max and min, and know which need integers or 2+ arguments','Define a constant, and explain why it can\'t be redefined or used before its definition','Evaluate and, or, not with short circuit, and rewrite a negation with De Morgan\'s laws'],
 u2:['Define a function and apply it, matching arguments to parameters by position','State Rules 0, 1 and 2 and use them one step at a time','Simplify arguments before applying any function, and replace every parameter in one step','Treat substituting a constant as its own step','Recognize inexact results (#i) and know why = on them is unreliable','Name predicates with ? and write a submission header and comments'],
-u3:['Step a cond with Rule 3, showing the question become false and the clause drop as two steps','Use symbols with symbol? and symbol=? safely','Write check-expect and check-within tests, including boundary cases on both sides','Get full coverage: each cond question true in one test and false in another','Write a contract in the course format with the most precise types','Add a Requires line when a type can\'t express a restriction, and use anyof when precision is asked for'],
+u3:['Lay out a function the way the style guide wants: purpose, contract, Requires, define, tests','Step a cond with Rule 3, showing the question become false and the clause drop as two steps','Use symbols with symbol? and symbol=? safely','Write check-expect and check-within tests, including boundary cases on both sides','Get full coverage: each cond question true in one test and false in another','Write a contract in the course format with the most precise types','Add a Requires line when a type can\'t express a restriction, and use anyof when precision is asked for'],
 u4:['Write a recursive function on a Nat from the template (zero? and sub1)','State Rules for Recursion version 1 and why they guarantee termination','Pick the right base case (0 for sums, 1 for products, empty for lists)','Follow the five design recipe steps','Explain scope: parameters shadow constants, and duplicate global names are errors'],
 u5:['Build and take apart lists with cons, first and rest, and say what each produces on empty','Use empty?, cons? and list? and know which values each is true for','Write a data definition for a fixed-length list (Point, Card, Song) with a Requires if needed','Write a constructor and accessors and use them in your functions and tests','Write a type predicate that checks types in a safe order'],
 u6:['Write the recursive data definition and the template for (listof X)','Answer the four questions for any list function','Write folds (count, sum, product, length) with the right base case','Write list predicates (all / any) that stop early','Write your own membership helper instead of member?','Follow Rules for Recursion version 2'],
@@ -2058,7 +2094,7 @@ SA({t:'u3',pts:3,src:'Sample-midterm style',q:R`Write a complete set of <code cl
 (check-expect (mystery 3) (list 3 2 1))
 (check-expect (mystery true) false)
 (check-expect (mystery false) true)</pre><p>One test per branch is the minimum; testing both Booleans and a one-item countdown shows the boundaries.</p>`,r:[['A symbol test producing 0',1],['A positive integer test with the right list',1],['A Boolean test with the right answer',1]]});
-SA({t:'u3',pts:2,q:R`What's wrong with each contract? (a) <code class="ic">;; area: length, width -&gt; Num</code> (b) <code class="ic">;; area: Num, Num -&gt; Num</code> (c) <code class="ic">;; Area: num num -&gt; num</code>`,s:R`(a) Uses parameter names instead of types. (b) Commas between types. (c) The name must match the function exactly (area, not Area) and types are capitalized (Num). Correct: <code class="ic">;; area: Num Num -&gt; Num</code>. All three mistakes were in this term's post-mortems.`,r:[['All three problems named',1],['Correct version written',1]]});
+SA({t:'u3',pts:2,q:R`What's wrong with each contract? (a) <code class="ic">;; area: length, width -&gt; Num</code> (b) <code class="ic">;; area: Num, Num -&gt; Num</code> (c) <code class="ic">;; Area: num num -&gt; num</code>`,s:R`(a) Uses parameter names instead of types. (b) Commas between types. (c) The name must match the function exactly (area, not Area) and types are capitalized (Num). Correct: <code class="ic">;; area: Num Num -&gt; Num</code>. All three mistakes were in the Fall 2026 post-mortems.`,r:[['All three problems named',1],['Correct version written',1]]});
 SA({t:'u5',pts:4,src:'Sample-midterm style',q:R`A <b>Planet</b> has a name (a symbol), a number of moons, and whether it has rings, in that order; for example <code class="ic">(list 'saturn 146 true)</code>. Write a data definition for Planet, a constructor <code class="ic">mk-planet</code> and accessors <code class="ic">planet-name</code>, <code class="ic">planet-moons</code>, <code class="ic">planet-rings?</code>. (No purpose or contract needed for these functions.)`,s:R`<pre class="rk">;; A Planet is a (list Sym Nat Bool)
 
 (define (mk-planet name moons rings?) (list name moons rings?))
@@ -2211,6 +2247,51 @@ CODE({t:'u12',name:'replace-char',q:R`Write <code class="ic">replace-char</code>
 CODE({t:'u12',name:'starts-capital?',q:R`Write <code class="ic">starts-capital?</code>: true if a string's first character is an uppercase letter A to Z (false for the empty string).`,sol:'(define (cap? c) (and (char<=? #\\A c) (char<=? c #\\Z)))\n\n(define (starts-capital? s)\n  (and (cons? (string->list s)) (cap? (first (string->list s)))))',tests:'(check-expect (starts-capital? "") false)\n(check-expect (starts-capital? "Hello") true)\n(check-expect (starts-capital? "hello") false)\n(check-expect (starts-capital? "1A") false)'});
 CODE({t:'u12',name:'insert-word',q:R`Write <code class="ic">insert-word</code>: it inserts a string into a list of strings already in lexicographic order, keeping the order.`,sol:'(define (insert-word w low)\n  (cond [(empty? low) (list w)]\n        [(string<=? w (first low)) (cons w low)]\n        [else (cons (first low) (insert-word w (rest low)))]))',tests:'(check-expect (insert-word "b" empty) (list "b"))\n(check-expect (insert-word "cat" (list "ant" "dog")) (list "ant" "cat" "dog"))\n(check-expect (insert-word "zoo" (list "ant")) (list "ant" "zoo"))\n(check-expect (insert-word "Bee" (list "ant")) (list "Bee" "ant"))'});
 CODE({t:'u12',name:'bump',q:R`An AL is a <code class="ic">(listof (list Str Num))</code> with unique keys. Write <code class="ic">bump</code>: it adds delta to a key's value (keeping its position), or adds the pair (key, delta) to the <b>front</b> if the key is missing. A helper that checks whether the key is present will help.`,sol:'(define (has-key? k al)\n  (cond [(empty? al) false]\n        [(string=? k (first (first al))) true]\n        [else (has-key? k (rest al))]))\n\n(define (bump/in k d al)\n  (cond [(empty? al) empty]\n        [(string=? k (first (first al))) (cons (list k (+ d (second (first al)))) (rest al))]\n        [else (cons (first al) (bump/in k d (rest al)))]))\n\n(define (bump k d al)\n  (cond [(has-key? k al) (bump/in k d al)]\n        [else (cons (list k d) al)]))',tests:'(check-expect (bump "a" 1 empty) (list (list "a" 1)))\n(check-expect (bump "b" 5 (list (list "a" 1) (list "b" 2))) (list (list "a" 1) (list "b" 7)))\n(check-expect (bump "c" 3 (list (list "a" 1))) (list (list "c" 3) (list "a" 1)))'});
+
+/* ---- bank_style.js ---- */
+/* Style guide, the course's stepping site, and how the textbook (HtDP) differs from CS 135.
+   Code problems here are inspired by classic HtDP exercises, written from scratch for this site. */
+const SG='Style guide',HT='HtDP vs CS 135',SP='Course stepping site';
+/* ---- style guide ---- */
+MC({t:'u3',src:SG,q:R`In what order does the style guide want a function's documentation?`,o:['Purpose, then contract, then the define','Contract, then purpose, then the define','The define, then the purpose and contract underneath','Any order, as long as all three are there'],a:0,s:R`The purpose statement comes first and the contract sits on the line directly above the <code class="ic">define</code>. A Requires line, if needed, goes right after the contract. HtDP puts the signature first, which is one of the habits to drop for CS 135.`});
+MC({t:'u3',src:SG,q:R`Which contract follows the style guide for a function <code class="ic">glorp</code> that consumes a number and a Boolean, in that order, and produces a symbol?`,o:[R`<code class="ic">;; glorp: Num Bool -&gt; Sym</code>`,R`<code class="ic">;; glorp: Num, Bool -&gt; Sym</code>`,R`<code class="ic">;; glorp: x isZarp -&gt; Sym</code>`,R`<code class="ic">;; Glorp: num bool -&gt; sym</code>`],a:0,s:R`The exact function name, a colon, the consumed types separated by spaces (no commas), an arrow, the produced type. Types are capitalized, and you write types, never parameter names.`});
+MC({t:'u3',src:SG,q:R`You're writing a function that converts miles per hour to kilometres per hour. Which name fits the course's style?`,o:[R`<code class="ic">mph-&gt;kph</code>`,R`<code class="ic">MphToKph</code>`,R`<code class="ic">mph_to_kph</code>`,R`<code class="ic">convert</code>`],a:0,s:R`Racket names are lowercase words joined by hyphens, and conversion functions conventionally get an arrow, written as <code class="ic">-&gt;</code> in code. <code class="ic">convert</code> is too vague to say what it converts.`});
+MC({t:'u3',src:SG,q:R`A function for a list of numbers with no particular meaning. Which parameter name does the style guide suggest?`,o:[R`<code class="ic">lon</code>`,R`<code class="ic">l</code>`,R`<code class="ic">the-list-of-numbers-to-process</code>`,R`<code class="ic">LON</code>`],a:0,s:R`For values with no special meaning, the guide suggests names that show the data's structure: <code class="ic">n</code> for a Nat, <code class="ic">i</code> for an Int, <code class="ic">x</code> for a Num, <code class="ic">lst</code> for a list, <code class="ic">lon</code> for a list of numbers. A single letter <code class="ic">l</code> is easy to misread as 1, and the long name is awkward.`});
+MC({t:'u1',src:SG,q:R`Which number in this code should most clearly be a named constant? <pre class="rk">(define (price-after-tax p) (* p 1.13))
+(define (f-&gt;c f) (* (- f 32) 5/9))
+(define (double n) (* 2 n))</pre>`,o:[R`<code class="ic">1.13</code>, the tax rate`,R`<code class="ic">32</code>, in the temperature conversion`,R`<code class="ic">2</code>, in double`,'None of them'],a:0,s:R`A tax rate is a "magic number": its meaning isn't obvious and it may change, so name it, like <code class="ic">(define hst 0.13)</code>. The guide says a number used once inside a conversion function (32 and 5/9) can stay as it is, and small numbers like 2 here are clear on their own.`});
+MC({t:'u1',src:SG,q:R`Which constant name does the style guide warn against?`,o:[R`<code class="ic">hst-13-percent</code>`,R`<code class="ic">hst</code>`,R`<code class="ic">seconds/minute</code>`,R`<code class="ic">upper-income</code>`],a:0,s:R`A name tied to the value becomes wrong when the value changes. <code class="ic">hst</code> stays correct whatever the rate is.`});
+MC({t:'u3',src:SG,q:R`Which is the style guide's preferred way to write this? <pre class="rk">(define (count-char ch loc)
+  (cond [(empty? loc) 0]
+        [else (cond [(char=? ch (first loc))
+                     (+ 1 (count-char ch (rest loc)))]
+                    [else (count-char ch (rest loc))])]))</pre>`,o:['Merge the inner cond into the outer one, giving one cond with three clauses','Leave it: nesting makes the two decisions clearer','Replace the inner cond with an if','Put every clause of both conds on one line'],a:0,s:R`An <code class="ic">else</code> whose whole answer is another cond is poor style. Lift the inner questions up: <code class="ic">[(empty? loc) 0]</code>, then <code class="ic">[(char=? ch (first loc)) …]</code>, then <code class="ic">[else …]</code>. (<code class="ic">if</code> isn't allowed in CS 135.)`});
+MC({t:'u3',src:SG,q:R`How should the closing brackets of a long expression be laid out?`,o:['Together at the end of the last line, with indentation showing the nesting','Each on its own line, lined up under its opening bracket','On a separate final line by themselves','It makes no difference to readability'],a:0,s:R`Racket style piles the closing brackets up at the end of the last line. Lining them up on their own lines, as some other languages do, makes Racket code harder to read.`});
+MC({t:'u5',src:SG,q:R`From L05 on, you represent a playing card as a fixed-length list. What does the style guide say you must also provide?`,o:['A full data definition, with a constructor and accessor functions','Nothing extra, since lists are built in','A define-struct for the card','A comment with an example card, but no functions'],a:0,s:R`Fixed-length lists for composite data need a full data definition, including a constructor (like <code class="ic">mk-card</code>) and accessors (like <code class="ic">get-suit</code>). CS 135 doesn't use structures.`});
+MC({t:'u3',src:SG,q:R`Which purpose statement is closest to what the style guide asks for?`,o:[R`<code class="ic">;; (mph-&gt;kph speed) produces speed converted from miles/hour to kilometres/hour</code>`,R`<code class="ic">;; multiplies by 1.609</code>`,R`<code class="ic">;; mph-&gt;kph: Num -&gt; Num</code>`,R`<code class="ic">;; helper function</code>`],a:0,s:R`A purpose is English describing what the function produces from what it consumes. Naming the parameter makes it precise. The second option describes the code instead of the purpose, and the third is a contract.`});
+/* ---- textbook (HtDP) habits that cost marks in CS 135 ---- */
+MC({t:'u2',src:HT,q:R`Under the CS 135 stepping rules, what is the next step of <code class="ic">(and true (&gt; 4 7) true)</code>?`,o:[R`<code class="ic">(and true false true)</code>`,R`<code class="ic">(and (&gt; 4 7) true)</code>`,R`<code class="ic">false</code>`,R`<code class="ic">(&gt; 4 7)</code>`],a:0,s:R`CS 135's Rule 1 leaves values where they are and simplifies the leftmost argument that isn't a value yet. HtDP explains <code class="ic">and</code> as a shorthand for <code class="ic">cond</code>, which would drop the leading <code class="ic">true</code>; that isn't how CS 135 steps it. The course's own stepping site accepts <code class="ic">(and true false true)</code> here, then <code class="ic">false</code>.`});
+MC({t:'u5',src:HT,q:R`Your textbook (HtDP) represents a point with <code class="ic">define-struct</code> and <code class="ic">make-posn</code>. What should a CS 135 answer do?`,o:[R`Represent it as a list, like <code class="ic">(list x y)</code>, with your own constructor and accessors`,R`Use <code class="ic">define-struct</code>, since it's part of Beginning Student`,R`Use <code class="ic">make-posn</code>, which is built in`,'Store the two numbers in two constants'],a:0,s:R`Since the 2025 restructure, CS 135 builds composite data from fixed-length lists, with a data definition, a constructor and accessors. Structures aren't on the midterm's list of allowed constructs.`});
+MC({t:'u3',src:HT,q:R`An HtDP-style signature reads <code class="ic">; Number String -&gt; Boolean</code>. What does CS 135 expect instead?`,o:[R`<code class="ic">;; f: Num Str -&gt; Bool</code>, under the purpose statement`,R`The same line, above the purpose statement`,R`<code class="ic">;; f: Number String -&gt; Boolean</code>`,R`<code class="ic">;; f: Num, Str -&gt; Bool</code>`],a:0,s:R`CS 135 contracts start with the function's name and a colon, use the course's type names (Num, Str, Bool, Sym, Nat, Int, Char, Any, (listof X)), have no commas, and come after the purpose.`});
+MC({t:'u3',src:HT,q:R`Which of these testing forms can you use on the CS 135 midterm?`,o:[R`<code class="ic">check-expect</code> and <code class="ic">check-within</code> only`,R`<code class="ic">check-expect</code>, <code class="ic">check-within</code> and <code class="ic">check-error</code>`,R`<code class="ic">check-expect</code> and <code class="ic">check-member-of</code>`,'Any check form that Beginning Student accepts'],a:0,s:R`HtDP uses several other check forms, but the CS 135 instructions say tests use <code class="ic">check-expect</code> or <code class="ic">check-within</code>.`});
+MC({t:'u3',src:HT,q:R`HtDP sometimes writes <code class="ic">(if (&gt; x 0) x (- x))</code>. How do you write it in CS 135?`,o:[R`<code class="ic">(cond [(&gt; x 0) x] [else (- x)])</code>`,R`The same way: <code class="ic">if</code> is in Beginning Student`,R`<code class="ic">(and (&gt; x 0) x (- x))</code>`,R`<code class="ic">(cond [(&gt; x 0) x (- x)])</code>`],a:0,s:R`<code class="ic">if</code> isn't an allowed construct in CS 135, so every decision is a <code class="ic">cond</code>. (Here <code class="ic">(abs x)</code> would also work.)`});
+MC({t:'u12',src:HT,q:R`HtDP's string exercises use <code class="ic">string-append</code> and <code class="ic">string-length</code>. Which string tools does the CS 135 midterm allow?`,o:[R`<code class="ic">string-&gt;list</code>, <code class="ic">list-&gt;string</code>, <code class="ic">string=?</code>, <code class="ic">string&lt;?</code> and <code class="ic">string?</code>`,R`All of Beginning Student's string functions`,R`<code class="ic">string-append</code> and <code class="ic">string-length</code> only`,'None: strings are not on the midterm'],a:0,s:R`In CS 135 you convert a string to a list of characters, process the list with the usual templates, and convert back. The usual pattern is a wrapper that calls <code class="ic">string-&gt;list</code>, a helper on the list, and <code class="ic">list-&gt;string</code> on the result.`});
+/* ---- the "include the constant definitions in each step" form ---- */
+MC({t:'u2',src:SP,q:R`A question says: "include the constant definitions in each step". The program is <pre class="rk">(define a 2)
+(define b (+ a 5))
+(* b a)</pre>What is the first step?`,o:[R`<code class="ic">(define a 2) (define b (+ 2 5)) (* b a)</code>`,R`<code class="ic">(define a 2) (define b 7) (* b a)</code>`,R`<code class="ic">(* b 2)</code>`,R`<code class="ic">(define a 2) (define b (+ a 5)) (* b 2)</code>`],a:0,s:R`Definitions are simplified first, top to bottom, and each name is replaced in its own step. So the <code class="ic">a</code> in <code class="ic">b</code>'s definition is replaced first, then <code class="ic">(+ 2 5)</code> becomes 7, and only then does the final expression get worked on. Every step shows all the definitions.`});
+MC({t:'u2',src:SP,q:R`Same program, a few steps later: <code class="ic">(define a 2) (define b 7) (* b a)</code>. What's next?`,o:[R`<code class="ic">(define a 2) (define b 7) (* 7 a)</code>`,R`<code class="ic">(define a 2) (define b 7) (* 7 2)</code>`,R`<code class="ic">(define a 2) (define b 7) 14</code>`,R`<code class="ic">(* 7 2)</code>`],a:0,s:R`One constant at a time, leftmost first: <code class="ic">b</code> becomes 7, then <code class="ic">a</code> becomes 2, then the multiplication. The definitions stay in every step.`});
+/* ---- a written style question ---- */
+SA({t:'u3',pts:4,src:SG,q:R`List four things wrong with this answer, going by the style guide and the design recipe. <pre class="rk">;; kph: Num, Num -&gt; Num
+;; converts
+(define (KPH Distance Time) (/ (* Distance 1.609) Time))</pre>`,s:R`<ul><li>The contract comes before the purpose; the purpose should be first, with the contract right above the define.</li><li>The contract has a comma between the types and its name (<code class="ic">kph</code>) doesn't match the function's name (<code class="ic">KPH</code>).</li><li>The names should be lowercase with hyphens: <code class="ic">kph</code> (or <code class="ic">miles-&gt;kph</code>), <code class="ic">distance</code>, <code class="ic">time</code>.</li><li>The purpose doesn't say what's produced from what; for example "produces the speed in km/h for distance miles travelled in time hours".</li><li>A Requires line is needed: <code class="ic">;; Requires: time &gt; 0</code>.</li><li>1.609 is a magic number; name it, such as <code class="ic">(define km/mile 1.609)</code>.</li></ul>`,r:[['Purpose and contract in the wrong order',1],['Comma in the contract, or name mismatch',1],['Names should be lowercase with hyphens',1],['Missing Requires (time > 0), a vague purpose, or the magic number',1]]});
+/* ---- code problems in the spirit of classic HtDP exercises ---- */
+CODE({t:'u6',name:'all-true?',q:R`Write <code class="ic">all-true?</code>: it consumes a list of Booleans and produces true if every item is true (an empty list counts as all true).`,recipe:'purpose, contract, tests',r:RUB_PCT,sol:';; Produce true if every Boolean in lob is true.\n;; all-true?: (listof Bool) -> Bool\n(define (all-true? lob)\n  (cond [(empty? lob) true]\n        [else (and (first lob) (all-true? (rest lob)))]))\n\n(check-expect (all-true? empty) true)\n(check-expect (all-true? (list true true)) true)\n(check-expect (all-true? (list true false true)) false)',tests:'(check-expect (all-true? empty) true)\n(check-expect (all-true? (list false)) false)\n(check-expect (all-true? (list true)) true)\n(check-expect (all-true? (list true true false)) false)',s:R`The base case is <code class="ic">true</code>: "every item is true" holds for no items. Using <code class="ic">and</code> on the first item and the recursion keeps it to one clause.`});
+CODE({t:'u7',name:'to-fahrenheit',q:R`Write <code class="ic">to-fahrenheit</code>: it consumes a list of temperatures in degrees Celsius and produces the list of the same temperatures in degrees Fahrenheit (F = 9/5 × C + 32), in the same order.`,recipe:'purpose, contract, tests',r:RUB_PCT,sol:';; Produce the Fahrenheit value of each Celsius temperature in loc.\n;; to-fahrenheit: (listof Num) -> (listof Num)\n(define (to-fahrenheit loc)\n  (cond [(empty? loc) empty]\n        [else (cons (+ (* 9/5 (first loc)) 32)\n                    (to-fahrenheit (rest loc)))]))\n\n(check-expect (to-fahrenheit empty) empty)\n(check-expect (to-fahrenheit (list 0 100)) (list 32 212))',tests:'(check-expect (to-fahrenheit empty) empty)\n(check-expect (to-fahrenheit (list -40)) (list -40))\n(check-expect (to-fahrenheit (list 0 100 37)) (list 32 212 493/5))',s:R`A "transform each item" list function. 9/5 is used once inside a conversion, so it doesn't need a named constant. Exact rationals keep 37 °C at exactly 493/5 (98.6 °F).`});
+CODE({t:'u9',name:'pay-list',q:R`Write <code class="ic">pay-list</code>: it consumes a list of hours worked and a list of hourly rates of the same length, where position k in each list belongs to the same worker, and produces the list of each worker's pay.`,recipe:'contract',r:[['Contract (listof Num) (listof Num) -> (listof Num)',1],['Requires: the lists have the same length',1]],sol:';; pay-list: (listof Num) (listof Num) -> (listof Num)\n;; Requires: hours and rates have the same length\n(define (pay-list hours rates)\n  (cond [(empty? hours) empty]\n        [else (cons (* (first hours) (first rates))\n                    (pay-list (rest hours) (rest rates)))]))',tests:'(check-expect (pay-list empty empty) empty)\n(check-expect (pay-list (list 10) (list 20)) (list 200))\n(check-expect (pay-list (list 5 40 0) (list 15 18 30)) (list 75 720 0))',s:R`Lockstep recursion: both lists get <code class="ic">rest</code> together, so checking one of them for empty is enough. The equal-length assumption belongs in a Requires line.`});
+CODE({t:'u9',name:'join-lists',q:R`Write <code class="ic">join-lists</code>: it consumes two lists and produces one list with all the items of the first followed by all the items of the second. You may not use <code class="ic">append</code>.`,ban:['append'],sol:'(define (join-lists front back)\n  (cond [(empty? front) back]\n        [else (cons (first front) (join-lists (rest front) back))]))',tests:"(check-expect (join-lists empty (list 1 2)) (list 1 2))\n(check-expect (join-lists (list 'a) empty) (list 'a))\n(check-expect (join-lists (list 1 2) (list 3 4)) (list 1 2 3 4))\n(check-expect (join-lists empty empty) empty)",s:R`Only the first list is taken apart; the second is passed along unchanged, which the Rules for Recursion allow. When the first list runs out, the answer is the whole second list.`});
+CODE({t:'u9',name:'take-n',q:R`Write <code class="ic">take-n</code>: it consumes a Nat n and a list, and produces the first n items of the list, or the whole list if it has fewer than n items.`,sol:'(define (take-n n lst)\n  (cond [(or (zero? n) (empty? lst)) empty]\n        [else (cons (first lst) (take-n (sub1 n) (rest lst)))]))',tests:"(check-expect (take-n 0 (list 1 2)) empty)\n(check-expect (take-n 3 empty) empty)\n(check-expect (take-n 2 (list 'a 'b 'c)) (list 'a 'b))\n(check-expect (take-n 5 (list 1 2)) (list 1 2))",s:R`Two arguments shrink together, so either one can stop the recursion: n reaching 0, or the list running out. Both are checked in one base case.`});
+CODE({t:'u10',name:'running-total',q:R`<b>Using an accumulator</b>, write <code class="ic">running-total</code>: it consumes a list of distances between stops along a road and produces each stop's distance from the start. For example, <code class="ic">(list 3 2 5)</code> gives <code class="ic">(list 3 5 10)</code>.`,sol:'(define (running-total/acc lod so-far)\n  (cond [(empty? lod) empty]\n        [else (cons (+ so-far (first lod))\n                    (running-total/acc (rest lod) (+ so-far (first lod))))]))\n\n(define (running-total lod) (running-total/acc lod 0))',tests:'(check-expect (running-total empty) empty)\n(check-expect (running-total (list 4)) (list 4))\n(check-expect (running-total (list 3 2 5)) (list 3 5 10))\n(check-expect (running-total (list 0 1 0)) (list 0 1 1))',s:R`The accumulator holds the distance covered so far. The wrapper starts it at 0, and each step adds the next gap. Without an accumulator you'd have to add the first gap to every later answer, which is slower.`});
 
 /* ---- mocks.js ---- */
 /* ===== Mock midterms: original questions, Fall 2026 layout (6 problems: 34 + 6 + 10 + 8 + 10 + 9 = 77) ===== */
@@ -2412,6 +2493,13 @@ C('u12','The string-processing pattern','Wrapper: string->list. Helper: recurse 
 C('u12','Lexicographic order','Compare left to right; first differing character decides; a prefix comes before the longer string.');
 C('u12','Dictionary operations','lookup (find value), add (insert or replace), delete. Keys are unique.');
 C('u12','What does lookup produce for a missing key?','empty in the lecture version; contract (anyof Num empty).');
+/* style guide and textbook differences */
+C('u3','Style guide: what order do purpose and contract go in?','Purpose first, then the contract on the line right above the define, then any Requires line.');
+C('u3','Style guide: how do you name things?','Lowercase words joined by hyphens, meaningful but not long. n for a Nat, i for an Int, x for a Num, lst or lon for lists. Conversions get an arrow: f->c.');
+C('u3',R`Style guide: what's wrong with <code class="ic">[else (cond ...)]</code>?`,'An else whose answer is another cond is poor style. Merge the inner questions into the outer cond.');
+C('u1','Style guide: when does a number need a named constant?','When its meaning isn\'t obvious (a tax rate, a fee). Not needed for 0 and 1, or for a number used once in a conversion function. Keep the value out of the name.');
+C('u3','HtDP habits to drop for CS 135','#true and #false, \'(), if, define-struct, check-error, string-append, a signature before the purpose, and type names like Number or [List-of Number].');
+C('u2',R`CS 135 next step of <code class="ic">(and true (&gt; 4 7) true)</code>`,R`<code class="ic">(and true false true)</code>, then <code class="ic">false</code>. Values stay in place; HtDP's rewrite to cond doesn't apply.`);
 
 /* ---- notes.js ---- */
 /* Notes sheets and error tags */
@@ -2427,7 +2515,7 @@ const ERR=[
 ['read','Misread the question','Order of parameters, what is produced, edge rules for different lengths.',()=>goNotes('day')]];
 const NOTES=[
 ['plan','Exam at a glance',R`<h2>Exam at a glance</h2>
-<p class="lede"><b>Monday Nov 9, 7:00 to 8:50 pm.</b> Room: check Odyssey. L01 to L12 (dictionaries lighter). No aids.</p>
+<p class="lede"><b>Fall 2026: Monday Nov 9, 7:00 to 8:50 pm.</b> Room: check Odyssey. L01 to L12 (dictionaries lighter). No aids. In a later term, check the dates and coverage on the course website.</p>
 <ul><li>6 questions, 77 marks: Q1 is 17 multiple choice × 2 = 34; then 6, 10, 8, 10, 9.</li><li>Beginning Student with List Abbreviations. list or cons both fine.</li><li>Each question names the design recipe parts it wants. Helpers: no recipe needed. Tests: check-expect / check-within, different from the question's examples. Contracts and data definitions: include Requires.</li><li>Recursion: L09 rules. Accumulators only if the question asks.</li><li>Not on the paper: the sample's Q1 material (Big-O true/false, writing a check-within, growth-rate classification question).</li></ul>
 <p>From the course's Thrival Guide: midterm questions resemble assignment questions but are shorter, because you have no computer and no time for trial and error, and you won't be asked to write out memorized definitions (you do need the syntax and the course's terms). If you miss the midterm with a declared short-term absence (including religious observance), its weight moves to the final.</p>
 <p class="small">Sources: the instructors' "Midterm Exam Info" Piazza post and its instruction sheet, the Exams page and L00.</p>`],
@@ -2513,6 +2601,55 @@ const NOTES=[
 ;; * (cons X (listof X))</pre>
 <ul><li>Fixed-length composite data: data definition + constructor + accessors, and use the constructor in tests.</li><li><code class="ic">(listof Sym Num Nat)</code> is not valid notation; <code class="ic">(listof mk-item)</code> isn't a type.</li></ul>
 <h3>Tests</h3><ul><li>check-expect for exact values, check-within for inexact ones.</li><li>The base case (empty list, 0), every cond branch true and false, both sides of each boundary, each list longer in two-list functions.</li><li>On the exam: different from the question's examples.</li></ul>`],
+['style','The style guide',R`<h2>The style guide, on one page</h2>
+<p class="lede">The course's style guide is on the course website under Assignments. It covers L01 to L04 and is what markers have in mind when they read your code, on assignments and on exams. In short:</p>
+<div class="tmpl"><span class="lab">Layout of one function</span><pre class="rk">;; (mph-&gt;kph speed) produces speed converted from miles/hour to km/hour
+;; mph-&gt;kph: Num -&gt; Num
+;; Requires: speed &gt;= 0
+(define (mph-&gt;kph speed)
+  (* speed 1.609344))
+
+(check-expect (mph-&gt;kph 0) 0)
+(check-within (mph-&gt;kph 1) 1.609 0.001)</pre></div>
+<ul>
+<li><b>Purpose first</b>, in plain English: what the function produces from what it consumes. Then the <b>contract</b> on the line right above the define, then any <b>Requires</b> line.</li>
+<li><b>Contract format:</b> <code class="ic">;; name: Type Type -&gt; Type</code>. Exact function name, a colon, types separated by spaces (no commas), capitalized type names.</li>
+<li><b>Names:</b> lowercase and hyphens (<code class="ic">top-tax-bracket</code>); meaningful, but not long-winded. With no particular meaning, use <code class="ic">n</code> (Nat), <code class="ic">i</code> (Int), <code class="ic">x</code> (Num), <code class="ic">lst</code>, <code class="ic">lon</code>. Use any name the question gives you exactly. Conversions get an arrow: <code class="ic">f-&gt;c</code>.</li>
+<li><b>Constants:</b> name magic numbers (<code class="ic">(define hst 0.13)</code>), group related constants together, and keep the value out of the name. 0 and 1 rarely need names. A number used once in a conversion function can stay as it is. Named test values help when examples get long.</li>
+<li><b>cond:</b> each question on its own line; short answers on the same line, long ones underneath. Don't write <code class="ic">[else (cond ...)]</code>; merge the inner questions into the outer cond.</li>
+<li><b>Lines:</b> under 102 characters. Indent to show nesting (DrRacket's Reindent does it). Closing brackets go at the end of the last line.</li>
+<li><b>Composite data</b> (from L05): a fixed-length list needs a full data definition with a constructor and accessors.</li>
+<li><b>Files</b> (assignments only): a header with your name, ID, term, assignment and problem, and problems in order with a visible separator.</li>
+</ul>
+<p class="small">The Write the function problems check the contract format, the purpose, the order of the two, the tests, and the layout points above, and say what a marker would notice.</p>`],
+['textbook','The textbook (HtDP)',R`<h2>The textbook: How to Design Programs</h2>
+<p class="lede">The School of Computer Science's description of CS 135 lists <b>How to Design Programs</b> (HtDP) by Felleisen, Findler, Flatt and Krishnamurthi as the textbook (the 2003 first edition). The second edition covers the same ideas and is free at htdp.org; the chapter numbers below are from it. The current course website doesn't assign readings: the course notes are the main source, and they were rewritten in 2025. HtDP is still where the design recipe comes from, and it's good for extra explanation and exercises if you read it with the differences below in mind.</p>
+<h2>Where each lecture is in HtDP (second edition)</h2>
+<div class="tablewrap"><table class="cx"><thead><tr><th class="l">Lecture</th><th class="l">HtDP</th></tr></thead><tbody>
+<tr><td class="l">L01 to L02 values, functions, stepping</td><td class="l">Prologue; chapters 1 and 2; Intermezzo 1 (the meaning of BSL, which is the stepping rules)</td></tr>
+<tr><td class="l">L03 cond, symbols, tests, contracts</td><td class="l">Chapter 3 (designing functions, testing) and chapter 4 (intervals, enumerations, itemizations)</td></tr>
+<tr><td class="l">L04 recursion on Nat</td><td class="l">Section 9.3 (natural numbers)</td></tr>
+<tr><td class="l">L05 to L07 lists, recursion on lists, producing lists</td><td class="l">Chapters 8 to 11 (lists, self-referential data definitions, more on lists, design by composition, including insertion sort)</td></tr>
+<tr><td class="l">L08 efficiency</td><td class="l">Intermezzo 5 (the cost of computation)</td></tr>
+<tr><td class="l">L09 recursion on two arguments</td><td class="l">Chapter 23 (simultaneous processing: one list along for the ride, lockstep, or every combination of cases)</td></tr>
+<tr><td class="l">L10 accumulators</td><td class="l">Chapters 31 and 32 (designing with accumulators)</td></tr>
+<tr><td class="l">L11 to L12 lists of lists, strings</td><td class="l">Parts of chapters 10 and 23; HtDP's string functions differ, see below</td></tr>
+</tbody></table></div>
+<h2>HtDP habits that lose marks in CS 135</h2>
+<div class="tablewrap"><table class="cx"><thead><tr><th class="l">HtDP writes</th><th class="l">CS 135 expects</th></tr></thead><tbody>
+<tr><td class="l"><code class="ic">#true</code>, <code class="ic">#false</code>, <code class="ic">'()</code></td><td class="l"><code class="ic">true</code>, <code class="ic">false</code>, <code class="ic">empty</code></td></tr>
+<tr><td class="l">Signature first, <code class="ic">; Number -&gt; Boolean</code>, then the purpose</td><td class="l">Purpose first, then <code class="ic">;; name: Num -&gt; Bool</code></td></tr>
+<tr><td class="l">Number, String, Boolean, <code class="ic">[List-of Number]</code></td><td class="l">Num, Str, Bool, <code class="ic">(listof Num)</code>, plus Nat, Int, Rat, Sym, Char, Any, <code class="ic">(anyof ...)</code></td></tr>
+<tr><td class="l"><code class="ic">define-struct</code>, <code class="ic">make-posn</code>, selectors</td><td class="l">Fixed-length lists with your own constructor and accessors</td></tr>
+<tr><td class="l"><code class="ic">if</code></td><td class="l">Not allowed: use <code class="ic">cond</code></td></tr>
+<tr><td class="l"><code class="ic">and</code> and <code class="ic">or</code> explained as shorthand for cond, so <code class="ic">(and #true e)</code> becomes <code class="ic">e</code></td><td class="l">Rule 1: values stay put until one decides the answer, e.g. <code class="ic">(and true (&gt; 4 7) true)</code> ⇒ <code class="ic">(and true false true)</code> ⇒ <code class="ic">false</code></td></tr>
+<tr><td class="l"><code class="ic">check-error</code>, <code class="ic">check-member-of</code>, <code class="ic">check-range</code></td><td class="l"><code class="ic">check-expect</code> and <code class="ic">check-within</code> only</td></tr>
+<tr><td class="l"><code class="ic">string-append</code>, <code class="ic">string-length</code>, <code class="ic">explode</code></td><td class="l"><code class="ic">string-&gt;list</code>, <code class="ic">list-&gt;string</code>, <code class="ic">string=?</code>, <code class="ic">string&lt;?</code> (from L12)</td></tr>
+<tr><td class="l"><code class="ic">member?</code>, <code class="ic">equal?</code>, <code class="ic">list-ref</code></td><td class="l">Not allowed: write your own</td></tr>
+<tr><td class="l"><code class="ic">local</code>, <code class="ic">lambda</code>, <code class="ic">map</code>, <code class="ic">filter</code>, <code class="ic">foldr</code></td><td class="l">Not until after the midterm</td></tr>
+<tr><td class="l">A six-step recipe (data definitions, signature and header, examples, template, code, tests)</td><td class="l">The same ideas, written as purpose, contract, examples, the body from a template, and tests</td></tr>
+</tbody></table></div>
+<p class="small">The HtDP exercises that fit the midterm best: the stepping exercises in Intermezzo 1, the list exercises in chapters 9 to 11, and the two-input exercises in section 23.6 (union and intersection of sets, merge, take and drop). Practice has several problems in the same spirit: <code class="ic">all-true?</code>, <code class="ic">to-fahrenheit</code>, <code class="ic">pay-list</code>, <code class="ic">join-lists</code>, <code class="ic">take-n</code> and <code class="ic">running-total</code>.</p>`],
 ['allowed','Allowed constructs',R`<h2>Allowed on the midterm</h2>
 <p>From the instruction sheet (everything to the end of L12):</p>
 <p><code>( ) [ ] + - * / = &lt; &gt; &lt;= &gt;= ; abs acos add1 and append asin atan boolean? char? char=? char&lt;? check-expect check-within cond cons cons? cos define e else empty empty? even? exp expt false first inexact? length list list? log max min not number? odd? or pi quotient remainder rest reverse second sin sqr sqrt string? string=? string&lt;? string-&gt;list list-&gt;string sub1 symbol? symbol=? tan third true zero?</code></p>
@@ -2537,7 +2674,7 @@ const NOTES=[
 <tr><td class="l"><code class="ic">(define x 1)</code> twice</td><td class="l">names can't be redefined</td></tr>
 </tbody></table></div>
 <p>Not errors (because of short circuit): <code class="ic">(and false (/ 1 0))</code>, <code class="ic">(or true (first empty))</code>, <code class="ic">(cond [true 1] [(/ 1 0) 2])</code>.</p>`],
-['marks','Where marks were lost this term',R`<h2>Where marks were lost this term</h2>
+['marks','Where marks were lost',R`<h2>Where marks were lost in Fall 2026</h2>
 <p class="lede">From the Fall 2026 post-mortems for the diagnostic quiz and A02 to A05. These are the mistakes markers are already looking for.</p>
 <ul>
 <li><b>Stepping:</b> applying a function before simplifying its arguments; dropping a cond clause without first showing its question become false; replacing parameters one at a time; leaving the definitions in the trace; arithmetic like (- 56 21 10).</li>
@@ -2551,14 +2688,17 @@ const NOTES=[
 <li><b>Reading:</b> parameters in the wrong order; producing one item when two were asked; writing a different function than the one asked.</li>
 <li><b>Also worth knowing (checked in Racket):</b> <code class="ic">check-expect</code> on an inexact answer is reported as an error, not just a failed test; <code class="ic">(cond [A true] [else false])</code> is just <code class="ic">A</code>; recurring on <code class="ic">(rest (rest lst))</code> breaks the rules; <code class="ic">(list empty)</code> has length 1; <code class="ic">"10"</code> comes before <code class="ic">"9"</code> as strings; a base case of 0 in <code class="ic">largest</code> is wrong for negative numbers; <code class="ic">count-down</code> including 0 versus stopping at 1 is a classic off-by-one.</li></ul>`],
 ['old','Old exams and other resources',R`<h2>Old exams and other resources</h2>
-<ul><li><b>The F26 sample midterm</b> (course site → Assessment → Solutions) is the closest thing to the real paper. Write it timed on paper; staff will review your answers in office hours (solutions aren't posted). The real paper skips its Question 1 material and adds L11 and L12.</li>
+<ul><li><b>The official sample midterm</b> (course site → Assessment → Solutions) is the closest thing to the real paper. Write it timed on paper; staff will review your answers in office hours (solutions aren't posted). The real paper skips its Question 1 material and adds L11 and L12.</li>
 <li><b>Exams from 2024 and earlier</b> are a poor guide: the course was restructured in 2025. They use structures, different recursion vocabulary, and topics that moved later in the course. If you use one, skip anything with define-struct, local, lambda, map/filter/foldr, trees or "abstract list functions".</li>
-<li><b>Review sessions:</b> Thursday Nov 5, 5 to 7 pm (OPT 347) and Saturday Nov 7, 3 to 5 pm (EXP 1689); same content.</li>
-<li><b>The online stepping problems</b> (course site, from A01 to A04) are excellent practice for the stepping question. Redo the practice ones without the hint button.</li>
+<li><b>Review sessions:</b> in Fall 2026 the ISAs ran two before the midterm, both with the same content. Look for the announcement on Piazza.</li>
+<li><b>The online stepping problems</b> (student.cs.uwaterloo.ca/~cs135/stepping/) are the best practice for the stepping question. They check each step as you type it. This site's stepper was run through every practice problem there and gave the same steps the course's site accepts, including the version that carries the definitions along in every step.</li>
+<li><b>The style guide</b> (course site, under Assignments) is summed up in <a href="#" data-go="notes:style">The style guide</a>.</li>
+<li><b>The textbook</b>, How to Design Programs, is free at htdp.org. See <a href="#" data-go="notes:textbook">The textbook (HtDP)</a> for which chapters match which lectures, and the habits from it that lose marks.</li>
+<li><b>Problem-solving FAQ</b> (course site, under Help): who to ask about what, and how to request a remark if you think part of your midterm was marked wrong.</li>
 <li><b>Other student guides:</b> zirui.ca/cs135study is another student-made Fall 2026 guide (a checklist of every "you should know" point and a practice lab). This deck took its best ideas (pattern library, test-coverage questions, checklists) and wrote its own versions.</li>
-<li><b>The MathSoc exam bank</b> and sites like CliffsNotes or Studocu mostly hold pre-2025 CS135 exams (structures, local, lambda) and uploads of course material the course asks you not to share. The old content doesn't match this term, so this deck doesn't use it.</li>
+<li><b>The MathSoc exam bank</b> and sites like CliffsNotes or Studocu mostly hold pre-2025 CS135 exams (structures, local, lambda) and uploads of course material the course asks you not to share. That content doesn't match the course since the 2025 restructure, so this deck doesn't use it.</li>
 <li><b>Post-mortems</b> for the quiz and A02 to A05 are on the Assessment page; this deck's "Where marks were lost" sums them up.</li>
-<li><b>Tutorials</b> this week aren't midterm review, but the staff recommend them anyway.</li></ul>`],
+<li><b>Tutorials</b> are optional and don't add new material. The staff recommend them if your assignment average is 80% or lower.</li></ul>`],
 ['day','Exam day',R`<h2>Exam day</h2>
 <ol><li><b>Start with Q1</b> (34 marks of multiple choice). About 2 minutes each, roughly 35 to 40 minutes total. Mark the bubble sheet as you go.</li>
 <li>Read each written question twice: parameter order, what it produces, what happens when lists have different lengths, which design recipe parts it asks for, and whether it forbids anything (cond, length, recursion).</li>
@@ -2569,7 +2709,10 @@ const NOTES=[
 <li>Don't ask proctors to interpret a question; write your assumption and carry on. Use the blank pages and say so in the answer box.</li></ol>`]];
 
 /* ================= CS135 deck engine ================= */
-const META_EXAM=Date.UTC(2026,10,10,0,0,0); // Mon Nov 9 2026, 7:00 pm Toronto (EST, UTC-5)
+/* The exam this deck was written for. Change these lines for a later term; nothing else in the code has a date in it. */
+const EXAM={term:'Fall 2026',when:'Mon Nov 9, 2026',time:'7:00 to 8:50 pm',start:Date.UTC(2026,10,10,0,0,0),coverage:'L01 to L12',marks:77,minutes:110};
+const META_EXAM=EXAM.start;
+const examAhead=()=>EXAM.start>Date.now();
 const KEY='cs135deck.v1';
 const DAY=864e5;
 const hash=s=>{let h=5381;for(let i=0;i<s.length;i++)h=((h<<5)+h+s.charCodeAt(i))|0;return (h>>>0).toString(36);};
@@ -2636,12 +2779,13 @@ const paint=root=>{$$('pre.rk:not([data-hl])',root).forEach(p=>{p.dataset.hl=1;p
 const applyTheme=()=>{const t=S.theme||'auto';if(t==='auto')delete document.documentElement.dataset.theme;else document.documentElement.dataset.theme=t;const b=$('#themeBtn');if(b)b.textContent='Theme: '+t[0].toUpperCase()+t.slice(1);};
 $('#themeBtn').onclick=()=>{S.theme={auto:'light',light:'dark',dark:'auto'}[S.theme||'auto'];applyTheme();save();};
 const countdown=()=>{const el=$('#countdown');if(!el)return;const ms=META_EXAM-Date.now();if(ms<=0){el.textContent='';return;}const h=Math.floor(ms/3.6e6),d=Math.floor(h/24);el.textContent=d>=1?`${d}d ${h%24}h left`:`${h}h ${Math.floor(ms/6e4)%60}m left`;};
+const eb=$('.eyebrow');if(eb&&eb.firstChild&&eb.firstChild.nodeType===3)eb.firstChild.textContent=examAhead()?`CS 135 · Midterm ${EXAM.when.replace(/, \d{4}$/,'')} · ${EXAM.time.split(' to ')[0]}`:`CS 135 · Written for the ${EXAM.term} midterm`;
 countdown();setInterval(countdown,60000);
 const updateTopBar=()=>{const r=$('#rprog');if(r)r.style.width=readiness().pct+'%';};
 
 /* ---------- review queue ---------- */
 function sched(id,g){
- const now=Date.now(),cap=t=>Math.max(now+36e5,Math.min(t,META_EXAM-12*36e5));const r=S.rev[id];
+ const now=Date.now(),cap=t=>examAhead()&&EXAM.start-12*36e5>now+36e5?Math.max(now+36e5,Math.min(t,EXAM.start-12*36e5)):t;const r=S.rev[id];
  if(g==='miss')S.rev[id]={due:cap(now+DAY*0.6),n:(r?r.n:0)+1};
  else if(g==='shaky')S.rev[id]={due:cap(now+DAY),n:(r?r.n:0)+1};
  else if(r&&!r.confirm)S.rev[id]={due:cap(now+2*DAY),n:r.n+1,confirm:true};
@@ -2696,7 +2840,7 @@ function renderLearn(){
  $('#lnext').textContent=k<av.length-1?`Next: ${STEPS[av[k+1]][0]} →`:idx<UNITS.length-1?'Next lesson →':'Next →';
  $('#lprev').textContent=k>0?`← ${STEPS[av[k-1]][0]}`:'← Previous lesson';
  const st=$('#lstage');
- if(LP.step===0){st.innerHTML=`<article class="notes"><section class="ns"><div class="sl">${u.lesson}</div></section></article>`;wireLesson(st);if(!S.ls[u.id]){S.ls[u.id]=1;save();}}
+ if(LP.step===0){st.innerHTML=`${u.id==='u0'&&!examAhead()?`<p class="note">This page describes the ${esc(EXAM.term)} midterm. If you're taking CS 135 in a later term, the format, dates and allowed constructs may have changed, so check the course website and Piazza. The lessons, rules and practice still match the course as it ran in ${esc(EXAM.term)}.</p>`:''}<article class="notes"><section class="ns"><div class="sl">${u.lesson}</div></section></article>`;wireLesson(st);if(!S.ls[u.id]){S.ls[u.id]=1;save();}}
  else if(LP.step===1){st.innerHTML=(u.worked||[]).map((w,i)=>`<div class="qpanel" id="wk${i}"></div>`).join('');(u.worked||[]).forEach((w,i)=>player($('#wk'+i),w,u.id+':'+i));}
  else if(LP.step===2){st.innerHTML=u.checks.map((c,i)=>`<div class="qpanel" id="ck${i}"></div>`).join('');u.checks.forEach((c,i)=>checkQ($('#ck'+i),c,u.id,i));}
  else if(LP.step===4){knowList(st,u);}
@@ -2852,8 +2996,10 @@ function styleNotes(src,b){
    if(bad.length)out.push(`Use the course's type names: ${bad.map(w=>`<code>${esc(BAD_TYPES[w])}</code> for <code>${esc(w)}</code>`).join(', ')}.`);
    if(/requires/i.test(b.sol||'')&&!/requires/i.test(src))out.push('The model solution has a <b>Requires</b> line. Does your contract need one too?');}}
  if(/purpose/.test(want)){
+  const isP=l=>/^\s*;/.test(l)&&!reC.test(l)&&!/requires/i.test(l)&&l.replace(/^\s*;+/,'').trim().split(/\s+/).length>=3;
   const words=lines.filter(l=>/^\s*;/.test(l)&&!reC.test(l)&&!/requires/i.test(l)).map(l=>l.replace(/^\s*;+/,'').trim()).join(' ').split(/\s+/).filter(Boolean);
-  if(words.length<4)out.push(`No purpose statement. Add a comment saying what <code>${esc(name)}</code> produces, using its parameter names.`);}
+  if(words.length<4)out.push(`No purpose statement. Add a comment saying what <code>${esc(name)}</code> produces, using its parameter names.`);
+  else if(cl){const ci=lines.indexOf(cl),pi=lines.findIndex(isP);if(pi>ci)out.push('The purpose goes above the contract. The style guide wants the purpose first, then the contract right above the define.');}}
  if(/test|example/.test(want)){
   let forms=[];try{forms=BSL.read(src);}catch(e){}
   const tests=forms.filter(f=>Array.isArray(f)&&f[0]&&/^check-(expect|within)$/.test(f[0].name)&&mentions(f,name));
@@ -2861,6 +3007,17 @@ function styleNotes(src,b){
   if(!tests.length)out.push(`No tests. Add <code>check-expect</code>s for <code>${esc(name)}</code>, including a base case.`);
   else if(tests.every(f=>exN.has(BSL.fmt(f))))out.push('Your tests are the same as the examples in the question. On the exam they have to be different.');
   else if(tests.length<2)out.push('Only one test. A marker expects at least the base case and each cond case.');}
+ return out;}
+/* layout advice from the style guide; shown, but it doesn't change the grade */
+function layoutNotes(src,b){
+ const out=[];const lines=String(src).split('\n');
+ if(/\[\s*else\s+\(\s*cond\b/.test(src))out.push('An <code>else</code> whose answer is another <code>cond</code> is poor style. Move the inner questions up into the outer cond.');
+ if(lines.some(l=>l.length>102))out.push('A line is longer than 102 characters. Break it at a sensible place.');
+ if(lines.some(l=>/^\s*[)\]]+\s*$/.test(l)))out.push('Closing brackets belong at the end of the last line, not on lines of their own.');
+ let forms=[];try{forms=BSL.read(src);}catch(e){}
+ const names=new Set();forms.forEach(f=>{if(Array.isArray(f)&&f[0]&&f[0].name==='define'){const h=f[1];(Array.isArray(h)?h:[h]).forEach(x=>{if(x&&x.t==='id')names.add(x.name);});}});
+ const bad=[...names].filter(n=>/_/.test(n)||(n.length>1&&/[A-Z]/.test(n)));
+ if(bad.length)out.push(`Racket names are lowercase words joined by hyphens: ${bad.map(n=>`<code>${esc(n)}</code>`).join(', ')}.`);
  return out;}
 function runHidden(src,b){
  const res={pass:0,total:0,lines:[],fatal:null};
@@ -2880,8 +3037,8 @@ function codeQ(el,b,head,fin,nextBtn,wireNext,errUI,o,ex){
   if(h.fatal)html+=`<p class="note"><span class="miss">Your code stopped with an error:</span> ${esc(h.fatal)}</p>`;
   else html+=`<p class="note">${h.pass===h.total?'<span class="ok">All hidden tests pass.</span>':`<span class="miss">${h.pass} of ${h.total} hidden tests pass.</span>`}</p><ul class="tests">${h.lines.map(t=>`<li class="${t.ok?'ok':'bad'}">${t.ok?'✓':'✗'} <code>${hl(t.src)}</code>${t.ok?'':t.error?`<br><span class="small">error: ${esc(t.error)}</span>`:`<br><span class="small">got <code>${esc(BSL.fmt(t.got))}</code>, expected <code>${esc(BSL.fmt(t.want))}</code>${t.note?' · '+esc(t.note):''}</span>`}</li>`).join('')}</ul>`;
   if(ln.notes.length)html+=`<p class="note"><span class="miss">Not allowed on this exam:</span></p><ul class="tests">${ln.notes.map(n=>`<li class="bad">${n}</li>`).join('')}</ul><p class="small">These cost marks on the exam even when the code works.</p>`;
-  const sn=styleNotes(src,b);
-  if(sn.length)html+=`<div class="style-notes"><b>What a marker would also look at</b><ul>${sn.map(n=>`<li>${n}</li>`).join('')}</ul></div>`;
+  const sn=styleNotes(src,b),lo=layoutNotes(src,b);
+  if(sn.length||lo.length)html+=`<div class="style-notes"><b>What a marker would also look at</b><ul>${sn.concat(lo).map(n=>`<li>${n}</li>`).join('')}</ul></div>`;
   else if(b.recipe)html+=`<p class="small"><span class="ok">✓</span> Your ${esc(b.recipe)} ${/,/.test(b.recipe)?'are':'is'} there. Compare them with the model solution to check the details.</p>`;
   const ok=!h.fatal&&h.pass===h.total&&!ln.notes.length;
   out.innerHTML=html;paint(out);
@@ -2991,8 +3148,8 @@ const PM={mode:null,sel:null,mix:null,mi:0,sp:null};
 const FL={u:'all',k:'all',st:'all',src:'all'};
 const ST_OPTS=[['all','Any status'],['new','Not tried yet'],['redo','Missed or almost'],['got','Got it']];
 const K_OPTS=[['all','Any type'],['mc','Multiple choice'],['val','Value or ERROR'],['step','Stepping'],['code','Write the function'],['tests','Write the tests'],['sa','Written answer']];
-const SRC_OPTS=[['all','Any source'],['sample','Sample midterm style'],['course','Based on lectures and assignments'],['orig','Written for this site']];
-const srcG=b=>/sample/i.test(b.src||'')?'sample':/^(L\d|A\d|Lecture|Tutorial|Post-mortem|Quiz)/i.test(b.src||'')?'course':'orig';
+const SRC_OPTS=[['all','Any source'],['sample','Sample midterm style'],['course','Based on course material'],['orig','Written for this site']];
+const srcG=b=>/sample/i.test(b.src||'')?'sample':/^(L\d|A\d|Lecture|Tutorial|Post-mortem|Quiz|Style guide|HtDP|Course stepping)/i.test(b.src||'')?'course':'orig';
 const passFL=(b,f)=>{f=f||FL;if(f.u!=='all'&&b.t!==f.u)return false;if(f.k!=='all'&&b.k!==f.k)return false;if(f.src!=='all'&&srcG(b)!==f.src)return false;const s=S.pr[b.id];if(f.st==='new'&&s)return false;if(f.st==='redo'&&!(s==='miss'||s==='shaky'))return false;if(f.st==='got'&&s!=='got')return false;return true;};
 const missCount=()=>BANK.filter(b=>S.pr[b.id]==='miss'||S.pr[b.id]==='shaky').length;
 const openBank=(preset={})=>{Object.assign(FL,{u:'all',k:'all',st:'all',src:'all'},preset);PM.mode='bank';PM.sel=null;setHash('practice/bank');renderPractice();scrollTo({top:0});};
@@ -3006,7 +3163,7 @@ function renderPractice(){
   const prog=(arr)=>{const n=arr.filter(b=>S.pr[b.id]==='got').length,d=arr.length;return `<span class="mc-prog"><i style="width:${d?Math.round(n/d*100):0}%"></i></span><span class="mc-n">${n} / ${d}</span>`;};
   const of=k=>BANK.filter(b=>b.k===k);
   const card=(attrs,title,desc,foot='')=>`<button class="mockcard" ${attrs}><b>${title}</b><span class="small">${desc}</span>${foot?`<span class="mc-foot">${foot}</span>`:''}</button>`;
-  pane.innerHTML=`<div class="phead"><h2>Practice</h2><p class="small">${BANK.length} questions in the style of this term's midterm, grouped by the part of the paper they train.</p></div>
+  pane.innerHTML=`<div class="phead"><h2>Practice</h2><p class="small">${BANK.length} questions in the style of the CS 135 midterm (Fall 2026 format), grouped by the part of the paper they train.</p></div>
   ${examSwitch()}
   <section class="psec"><p class="mgroup">Start each session with one of these</p><div class="modes three">
    ${card('data-m="review"',`Today's review${due?`<span class="badge">${due}</span>`:''}`,due?`${due} question${due>1?'s':''} to redo. A question you miss comes back later the same day or the next.`:`Nothing to redo${upcoming()?` right now. ${upcoming()} more come back later`:' yet'}. Questions you miss will show up here.`)}
@@ -3023,7 +3180,7 @@ function renderPractice(){
    ${card('data-bank="sa"','Contracts and data definitions','Written answers with a marking guide: precise contracts, Requires lines, data definitions and test sets.',prog(of('sa')))}
    ${card('data-bank="all"','All questions','Filter by lecture, type, source and whether you\'ve got it yet.',prog(BANK))}
   </div></section>
-  <section class="psec"><p class="mgroup">Done everything?</p><div class="modes three">${card('data-m="gen"','A new problem from AI','Copies a prompt you paste into any AI chat to get a fresh problem in this term\'s style, with the course rules included. Paste your answer back into the same chat to have it marked.')}</div></section>`;
+  <section class="psec"><p class="mgroup">Done everything?</p><div class="modes three">${card('data-m="gen"','A new problem from AI','Copies a prompt you paste into any AI chat to get a fresh problem in the Fall 2026 style, with the course rules included. Paste your answer back into the same chat to have it marked.')}</div></section>`;
   wireExam(pane,renderPractice);
   $$('[data-m]',pane).forEach(b=>b.onclick=()=>{PM.mode=b.dataset.m;PM.sel=null;if(PM.mode==='mixed')PM.mix=null;if(PM.mode==='sprint')PM.sp=null;setHash('practice/'+PM.mode);renderPractice();scrollTo({top:0});});
   $$('[data-bank]',pane).forEach(b=>b.onclick=()=>{const k=b.dataset.bank;openBank(k==='redo'?{st:'redo'}:k==='all'?{}:{k});});
@@ -3122,13 +3279,13 @@ function renderMock(){
  const cur=Object.keys(MOCKS).find(k=>S.mock[k]&&S.mock[k].start&&!S.mock[k].done);
  if(cur&&pane.dataset.open===cur)return mockRun(pane,cur);
  pane.dataset.open='';setHash('mock');
- pane.innerHTML=`<div class="phead"><h2>Mock exams</h2><p class="small">Three full papers in this term's layout: 6 questions, 77 marks, 110 minutes, no aids. Question 1 is 17 multiple choice worth 34 marks, and questions 2 to 6 are worth 6, 10, 8, 10 and 9. Multiple choice, values, steps and tests are marked for you, and code runs against hidden tests. For contracts and other design-recipe parts you tick a marking guide.</p></div><div class="mocks">${Object.entries(MOCKS).map(([k,m])=>{const r=S.mock[k];const tot=mockTot(m);return `<button class="mockcard" data-k="${k}"><b>${esc(m.title)}</b><span class="small">${esc(m.blurb)}</span><span class="small">${m.qs.length} questions · ${tot} marks · 110 min</span>${r&&r.done?`<span class="score" style="font-size:22px">${r.score} / ${tot}</span><span class="small">Open to review or retake</span>`:r&&r.start?`<span class="small"><b>In progress${r.paper&&!r.typed?', writing on paper':''}.</b> Open to carry on.</span>`:'<span class="small">Not started</span>'}</button>`;}).join('')}</div><div class="qpanel"><span class="lab" style="color:var(--accent)">Do the official sample too</span><p class="small" style="margin:0">The Fall 2026 sample midterm is on the course site under Assessment, then Solutions. Write it on paper with a timer. The instructors said the real paper won't have the material from the sample's Question 1 (Big-O true or false and the check-within part), and that it covers two more lectures (L11 and L12). Staff will look over your answers in office hours.</p></div>`;
+ pane.innerHTML=`<div class="phead"><h2>Mock exams</h2><p class="small">Three full papers in the Fall 2026 layout: 6 questions, 77 marks, 110 minutes, no aids. Question 1 is 17 multiple choice worth 34 marks, and questions 2 to 6 are worth 6, 10, 8, 10 and 9. Multiple choice, values, steps and tests are marked for you, and code runs against hidden tests. For contracts and other design-recipe parts you tick a marking guide.</p></div><div class="mocks">${Object.entries(MOCKS).map(([k,m])=>{const r=S.mock[k];const tot=mockTot(m);return `<button class="mockcard" data-k="${k}"><b>${esc(m.title)}</b><span class="small">${esc(m.blurb)}</span><span class="small">${m.qs.length} questions · ${tot} marks · 110 min</span>${r&&r.done?`<span class="score" style="font-size:22px">${r.score} / ${tot}</span><span class="small">Open to review or retake</span>`:r&&r.start?`<span class="small"><b>In progress${r.paper&&!r.typed?', writing on paper':''}.</b> Open to carry on.</span>`:'<span class="small">Not started</span>'}</button>`;}).join('')}</div><div class="qpanel"><span class="lab" style="color:var(--accent)">Do the official sample too</span><p class="small" style="margin:0">The Fall 2026 sample midterm is on the course site under Assessment, then Solutions. Write it on paper with a timer. The instructors said the real paper won't have the material from the sample's Question 1 (Big-O true or false and the check-within part), and that it covers two more lectures (L11 and L12). Staff will look over your answers in office hours.</p></div>`;
  $$('[data-k]',pane).forEach(b=>b.onclick=()=>{const k=b.dataset.k,r=S.mock[k];if(r&&r.done){mockReview(pane,k);return;}if(!r||!r.start){mockStart(pane,k);return;}pane.dataset.open=k;mockRun(pane,k);});}
 /* before a mock: paper or screen */
 function mockStart(pane,k){
  const m=MOCKS[k];setHash('mock/'+k);
  pane.innerHTML=`<div class="bar"><button class="btn" id="mexit">← Mock exams</button></div><div class="phead"><h2>${esc(m.title)}</h2><p class="small">${esc(m.blurb)} ${mockTot(m)} marks, 110 minutes. Put your notes away before you start.</p></div>
- <div class="mchoice"><div class="hm-box hm-next"><b style="font-size:18px">On paper</b><span class="small">Closest to Monday. Print the paper or save it as a PDF, start the clock and write by hand. The answer boxes stay hidden while you write. When you're done, type your answers in to have them marked.</span><div class="row-btns"><button class="btn" data-print>Print the paper</button><button class="btn primary" data-go="paper">Start the clock</button></div></div>
+ <div class="mchoice"><div class="hm-box hm-next"><b style="font-size:18px">On paper</b><span class="small">Closest to the real exam. Print the paper or save it as a PDF, start the clock and write by hand. The answer boxes stay hidden while you write. When you're done, type your answers in to have them marked.</span><div class="row-btns"><button class="btn" data-print>Print the paper</button><button class="btn primary" data-go="paper">Start the clock</button></div></div>
  <div class="hm-box"><b style="font-size:18px">On screen</b><span class="small">Type your answers straight into the page while the clock runs. Quicker to mark, but you get no practice writing code by hand.</span><div class="row-btns"><button class="btn primary" data-go="screen">Start the clock</button></div></div></div>`;
  $('#mexit').onclick=()=>renderMock();
  $('[data-print]',pane).onclick=()=>printMock(k);
@@ -3155,7 +3312,7 @@ function partUI(q,p,pi,r,review){
  if(p.k==='val'){const ans=valAnswer(p);const ok=review&&checkTyped(v||'',ans);return `<div class="mpart">${lbl}<span class="small">${p.pts} mark${p.pts>1?'s':''}</span><pre class="rk expr">${hl(p.expr)}</pre><input class="tin" data-p="${key}" ${review?'disabled':''} value="${esc(v||'')}" placeholder="Final value or ERROR">${review?`<p class="small">${ok?'<span class="ok">✓</span>':'<span class="miss">✗</span>'} Answer: <code>${ans.err?'ERROR':hl(BSL.fmt(ans.v))}</code></p>${p.s?`<div class="solbox">${p.s}</div>`:''}`:''}</div>`;}
  if(p.k==='step'){const tr=traceOf(p);const n=tr.steps.length-1+(tr.error?1:0);const want=stepTargets(tr);const vv=v||{};
   return `<div class="mpart">${lbl}<span class="small">${p.pts} marks</span><pre class="rk expr">${hl(p.expr)}</pre>${['first','second','final'].map(w=>`<div class="ans-row"><span class="arrow">${w} ⇒</span><input class="tin" data-p="${key}" data-w="${w}" ${review?'disabled':''} value="${esc(vv[w]||'')}" placeholder="${w==='final'?'final value, or error':'step'}"></div>`).join('')}${review?`<p class="small">${['first','second','final'].map(w=>`${w}: ${stepOK(p,tr,w,vv[w])?'<span class="ok">✓</span>':'<span class="miss">✗</span>'}`).join(' · ')}</p>${traceHTML(tr)}`:''}</div>`;}
- if(p.k==='code'){const res=review?(r.res&&r.res[key]):null;return `<div class="mpart">${lbl}<div class="stem">${p.q}</div>${p.ex?`<pre class="rk">${hl(p.ex.trim())}</pre>`:''}${p.recipe?`<p class="small"><b>Include:</b> ${esc(p.recipe)}</p>`:''}<textarea class="code-ed" data-p="${key}" rows="10" spellcheck="false" ${review?'readonly':''}>${esc(v||p.starter||'')}</textarea>${review?`<p class="small">${res?(res.fatal?`<span class="miss">Error:</span> ${esc(res.fatal)}`:`Hidden tests: <b>${res.pass} / ${res.total}</b>${res.lint&&res.lint.length?` · <span class="miss">${res.lint.length} allowed-constructs issue${res.lint.length>1?'s':''}</span>`:''}`):''}</p>${(()=>{const sn=styleNotes(v||'',p);return sn.length?`<div class="style-notes"><b>For the marking guide below</b><ul>${sn.map(n=>`<li>${n}</li>`).join('')}</ul></div>`:'';})()}<span class="lab">Model solution</span><pre class="rk">${hl(p.sol.trim())}</pre>`:''}</div>`;}
+ if(p.k==='code'){const res=review?(r.res&&r.res[key]):null;return `<div class="mpart">${lbl}<div class="stem">${p.q}</div>${p.ex?`<pre class="rk">${hl(p.ex.trim())}</pre>`:''}${p.recipe?`<p class="small"><b>Include:</b> ${esc(p.recipe)}</p>`:''}<textarea class="code-ed" data-p="${key}" rows="10" spellcheck="false" ${review?'readonly':''}>${esc(v||p.starter||'')}</textarea>${review?`<p class="small">${res?(res.fatal?`<span class="miss">Error:</span> ${esc(res.fatal)}`:`Hidden tests: <b>${res.pass} / ${res.total}</b>${res.lint&&res.lint.length?` · <span class="miss">${res.lint.length} allowed-constructs issue${res.lint.length>1?'s':''}</span>`:''}`):''}</p>${(()=>{const sn=styleNotes(v||'',p).concat(layoutNotes(v||'',p));return sn.length?`<div class="style-notes"><b>For the marking guide below</b><ul>${sn.map(n=>`<li>${n}</li>`).join('')}</ul></div>`:'';})()}<span class="lab">Model solution</span><pre class="rk">${hl(p.sol.trim())}</pre>`:''}</div>`;}
  if(p.k==='tests'){const res=review&&v?gradeTests(p,v):null;return `<div class="mpart">${lbl}<span class="small">${p.pts} marks</span><div class="stem">${p.q}</div>${p.defs?defsBlock(p):''}<textarea class="code-ed" data-p="${key}" rows="7" spellcheck="false" ${review?'readonly':''}>${esc(v||'(check-expect ')}</textarea>${review?(res?testsReport(res,p,true):'<p class="small">No tests written.</p>')+`<span class="lab">A model test set</span><pre class="rk">${hl(p.sol.trim())}</pre>`:''}</div>`;}
  return `<div class="mpart">${lbl}<div class="stem">${p.q}</div><textarea data-p="${key}" rows="6" spellcheck="false" ${review?'readonly':''}>${esc(v||'')}</textarea>${review?`<span class="lab">Model answer</span><div class="solbox">${p.s}</div>`:''}</div>`;}
 const stepTargets=tr=>({first:tr.steps[1],second:tr.steps[2],final:tr.error?null:tr.steps[tr.steps.length-1]});
@@ -3245,40 +3402,10 @@ function readiness(){
  let pct=Math.round(100*(perf*0.35+learn*0.15+skills*0.2+mock*0.3));if(!ms.length)pct=Math.min(pct,70);
  return {pct,um,mock,perf,learn,skills,mocks:ms.length,kinds};}
 /* ================= HOME ================= */
-const TZ='America/Toronto',EXAM_DAY='2026-11-09';
-const dayKey=t=>{try{return new Date(t).toLocaleDateString('en-CA',{timeZone:TZ});}catch(e){return new Date(t).toISOString().slice(0,10);}};
-const daysLeft=()=>Math.round((Date.parse(EXAM_DAY+'T00:00:00Z')-Date.parse(dayKey(Date.now())+'T00:00:00Z'))/DAY);
 const firstUndone=(a,b)=>{const xs=UNITS.filter(u=>u.n>=a&&u.n<=b);return (xs.find(u=>!S.done[u.id])||xs[0]).id;};
-/* the plan for the days before the exam; each item: [text, action] */
-const PLAN=[
- {d:3,day:'Friday',title:'Lessons for L01 to L06',items:[
-  ['Read About the exam (8 minutes)','learn:u0'],
-  ['Lessons L01 to L06: values, functions and stepping, cond, tests and contracts, recursion on numbers, lists','learn:a'],
-  ['Every stepping question, in exam format (first step, second step, final value)','bank:step'],
-  ['The "write the tests" problems','bank:tests'],
-  ['One multiple-choice sprint before bed','practice:sprint']]},
- {d:2,day:'Saturday',title:'Lessons for L07 to L12',items:[
-  ["Today's review first",'practice:review'],
-  ['Lessons L07 to L12: producing lists, efficiency, two-list recursion, accumulators, lists of lists, strings and association lists','learn:b'],
-  ['The Spot the pattern drill','practice:pattern'],
-  ['At least 15 "write the function" problems from different lectures','bank:code'],
-  ['Review session, 3 to 5 pm in EXP 1689','']]},
- {d:1,day:'Sunday',title:'Full papers',items:[
-  ["Today's review first",'practice:review'],
-  ['Mock A on paper with the 110-minute clock, then type your answers in to mark it','mock'],
-  ['Redo every part you lost marks on','bank:redo'],
-  ['The official sample midterm on paper, timed (course site: Assessment, then Solutions)',''],
-  ['Mock B or Mock C in the evening','mock'],
-  ['Each lesson\'s checklist: tick only what you can do on paper','learn:a']]},
- {d:0,day:'Monday',title:'Exam day',items:[
-  ["Today's review",'practice:review'],
-  ['One multiple-choice sprint','practice:sprint'],
-  ['Read through the notes: stepping rules, the pattern library and where marks were lost','notes:rules'],
-  ['Eat something, rest, and get to your room early. The exam starts at 7:00 pm.','']]}];
-const PRE=['Find your room on Odyssey (the midterm is split across eight rooms)','Write the official sample midterm on paper, timed','Check Piazza for anything new the instructors post about the midterm','Pack your WatCard, plus pencils and an eraser for the multiple-choice bubble sheet'];
 function goAct(a){const [k,v]=a.split(':');
  if(k==='learn')goLearn(v==='a'?firstUndone(1,6):v==='b'?firstUndone(7,12):v);
- else if(k==='practice')goPractice(v);
+ else if(k==='practice'){if(v)goPractice(v);else{PM.mode=null;showTab('practice');}}
  else if(k==='bank'){showTab('practice');openBank(v==='redo'?{st:'redo'}:{k:v});}
  else if(k==='mock')showTab('mock');
  else if(k==='notes')goNotes(v);
@@ -3296,33 +3423,25 @@ function nextSteps(){
  if(!out.length)out.push(['Write another mock exam','You have covered everything. Full papers are the best use of the time left.','mock']);
  return out;}
 function renderHome(){
- const pane=$('#pane-home');const R0=readiness();const dl=daysLeft();const ms=META_EXAM-Date.now();
+ const pane=$('#pane-home');const R0=readiness();const ms=EXAM.start-Date.now();
  const hrs=Math.max(0,Math.floor(ms/3.6e6)),dd=Math.floor(hrs/24);
- const when=ms<=0?'The midterm has started or is over':dd>=1?`${dd} day${dd>1?'s':''}, ${hrs%24} hour${hrs%24===1?'':'s'} to go`:`${hrs} hour${hrs===1?'':'s'}, ${Math.max(0,Math.floor(ms/6e4)%60)} min to go`;
+ const when=ms<=0?`Written for the ${EXAM.term} midterm`:dd>=1?`${dd} day${dd>1?'s':''}, ${hrs%24} hour${hrs%24===1?'':'s'} to go`:`${hrs} hour${hrs===1?'':'s'}, ${Math.max(0,Math.floor(ms/6e4)%60)} min to go`;
  const steps=nextSteps();const nx=steps[0];
  const lp=S.lpos&&UNIT(S.lpos.u)&&S.lpos.u!=='u0'?UNIT(S.lpos.u):null;
  const fresh0=!Object.keys(S.pr).length&&!Object.keys(S.ls).length;
- const plan=PLAN.find(p=>p.d===Math.min(3,Math.max(0,dl)));
- const showPlan=ms>0&&plan;
- const pk=(p,i)=>p.day+':'+i;
- const planHTML=p=>`<ul class="plan">${p.items.map((it,i)=>{const on=!!S.plan[pk(p,i)];return `<li class="${on?'ok':''}"><input type="checkbox" id="pl${p.d}_${i}" data-pl="${pk(p,i)}" ${on?'checked':''}><label for="pl${p.d}_${i}">${esc(it[0])}</label>${it[1]?`<button class="btn" data-act="${it[1]}">Go</button>`:'<span></span>'}</li>`;}).join('')}</ul>`;
  const tally={};Object.entries(S.err).forEach(([id,a])=>{if(BYID[id])a.forEach(k=>tally[k]=(tally[k]||0)+1);});
  const fixes=ERR.filter(e=>tally[e[0]]).sort((a,b)=>tally[b[0]]-tally[a[0]]);
  const got=BANK.filter(b=>S.pr[b.id]==='got').length,due=dueList().length,sp=S.sprint.slice(-5);
- pane.innerHTML=`<div class="hm-hero"><div class="hm-box"><p class="hm-when">CS 135 midterm · Mon Nov 9 · 7:00 to 8:50 pm</p><p class="hm-big">${when}</p><p class="small" style="margin:0">L01 to L12, 77 marks, no aids. Your room is on Odyssey.</p><div class="row-btns"><button class="btn" data-act="learn:u0">About the exam</button>${lp?`<button class="btn" data-act="learn:${lp.id}">Back to L${esc(lp.lec)}: ${esc(lp.short)}</button>`:''}</div></div>
+ pane.innerHTML=`<div class="hm-hero"><div class="hm-box"><p class="hm-when">CS 135 midterm · ${esc(EXAM.when)} · ${esc(EXAM.time)}</p><p class="hm-big">${when}</p><p class="small" style="margin:0">${ms>0?`${esc(EXAM.coverage)}, ${EXAM.marks} marks, ${EXAM.minutes} minutes, no aids. Your room is on Odyssey.`:`This site follows the ${esc(EXAM.term)} lectures and exam rules. If you're in a later term, check your own exam's dates, coverage and allowed constructs on the course website and Piazza.`}</p><div class="row-btns"><button class="btn" data-act="learn:u0">About the exam</button>${lp?`<button class="btn" data-act="learn:${lp.id}">Back to L${esc(lp.lec)}: ${esc(lp.short)}</button>`:''}</div></div>
  <div class="hm-box hm-next"><p class="hm-when">${fresh0?'Start here':'Next up'}</p><b style="font-size:19px">${esc(nx[0])}</b><span class="small">${esc(nx[1])}</span><button class="btn primary" data-act="${nx[2]}">${fresh0?'Start':'Go'} →</button></div></div>
- ${fresh0?`<p class="hm-h">How this site works</p><div class="howto"><div><b>Lessons</b><span class="small">One per lecture, L01 to L12. Read the lesson, step through the worked examples, answer the quick check, then do the practice. Starting from zero? Go in order.</span></div><div><b>Practice</b><span class="small">${BANK.length} questions sorted by the part of the paper they train. Steps are checked as you type them, and code is run against hidden tests.</span></div><div><b>Mock exams</b><span class="small">Three full papers in this term's layout. Write at least one on paper with the clock running.</span></div><div><b>Flashcards and Notes</b><span class="small">Rules, built-ins and templates for short gaps, and a printable summary for Monday.</span></div><div><b>Scratchpad</b><span class="small">Run any Beginning Student code and watch it step. Useful when you're not sure what something does.</span></div><div><b>Your progress</b><span class="small" id="syncNote">${esc(syncNote)}</span></div></div>`:''}
- ${showPlan?`<p class="hm-h">Today's plan: ${esc(plan.day)}${dl>3?' (you have extra days, so spread this out)':''}</p><p class="small" style="margin:-4px 0 10px">${esc(plan.title)}. Tick things off as you go.</p>${planHTML(plan)}<details class="hm-more"><summary>The whole plan, Friday to Monday</summary>${PLAN.filter(p=>p!==plan).map(p=>`<p class="small" style="margin:14px 0 6px"><b>${esc(p.day)}:</b> ${esc(p.title)}</p>${planHTML(p)}`).join('')}</details>`:''}
- ${ms>0?`<p class="hm-h">Before Monday</p><ul class="plan">${PRE.map((t,i)=>{const on=!!S.pre[i];return `<li class="${on?'ok':''}"><input type="checkbox" id="pre${i}" data-pre="${i}" ${on?'checked':''}><label for="pre${i}">${esc(t)}</label><span></span></li>`;}).join('')}</ul><p class="small">If you're sick on Monday, declare a short-term absence. The midterm's weight then moves to the final exam.</p>`:''}
- ${steps.length>1&&!fresh0?`<p class="hm-h">After that</p><div class="mrows">${steps.slice(1,6).map((t,i)=>`<button class="mrow" data-act="${t[2]}"><span class="mrow-h"><b>${esc(t[0])}</b><span class="mpct">→</span></span><span class="msub">${esc(t[1])}</span></button>`).join('')}</div>`:''}
- <p class="hm-h">How ready you are</p><div class="pg-hero"><div class="pg-ready"><span class="pg-l">Readiness</span><span class="pg-big">${R0.pct}%</span><div class="meter"><i style="width:${R0.pct}%"></i></div><details class="hm-more"><summary>How this is worked out</summary><p class="small">It counts results, not time spent. Practice questions by lecture: ${Math.round(R0.perf*100)}% (35% of the score). Best mock exam: ${R0.mocks?Math.round(R0.mock*100)+'%':'none yet'} (30%). Each kind of question, from multiple choice to tests: ${Math.round(R0.skills*100)}% (20%). Lessons and quick checks: ${Math.round(R0.learn*100)}% (15%).${!R0.mocks?' It stays at 70% or lower until you finish a mock exam.':''}</p></details>${fresh0?'':`<p class="small" id="syncNote">${esc(syncNote)}</p>`}</div><div class="pg-kpis"><div class="tile"><span class="tile-v">${Object.keys(S.done).filter(k=>UNIT(k)&&k!=='u0').length}/${CORE.length-1}</span><span class="tile-s">lectures done</span></div><div class="tile"><span class="tile-v">${got}</span><span class="tile-s">questions right</span></div><div class="tile"><span class="tile-v">${due}</span><span class="tile-s">due for review</span></div><div class="tile"><span class="tile-v">${sp.length?sp.map(x=>x.s).join(', '):'none yet'}</span><span class="tile-s">recent MC sprints (out of 17)</span></div></div></div>
+ ${fresh0?`<p class="hm-h">How this site works</p><div class="howto"><div><b>Lessons</b><span class="small">One per lecture, L01 to L12. Read the lesson, step through the worked examples, answer the quick check, then do the practice. Starting from zero? Go in order.</span></div><div><b>Practice</b><span class="small">${BANK.length} questions sorted by the part of the paper they train. Steps are checked as you type them, and code is run against hidden tests.</span></div><div><b>Mock exams</b><span class="small">Three full papers in the Fall 2026 layout. Write at least one on paper with the clock running.</span></div><div><b>Flashcards and Notes</b><span class="small">Rules, built-ins and templates for short gaps, and a printable summary to read the day before.</span></div><div><b>Scratchpad</b><span class="small">Run any Beginning Student code and watch it step. Useful when you're not sure what something does.</span></div><div><b>Your progress</b><span class="small" id="syncNote">${esc(syncNote)}</span></div></div>`:''}
+ ${steps.length>1?`<p class="hm-h">Also worth doing</p><div class="mrows">${steps.slice(1,6).map((t,i)=>`<button class="mrow" data-act="${t[2]}"><span class="mrow-h"><b>${esc(t[0])}</b><span class="mpct">→</span></span><span class="msub">${esc(t[1])}</span></button>`).join('')}</div>`:''}
+ <p class="hm-h">How ready you are</p><div class="pg-hero"><div class="pg-ready"><span class="pg-l">Readiness</span><span class="pg-big">${R0.pct}%</span><div class="meter"><i style="width:${R0.pct}%"></i></div><details class="hm-more"><summary>How this is worked out</summary><p class="small">It's based on your results. Practice questions by lecture: ${Math.round(R0.perf*100)}% (35% of the score). Best mock exam: ${R0.mocks?Math.round(R0.mock*100)+'%':'none yet'} (30%). Each kind of question, from multiple choice to tests: ${Math.round(R0.skills*100)}% (20%). Lessons and quick checks: ${Math.round(R0.learn*100)}% (15%).${!R0.mocks?' It stays at 70% or lower until you finish a mock exam.':''}</p></details>${fresh0?'':`<p class="small" id="syncNote">${esc(syncNote)}</p>`}</div><div class="pg-kpis"><div class="tile"><span class="tile-v">${Object.keys(S.done).filter(k=>UNIT(k)&&k!=='u0').length}/${CORE.length-1}</span><span class="tile-s">lectures done</span></div><div class="tile"><span class="tile-v">${got}</span><span class="tile-s">questions right</span></div><div class="tile"><span class="tile-v">${due}</span><span class="tile-s">due for review</span></div><div class="tile"><span class="tile-v">${sp.length?sp.map(x=>x.s).join(', '):'none yet'}</span><span class="tile-s">recent MC sprints (out of 17)</span></div></div></div>
  ${fixes.length?`<p class="hm-h">Your most common mistakes</p><p class="small">From the tags you added on questions you missed.</p><div class="mrows">${fixes.map((e,i)=>`<button class="mrow" data-fix="${i}"><span class="mrow-h"><b>${esc(e[1])}</b><span class="mpct">${tally[e[0]]}×</span></span><span class="msub">${esc(e[2])} →</span></button>`).join('')}</div>`:''}
  <details class="hm-more"><summary>Progress by lecture</summary><div class="mrows" style="margin-top:8px">${CORE.map((u,i)=>`<button class="mrow" data-u="${u.id}"><span class="mrow-h"><b>${u.id==='u0'?'':'L'+u.lec+'. '}${esc(u.short)}</b>${S.done[u.id]?'<span class="st got">done</span>':''}<span class="mpct">${R0.um[i]}%</span></span><span class="meter2"><i style="width:${R0.um[i]}%"></i></span><span class="msub">${unitBank(u.id).length} questions · ${u.p==='must'?'heavily tested':u.p==='light'?'less weight':'easy marks'}</span></button>`).join('')}</div></details>
  <div class="row-btns" style="margin-top:22px"><button class="btn again" id="preset">Reset all progress</button></div>`;
  $$('[data-act]',pane).forEach(b=>b.onclick=()=>goAct(b.dataset.act));
  $$('[data-u]',pane).forEach(b=>b.onclick=()=>goLearn(b.dataset.u,0));
- $$('[data-pl]',pane).forEach(c=>c.onchange=()=>{if(c.checked)S.plan[c.dataset.pl]=1;else delete S.plan[c.dataset.pl];c.closest('li').classList.toggle('ok',c.checked);save();});
- $$('[data-pre]',pane).forEach(c=>c.onchange=()=>{if(c.checked)S.pre[c.dataset.pre]=1;else delete S.pre[c.dataset.pre];c.closest('li').classList.toggle('ok',c.checked);save();});
  $$('[data-fix]',pane).forEach(b=>b.onclick=()=>{const f=fixes[+b.dataset.fix][3];f();});
  $('#preset').onclick=e=>confirm2(e.currentTarget,()=>{const th=S.theme;S=fresh();S.theme=th;save();renderHome();},'Tap again to erase everything');}
 

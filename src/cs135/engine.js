@@ -1,5 +1,8 @@
 /* ================= CS135 deck engine ================= */
-const META_EXAM=Date.UTC(2026,10,10,0,0,0); // Mon Nov 9 2026, 7:00 pm Toronto (EST, UTC-5)
+/* The exam this deck was written for. Change these lines for a later term; nothing else in the code has a date in it. */
+const EXAM={term:'Fall 2026',when:'Mon Nov 9, 2026',time:'7:00 to 8:50 pm',start:Date.UTC(2026,10,10,0,0,0),coverage:'L01 to L12',marks:77,minutes:110};
+const META_EXAM=EXAM.start;
+const examAhead=()=>EXAM.start>Date.now();
 const KEY='cs135deck.v1';
 const DAY=864e5;
 const hash=s=>{let h=5381;for(let i=0;i<s.length;i++)h=((h<<5)+h+s.charCodeAt(i))|0;return (h>>>0).toString(36);};
@@ -66,12 +69,13 @@ const paint=root=>{$$('pre.rk:not([data-hl])',root).forEach(p=>{p.dataset.hl=1;p
 const applyTheme=()=>{const t=S.theme||'auto';if(t==='auto')delete document.documentElement.dataset.theme;else document.documentElement.dataset.theme=t;const b=$('#themeBtn');if(b)b.textContent='Theme: '+t[0].toUpperCase()+t.slice(1);};
 $('#themeBtn').onclick=()=>{S.theme={auto:'light',light:'dark',dark:'auto'}[S.theme||'auto'];applyTheme();save();};
 const countdown=()=>{const el=$('#countdown');if(!el)return;const ms=META_EXAM-Date.now();if(ms<=0){el.textContent='';return;}const h=Math.floor(ms/3.6e6),d=Math.floor(h/24);el.textContent=d>=1?`${d}d ${h%24}h left`:`${h}h ${Math.floor(ms/6e4)%60}m left`;};
+const eb=$('.eyebrow');if(eb&&eb.firstChild&&eb.firstChild.nodeType===3)eb.firstChild.textContent=examAhead()?`CS 135 · Midterm ${EXAM.when.replace(/, \d{4}$/,'')} · ${EXAM.time.split(' to ')[0]}`:`CS 135 · Written for the ${EXAM.term} midterm`;
 countdown();setInterval(countdown,60000);
 const updateTopBar=()=>{const r=$('#rprog');if(r)r.style.width=readiness().pct+'%';};
 
 /* ---------- review queue ---------- */
 function sched(id,g){
- const now=Date.now(),cap=t=>Math.max(now+36e5,Math.min(t,META_EXAM-12*36e5));const r=S.rev[id];
+ const now=Date.now(),cap=t=>examAhead()&&EXAM.start-12*36e5>now+36e5?Math.max(now+36e5,Math.min(t,EXAM.start-12*36e5)):t;const r=S.rev[id];
  if(g==='miss')S.rev[id]={due:cap(now+DAY*0.6),n:(r?r.n:0)+1};
  else if(g==='shaky')S.rev[id]={due:cap(now+DAY),n:(r?r.n:0)+1};
  else if(r&&!r.confirm)S.rev[id]={due:cap(now+2*DAY),n:r.n+1,confirm:true};
@@ -126,7 +130,7 @@ function renderLearn(){
  $('#lnext').textContent=k<av.length-1?`Next: ${STEPS[av[k+1]][0]} →`:idx<UNITS.length-1?'Next lesson →':'Next →';
  $('#lprev').textContent=k>0?`← ${STEPS[av[k-1]][0]}`:'← Previous lesson';
  const st=$('#lstage');
- if(LP.step===0){st.innerHTML=`<article class="notes"><section class="ns"><div class="sl">${u.lesson}</div></section></article>`;wireLesson(st);if(!S.ls[u.id]){S.ls[u.id]=1;save();}}
+ if(LP.step===0){st.innerHTML=`${u.id==='u0'&&!examAhead()?`<p class="note">This page describes the ${esc(EXAM.term)} midterm. If you're taking CS 135 in a later term, the format, dates and allowed constructs may have changed, so check the course website and Piazza. The lessons, rules and practice still match the course as it ran in ${esc(EXAM.term)}.</p>`:''}<article class="notes"><section class="ns"><div class="sl">${u.lesson}</div></section></article>`;wireLesson(st);if(!S.ls[u.id]){S.ls[u.id]=1;save();}}
  else if(LP.step===1){st.innerHTML=(u.worked||[]).map((w,i)=>`<div class="qpanel" id="wk${i}"></div>`).join('');(u.worked||[]).forEach((w,i)=>player($('#wk'+i),w,u.id+':'+i));}
  else if(LP.step===2){st.innerHTML=u.checks.map((c,i)=>`<div class="qpanel" id="ck${i}"></div>`).join('');u.checks.forEach((c,i)=>checkQ($('#ck'+i),c,u.id,i));}
  else if(LP.step===4){knowList(st,u);}
@@ -282,8 +286,10 @@ function styleNotes(src,b){
    if(bad.length)out.push(`Use the course's type names: ${bad.map(w=>`<code>${esc(BAD_TYPES[w])}</code> for <code>${esc(w)}</code>`).join(', ')}.`);
    if(/requires/i.test(b.sol||'')&&!/requires/i.test(src))out.push('The model solution has a <b>Requires</b> line. Does your contract need one too?');}}
  if(/purpose/.test(want)){
+  const isP=l=>/^\s*;/.test(l)&&!reC.test(l)&&!/requires/i.test(l)&&l.replace(/^\s*;+/,'').trim().split(/\s+/).length>=3;
   const words=lines.filter(l=>/^\s*;/.test(l)&&!reC.test(l)&&!/requires/i.test(l)).map(l=>l.replace(/^\s*;+/,'').trim()).join(' ').split(/\s+/).filter(Boolean);
-  if(words.length<4)out.push(`No purpose statement. Add a comment saying what <code>${esc(name)}</code> produces, using its parameter names.`);}
+  if(words.length<4)out.push(`No purpose statement. Add a comment saying what <code>${esc(name)}</code> produces, using its parameter names.`);
+  else if(cl){const ci=lines.indexOf(cl),pi=lines.findIndex(isP);if(pi>ci)out.push('The purpose goes above the contract. The style guide wants the purpose first, then the contract right above the define.');}}
  if(/test|example/.test(want)){
   let forms=[];try{forms=BSL.read(src);}catch(e){}
   const tests=forms.filter(f=>Array.isArray(f)&&f[0]&&/^check-(expect|within)$/.test(f[0].name)&&mentions(f,name));
@@ -291,6 +297,17 @@ function styleNotes(src,b){
   if(!tests.length)out.push(`No tests. Add <code>check-expect</code>s for <code>${esc(name)}</code>, including a base case.`);
   else if(tests.every(f=>exN.has(BSL.fmt(f))))out.push('Your tests are the same as the examples in the question. On the exam they have to be different.');
   else if(tests.length<2)out.push('Only one test. A marker expects at least the base case and each cond case.');}
+ return out;}
+/* layout advice from the style guide; shown, but it doesn't change the grade */
+function layoutNotes(src,b){
+ const out=[];const lines=String(src).split('\n');
+ if(/\[\s*else\s+\(\s*cond\b/.test(src))out.push('An <code>else</code> whose answer is another <code>cond</code> is poor style. Move the inner questions up into the outer cond.');
+ if(lines.some(l=>l.length>102))out.push('A line is longer than 102 characters. Break it at a sensible place.');
+ if(lines.some(l=>/^\s*[)\]]+\s*$/.test(l)))out.push('Closing brackets belong at the end of the last line, not on lines of their own.');
+ let forms=[];try{forms=BSL.read(src);}catch(e){}
+ const names=new Set();forms.forEach(f=>{if(Array.isArray(f)&&f[0]&&f[0].name==='define'){const h=f[1];(Array.isArray(h)?h:[h]).forEach(x=>{if(x&&x.t==='id')names.add(x.name);});}});
+ const bad=[...names].filter(n=>/_/.test(n)||(n.length>1&&/[A-Z]/.test(n)));
+ if(bad.length)out.push(`Racket names are lowercase words joined by hyphens: ${bad.map(n=>`<code>${esc(n)}</code>`).join(', ')}.`);
  return out;}
 function runHidden(src,b){
  const res={pass:0,total:0,lines:[],fatal:null};
@@ -310,8 +327,8 @@ function codeQ(el,b,head,fin,nextBtn,wireNext,errUI,o,ex){
   if(h.fatal)html+=`<p class="note"><span class="miss">Your code stopped with an error:</span> ${esc(h.fatal)}</p>`;
   else html+=`<p class="note">${h.pass===h.total?'<span class="ok">All hidden tests pass.</span>':`<span class="miss">${h.pass} of ${h.total} hidden tests pass.</span>`}</p><ul class="tests">${h.lines.map(t=>`<li class="${t.ok?'ok':'bad'}">${t.ok?'✓':'✗'} <code>${hl(t.src)}</code>${t.ok?'':t.error?`<br><span class="small">error: ${esc(t.error)}</span>`:`<br><span class="small">got <code>${esc(BSL.fmt(t.got))}</code>, expected <code>${esc(BSL.fmt(t.want))}</code>${t.note?' · '+esc(t.note):''}</span>`}</li>`).join('')}</ul>`;
   if(ln.notes.length)html+=`<p class="note"><span class="miss">Not allowed on this exam:</span></p><ul class="tests">${ln.notes.map(n=>`<li class="bad">${n}</li>`).join('')}</ul><p class="small">These cost marks on the exam even when the code works.</p>`;
-  const sn=styleNotes(src,b);
-  if(sn.length)html+=`<div class="style-notes"><b>What a marker would also look at</b><ul>${sn.map(n=>`<li>${n}</li>`).join('')}</ul></div>`;
+  const sn=styleNotes(src,b),lo=layoutNotes(src,b);
+  if(sn.length||lo.length)html+=`<div class="style-notes"><b>What a marker would also look at</b><ul>${sn.concat(lo).map(n=>`<li>${n}</li>`).join('')}</ul></div>`;
   else if(b.recipe)html+=`<p class="small"><span class="ok">✓</span> Your ${esc(b.recipe)} ${/,/.test(b.recipe)?'are':'is'} there. Compare them with the model solution to check the details.</p>`;
   const ok=!h.fatal&&h.pass===h.total&&!ln.notes.length;
   out.innerHTML=html;paint(out);
@@ -421,8 +438,8 @@ const PM={mode:null,sel:null,mix:null,mi:0,sp:null};
 const FL={u:'all',k:'all',st:'all',src:'all'};
 const ST_OPTS=[['all','Any status'],['new','Not tried yet'],['redo','Missed or almost'],['got','Got it']];
 const K_OPTS=[['all','Any type'],['mc','Multiple choice'],['val','Value or ERROR'],['step','Stepping'],['code','Write the function'],['tests','Write the tests'],['sa','Written answer']];
-const SRC_OPTS=[['all','Any source'],['sample','Sample midterm style'],['course','Based on lectures and assignments'],['orig','Written for this site']];
-const srcG=b=>/sample/i.test(b.src||'')?'sample':/^(L\d|A\d|Lecture|Tutorial|Post-mortem|Quiz)/i.test(b.src||'')?'course':'orig';
+const SRC_OPTS=[['all','Any source'],['sample','Sample midterm style'],['course','Based on course material'],['orig','Written for this site']];
+const srcG=b=>/sample/i.test(b.src||'')?'sample':/^(L\d|A\d|Lecture|Tutorial|Post-mortem|Quiz|Style guide|HtDP|Course stepping)/i.test(b.src||'')?'course':'orig';
 const passFL=(b,f)=>{f=f||FL;if(f.u!=='all'&&b.t!==f.u)return false;if(f.k!=='all'&&b.k!==f.k)return false;if(f.src!=='all'&&srcG(b)!==f.src)return false;const s=S.pr[b.id];if(f.st==='new'&&s)return false;if(f.st==='redo'&&!(s==='miss'||s==='shaky'))return false;if(f.st==='got'&&s!=='got')return false;return true;};
 const missCount=()=>BANK.filter(b=>S.pr[b.id]==='miss'||S.pr[b.id]==='shaky').length;
 const openBank=(preset={})=>{Object.assign(FL,{u:'all',k:'all',st:'all',src:'all'},preset);PM.mode='bank';PM.sel=null;setHash('practice/bank');renderPractice();scrollTo({top:0});};
@@ -436,7 +453,7 @@ function renderPractice(){
   const prog=(arr)=>{const n=arr.filter(b=>S.pr[b.id]==='got').length,d=arr.length;return `<span class="mc-prog"><i style="width:${d?Math.round(n/d*100):0}%"></i></span><span class="mc-n">${n} / ${d}</span>`;};
   const of=k=>BANK.filter(b=>b.k===k);
   const card=(attrs,title,desc,foot='')=>`<button class="mockcard" ${attrs}><b>${title}</b><span class="small">${desc}</span>${foot?`<span class="mc-foot">${foot}</span>`:''}</button>`;
-  pane.innerHTML=`<div class="phead"><h2>Practice</h2><p class="small">${BANK.length} questions in the style of this term's midterm, grouped by the part of the paper they train.</p></div>
+  pane.innerHTML=`<div class="phead"><h2>Practice</h2><p class="small">${BANK.length} questions in the style of the CS 135 midterm (Fall 2026 format), grouped by the part of the paper they train.</p></div>
   ${examSwitch()}
   <section class="psec"><p class="mgroup">Start each session with one of these</p><div class="modes three">
    ${card('data-m="review"',`Today's review${due?`<span class="badge">${due}</span>`:''}`,due?`${due} question${due>1?'s':''} to redo. A question you miss comes back later the same day or the next.`:`Nothing to redo${upcoming()?` right now. ${upcoming()} more come back later`:' yet'}. Questions you miss will show up here.`)}
@@ -453,7 +470,7 @@ function renderPractice(){
    ${card('data-bank="sa"','Contracts and data definitions','Written answers with a marking guide: precise contracts, Requires lines, data definitions and test sets.',prog(of('sa')))}
    ${card('data-bank="all"','All questions','Filter by lecture, type, source and whether you\'ve got it yet.',prog(BANK))}
   </div></section>
-  <section class="psec"><p class="mgroup">Done everything?</p><div class="modes three">${card('data-m="gen"','A new problem from AI','Copies a prompt you paste into any AI chat to get a fresh problem in this term\'s style, with the course rules included. Paste your answer back into the same chat to have it marked.')}</div></section>`;
+  <section class="psec"><p class="mgroup">Done everything?</p><div class="modes three">${card('data-m="gen"','A new problem from AI','Copies a prompt you paste into any AI chat to get a fresh problem in the Fall 2026 style, with the course rules included. Paste your answer back into the same chat to have it marked.')}</div></section>`;
   wireExam(pane,renderPractice);
   $$('[data-m]',pane).forEach(b=>b.onclick=()=>{PM.mode=b.dataset.m;PM.sel=null;if(PM.mode==='mixed')PM.mix=null;if(PM.mode==='sprint')PM.sp=null;setHash('practice/'+PM.mode);renderPractice();scrollTo({top:0});});
   $$('[data-bank]',pane).forEach(b=>b.onclick=()=>{const k=b.dataset.bank;openBank(k==='redo'?{st:'redo'}:k==='all'?{}:{k});});
@@ -552,13 +569,13 @@ function renderMock(){
  const cur=Object.keys(MOCKS).find(k=>S.mock[k]&&S.mock[k].start&&!S.mock[k].done);
  if(cur&&pane.dataset.open===cur)return mockRun(pane,cur);
  pane.dataset.open='';setHash('mock');
- pane.innerHTML=`<div class="phead"><h2>Mock exams</h2><p class="small">Three full papers in this term's layout: 6 questions, 77 marks, 110 minutes, no aids. Question 1 is 17 multiple choice worth 34 marks, and questions 2 to 6 are worth 6, 10, 8, 10 and 9. Multiple choice, values, steps and tests are marked for you, and code runs against hidden tests. For contracts and other design-recipe parts you tick a marking guide.</p></div><div class="mocks">${Object.entries(MOCKS).map(([k,m])=>{const r=S.mock[k];const tot=mockTot(m);return `<button class="mockcard" data-k="${k}"><b>${esc(m.title)}</b><span class="small">${esc(m.blurb)}</span><span class="small">${m.qs.length} questions · ${tot} marks · 110 min</span>${r&&r.done?`<span class="score" style="font-size:22px">${r.score} / ${tot}</span><span class="small">Open to review or retake</span>`:r&&r.start?`<span class="small"><b>In progress${r.paper&&!r.typed?', writing on paper':''}.</b> Open to carry on.</span>`:'<span class="small">Not started</span>'}</button>`;}).join('')}</div><div class="qpanel"><span class="lab" style="color:var(--accent)">Do the official sample too</span><p class="small" style="margin:0">The Fall 2026 sample midterm is on the course site under Assessment, then Solutions. Write it on paper with a timer. The instructors said the real paper won't have the material from the sample's Question 1 (Big-O true or false and the check-within part), and that it covers two more lectures (L11 and L12). Staff will look over your answers in office hours.</p></div>`;
+ pane.innerHTML=`<div class="phead"><h2>Mock exams</h2><p class="small">Three full papers in the Fall 2026 layout: 6 questions, 77 marks, 110 minutes, no aids. Question 1 is 17 multiple choice worth 34 marks, and questions 2 to 6 are worth 6, 10, 8, 10 and 9. Multiple choice, values, steps and tests are marked for you, and code runs against hidden tests. For contracts and other design-recipe parts you tick a marking guide.</p></div><div class="mocks">${Object.entries(MOCKS).map(([k,m])=>{const r=S.mock[k];const tot=mockTot(m);return `<button class="mockcard" data-k="${k}"><b>${esc(m.title)}</b><span class="small">${esc(m.blurb)}</span><span class="small">${m.qs.length} questions · ${tot} marks · 110 min</span>${r&&r.done?`<span class="score" style="font-size:22px">${r.score} / ${tot}</span><span class="small">Open to review or retake</span>`:r&&r.start?`<span class="small"><b>In progress${r.paper&&!r.typed?', writing on paper':''}.</b> Open to carry on.</span>`:'<span class="small">Not started</span>'}</button>`;}).join('')}</div><div class="qpanel"><span class="lab" style="color:var(--accent)">Do the official sample too</span><p class="small" style="margin:0">The Fall 2026 sample midterm is on the course site under Assessment, then Solutions. Write it on paper with a timer. The instructors said the real paper won't have the material from the sample's Question 1 (Big-O true or false and the check-within part), and that it covers two more lectures (L11 and L12). Staff will look over your answers in office hours.</p></div>`;
  $$('[data-k]',pane).forEach(b=>b.onclick=()=>{const k=b.dataset.k,r=S.mock[k];if(r&&r.done){mockReview(pane,k);return;}if(!r||!r.start){mockStart(pane,k);return;}pane.dataset.open=k;mockRun(pane,k);});}
 /* before a mock: paper or screen */
 function mockStart(pane,k){
  const m=MOCKS[k];setHash('mock/'+k);
  pane.innerHTML=`<div class="bar"><button class="btn" id="mexit">← Mock exams</button></div><div class="phead"><h2>${esc(m.title)}</h2><p class="small">${esc(m.blurb)} ${mockTot(m)} marks, 110 minutes. Put your notes away before you start.</p></div>
- <div class="mchoice"><div class="hm-box hm-next"><b style="font-size:18px">On paper</b><span class="small">Closest to Monday. Print the paper or save it as a PDF, start the clock and write by hand. The answer boxes stay hidden while you write. When you're done, type your answers in to have them marked.</span><div class="row-btns"><button class="btn" data-print>Print the paper</button><button class="btn primary" data-go="paper">Start the clock</button></div></div>
+ <div class="mchoice"><div class="hm-box hm-next"><b style="font-size:18px">On paper</b><span class="small">Closest to the real exam. Print the paper or save it as a PDF, start the clock and write by hand. The answer boxes stay hidden while you write. When you're done, type your answers in to have them marked.</span><div class="row-btns"><button class="btn" data-print>Print the paper</button><button class="btn primary" data-go="paper">Start the clock</button></div></div>
  <div class="hm-box"><b style="font-size:18px">On screen</b><span class="small">Type your answers straight into the page while the clock runs. Quicker to mark, but you get no practice writing code by hand.</span><div class="row-btns"><button class="btn primary" data-go="screen">Start the clock</button></div></div></div>`;
  $('#mexit').onclick=()=>renderMock();
  $('[data-print]',pane).onclick=()=>printMock(k);
@@ -585,7 +602,7 @@ function partUI(q,p,pi,r,review){
  if(p.k==='val'){const ans=valAnswer(p);const ok=review&&checkTyped(v||'',ans);return `<div class="mpart">${lbl}<span class="small">${p.pts} mark${p.pts>1?'s':''}</span><pre class="rk expr">${hl(p.expr)}</pre><input class="tin" data-p="${key}" ${review?'disabled':''} value="${esc(v||'')}" placeholder="Final value or ERROR">${review?`<p class="small">${ok?'<span class="ok">✓</span>':'<span class="miss">✗</span>'} Answer: <code>${ans.err?'ERROR':hl(BSL.fmt(ans.v))}</code></p>${p.s?`<div class="solbox">${p.s}</div>`:''}`:''}</div>`;}
  if(p.k==='step'){const tr=traceOf(p);const n=tr.steps.length-1+(tr.error?1:0);const want=stepTargets(tr);const vv=v||{};
   return `<div class="mpart">${lbl}<span class="small">${p.pts} marks</span><pre class="rk expr">${hl(p.expr)}</pre>${['first','second','final'].map(w=>`<div class="ans-row"><span class="arrow">${w} ⇒</span><input class="tin" data-p="${key}" data-w="${w}" ${review?'disabled':''} value="${esc(vv[w]||'')}" placeholder="${w==='final'?'final value, or error':'step'}"></div>`).join('')}${review?`<p class="small">${['first','second','final'].map(w=>`${w}: ${stepOK(p,tr,w,vv[w])?'<span class="ok">✓</span>':'<span class="miss">✗</span>'}`).join(' · ')}</p>${traceHTML(tr)}`:''}</div>`;}
- if(p.k==='code'){const res=review?(r.res&&r.res[key]):null;return `<div class="mpart">${lbl}<div class="stem">${p.q}</div>${p.ex?`<pre class="rk">${hl(p.ex.trim())}</pre>`:''}${p.recipe?`<p class="small"><b>Include:</b> ${esc(p.recipe)}</p>`:''}<textarea class="code-ed" data-p="${key}" rows="10" spellcheck="false" ${review?'readonly':''}>${esc(v||p.starter||'')}</textarea>${review?`<p class="small">${res?(res.fatal?`<span class="miss">Error:</span> ${esc(res.fatal)}`:`Hidden tests: <b>${res.pass} / ${res.total}</b>${res.lint&&res.lint.length?` · <span class="miss">${res.lint.length} allowed-constructs issue${res.lint.length>1?'s':''}</span>`:''}`):''}</p>${(()=>{const sn=styleNotes(v||'',p);return sn.length?`<div class="style-notes"><b>For the marking guide below</b><ul>${sn.map(n=>`<li>${n}</li>`).join('')}</ul></div>`:'';})()}<span class="lab">Model solution</span><pre class="rk">${hl(p.sol.trim())}</pre>`:''}</div>`;}
+ if(p.k==='code'){const res=review?(r.res&&r.res[key]):null;return `<div class="mpart">${lbl}<div class="stem">${p.q}</div>${p.ex?`<pre class="rk">${hl(p.ex.trim())}</pre>`:''}${p.recipe?`<p class="small"><b>Include:</b> ${esc(p.recipe)}</p>`:''}<textarea class="code-ed" data-p="${key}" rows="10" spellcheck="false" ${review?'readonly':''}>${esc(v||p.starter||'')}</textarea>${review?`<p class="small">${res?(res.fatal?`<span class="miss">Error:</span> ${esc(res.fatal)}`:`Hidden tests: <b>${res.pass} / ${res.total}</b>${res.lint&&res.lint.length?` · <span class="miss">${res.lint.length} allowed-constructs issue${res.lint.length>1?'s':''}</span>`:''}`):''}</p>${(()=>{const sn=styleNotes(v||'',p).concat(layoutNotes(v||'',p));return sn.length?`<div class="style-notes"><b>For the marking guide below</b><ul>${sn.map(n=>`<li>${n}</li>`).join('')}</ul></div>`:'';})()}<span class="lab">Model solution</span><pre class="rk">${hl(p.sol.trim())}</pre>`:''}</div>`;}
  if(p.k==='tests'){const res=review&&v?gradeTests(p,v):null;return `<div class="mpart">${lbl}<span class="small">${p.pts} marks</span><div class="stem">${p.q}</div>${p.defs?defsBlock(p):''}<textarea class="code-ed" data-p="${key}" rows="7" spellcheck="false" ${review?'readonly':''}>${esc(v||'(check-expect ')}</textarea>${review?(res?testsReport(res,p,true):'<p class="small">No tests written.</p>')+`<span class="lab">A model test set</span><pre class="rk">${hl(p.sol.trim())}</pre>`:''}</div>`;}
  return `<div class="mpart">${lbl}<div class="stem">${p.q}</div><textarea data-p="${key}" rows="6" spellcheck="false" ${review?'readonly':''}>${esc(v||'')}</textarea>${review?`<span class="lab">Model answer</span><div class="solbox">${p.s}</div>`:''}</div>`;}
 const stepTargets=tr=>({first:tr.steps[1],second:tr.steps[2],final:tr.error?null:tr.steps[tr.steps.length-1]});
@@ -675,40 +692,10 @@ function readiness(){
  let pct=Math.round(100*(perf*0.35+learn*0.15+skills*0.2+mock*0.3));if(!ms.length)pct=Math.min(pct,70);
  return {pct,um,mock,perf,learn,skills,mocks:ms.length,kinds};}
 /* ================= HOME ================= */
-const TZ='America/Toronto',EXAM_DAY='2026-11-09';
-const dayKey=t=>{try{return new Date(t).toLocaleDateString('en-CA',{timeZone:TZ});}catch(e){return new Date(t).toISOString().slice(0,10);}};
-const daysLeft=()=>Math.round((Date.parse(EXAM_DAY+'T00:00:00Z')-Date.parse(dayKey(Date.now())+'T00:00:00Z'))/DAY);
 const firstUndone=(a,b)=>{const xs=UNITS.filter(u=>u.n>=a&&u.n<=b);return (xs.find(u=>!S.done[u.id])||xs[0]).id;};
-/* the plan for the days before the exam; each item: [text, action] */
-const PLAN=[
- {d:3,day:'Friday',title:'Lessons for L01 to L06',items:[
-  ['Read About the exam (8 minutes)','learn:u0'],
-  ['Lessons L01 to L06: values, functions and stepping, cond, tests and contracts, recursion on numbers, lists','learn:a'],
-  ['Every stepping question, in exam format (first step, second step, final value)','bank:step'],
-  ['The "write the tests" problems','bank:tests'],
-  ['One multiple-choice sprint before bed','practice:sprint']]},
- {d:2,day:'Saturday',title:'Lessons for L07 to L12',items:[
-  ["Today's review first",'practice:review'],
-  ['Lessons L07 to L12: producing lists, efficiency, two-list recursion, accumulators, lists of lists, strings and association lists','learn:b'],
-  ['The Spot the pattern drill','practice:pattern'],
-  ['At least 15 "write the function" problems from different lectures','bank:code'],
-  ['Review session, 3 to 5 pm in EXP 1689','']]},
- {d:1,day:'Sunday',title:'Full papers',items:[
-  ["Today's review first",'practice:review'],
-  ['Mock A on paper with the 110-minute clock, then type your answers in to mark it','mock'],
-  ['Redo every part you lost marks on','bank:redo'],
-  ['The official sample midterm on paper, timed (course site: Assessment, then Solutions)',''],
-  ['Mock B or Mock C in the evening','mock'],
-  ['Each lesson\'s checklist: tick only what you can do on paper','learn:a']]},
- {d:0,day:'Monday',title:'Exam day',items:[
-  ["Today's review",'practice:review'],
-  ['One multiple-choice sprint','practice:sprint'],
-  ['Read through the notes: stepping rules, the pattern library and where marks were lost','notes:rules'],
-  ['Eat something, rest, and get to your room early. The exam starts at 7:00 pm.','']]}];
-const PRE=['Find your room on Odyssey (the midterm is split across eight rooms)','Write the official sample midterm on paper, timed','Check Piazza for anything new the instructors post about the midterm','Pack your WatCard, plus pencils and an eraser for the multiple-choice bubble sheet'];
 function goAct(a){const [k,v]=a.split(':');
  if(k==='learn')goLearn(v==='a'?firstUndone(1,6):v==='b'?firstUndone(7,12):v);
- else if(k==='practice')goPractice(v);
+ else if(k==='practice'){if(v)goPractice(v);else{PM.mode=null;showTab('practice');}}
  else if(k==='bank'){showTab('practice');openBank(v==='redo'?{st:'redo'}:{k:v});}
  else if(k==='mock')showTab('mock');
  else if(k==='notes')goNotes(v);
@@ -726,33 +713,25 @@ function nextSteps(){
  if(!out.length)out.push(['Write another mock exam','You have covered everything. Full papers are the best use of the time left.','mock']);
  return out;}
 function renderHome(){
- const pane=$('#pane-home');const R0=readiness();const dl=daysLeft();const ms=META_EXAM-Date.now();
+ const pane=$('#pane-home');const R0=readiness();const ms=EXAM.start-Date.now();
  const hrs=Math.max(0,Math.floor(ms/3.6e6)),dd=Math.floor(hrs/24);
- const when=ms<=0?'The midterm has started or is over':dd>=1?`${dd} day${dd>1?'s':''}, ${hrs%24} hour${hrs%24===1?'':'s'} to go`:`${hrs} hour${hrs===1?'':'s'}, ${Math.max(0,Math.floor(ms/6e4)%60)} min to go`;
+ const when=ms<=0?`Written for the ${EXAM.term} midterm`:dd>=1?`${dd} day${dd>1?'s':''}, ${hrs%24} hour${hrs%24===1?'':'s'} to go`:`${hrs} hour${hrs===1?'':'s'}, ${Math.max(0,Math.floor(ms/6e4)%60)} min to go`;
  const steps=nextSteps();const nx=steps[0];
  const lp=S.lpos&&UNIT(S.lpos.u)&&S.lpos.u!=='u0'?UNIT(S.lpos.u):null;
  const fresh0=!Object.keys(S.pr).length&&!Object.keys(S.ls).length;
- const plan=PLAN.find(p=>p.d===Math.min(3,Math.max(0,dl)));
- const showPlan=ms>0&&plan;
- const pk=(p,i)=>p.day+':'+i;
- const planHTML=p=>`<ul class="plan">${p.items.map((it,i)=>{const on=!!S.plan[pk(p,i)];return `<li class="${on?'ok':''}"><input type="checkbox" id="pl${p.d}_${i}" data-pl="${pk(p,i)}" ${on?'checked':''}><label for="pl${p.d}_${i}">${esc(it[0])}</label>${it[1]?`<button class="btn" data-act="${it[1]}">Go</button>`:'<span></span>'}</li>`;}).join('')}</ul>`;
  const tally={};Object.entries(S.err).forEach(([id,a])=>{if(BYID[id])a.forEach(k=>tally[k]=(tally[k]||0)+1);});
  const fixes=ERR.filter(e=>tally[e[0]]).sort((a,b)=>tally[b[0]]-tally[a[0]]);
  const got=BANK.filter(b=>S.pr[b.id]==='got').length,due=dueList().length,sp=S.sprint.slice(-5);
- pane.innerHTML=`<div class="hm-hero"><div class="hm-box"><p class="hm-when">CS 135 midterm · Mon Nov 9 · 7:00 to 8:50 pm</p><p class="hm-big">${when}</p><p class="small" style="margin:0">L01 to L12, 77 marks, no aids. Your room is on Odyssey.</p><div class="row-btns"><button class="btn" data-act="learn:u0">About the exam</button>${lp?`<button class="btn" data-act="learn:${lp.id}">Back to L${esc(lp.lec)}: ${esc(lp.short)}</button>`:''}</div></div>
+ pane.innerHTML=`<div class="hm-hero"><div class="hm-box"><p class="hm-when">CS 135 midterm · ${esc(EXAM.when)} · ${esc(EXAM.time)}</p><p class="hm-big">${when}</p><p class="small" style="margin:0">${ms>0?`${esc(EXAM.coverage)}, ${EXAM.marks} marks, ${EXAM.minutes} minutes, no aids. Your room is on Odyssey.`:`This site follows the ${esc(EXAM.term)} lectures and exam rules. If you're in a later term, check your own exam's dates, coverage and allowed constructs on the course website and Piazza.`}</p><div class="row-btns"><button class="btn" data-act="learn:u0">About the exam</button>${lp?`<button class="btn" data-act="learn:${lp.id}">Back to L${esc(lp.lec)}: ${esc(lp.short)}</button>`:''}</div></div>
  <div class="hm-box hm-next"><p class="hm-when">${fresh0?'Start here':'Next up'}</p><b style="font-size:19px">${esc(nx[0])}</b><span class="small">${esc(nx[1])}</span><button class="btn primary" data-act="${nx[2]}">${fresh0?'Start':'Go'} →</button></div></div>
- ${fresh0?`<p class="hm-h">How this site works</p><div class="howto"><div><b>Lessons</b><span class="small">One per lecture, L01 to L12. Read the lesson, step through the worked examples, answer the quick check, then do the practice. Starting from zero? Go in order.</span></div><div><b>Practice</b><span class="small">${BANK.length} questions sorted by the part of the paper they train. Steps are checked as you type them, and code is run against hidden tests.</span></div><div><b>Mock exams</b><span class="small">Three full papers in this term's layout. Write at least one on paper with the clock running.</span></div><div><b>Flashcards and Notes</b><span class="small">Rules, built-ins and templates for short gaps, and a printable summary for Monday.</span></div><div><b>Scratchpad</b><span class="small">Run any Beginning Student code and watch it step. Useful when you're not sure what something does.</span></div><div><b>Your progress</b><span class="small" id="syncNote">${esc(syncNote)}</span></div></div>`:''}
- ${showPlan?`<p class="hm-h">Today's plan: ${esc(plan.day)}${dl>3?' (you have extra days, so spread this out)':''}</p><p class="small" style="margin:-4px 0 10px">${esc(plan.title)}. Tick things off as you go.</p>${planHTML(plan)}<details class="hm-more"><summary>The whole plan, Friday to Monday</summary>${PLAN.filter(p=>p!==plan).map(p=>`<p class="small" style="margin:14px 0 6px"><b>${esc(p.day)}:</b> ${esc(p.title)}</p>${planHTML(p)}`).join('')}</details>`:''}
- ${ms>0?`<p class="hm-h">Before Monday</p><ul class="plan">${PRE.map((t,i)=>{const on=!!S.pre[i];return `<li class="${on?'ok':''}"><input type="checkbox" id="pre${i}" data-pre="${i}" ${on?'checked':''}><label for="pre${i}">${esc(t)}</label><span></span></li>`;}).join('')}</ul><p class="small">If you're sick on Monday, declare a short-term absence. The midterm's weight then moves to the final exam.</p>`:''}
- ${steps.length>1&&!fresh0?`<p class="hm-h">After that</p><div class="mrows">${steps.slice(1,6).map((t,i)=>`<button class="mrow" data-act="${t[2]}"><span class="mrow-h"><b>${esc(t[0])}</b><span class="mpct">→</span></span><span class="msub">${esc(t[1])}</span></button>`).join('')}</div>`:''}
- <p class="hm-h">How ready you are</p><div class="pg-hero"><div class="pg-ready"><span class="pg-l">Readiness</span><span class="pg-big">${R0.pct}%</span><div class="meter"><i style="width:${R0.pct}%"></i></div><details class="hm-more"><summary>How this is worked out</summary><p class="small">It counts results, not time spent. Practice questions by lecture: ${Math.round(R0.perf*100)}% (35% of the score). Best mock exam: ${R0.mocks?Math.round(R0.mock*100)+'%':'none yet'} (30%). Each kind of question, from multiple choice to tests: ${Math.round(R0.skills*100)}% (20%). Lessons and quick checks: ${Math.round(R0.learn*100)}% (15%).${!R0.mocks?' It stays at 70% or lower until you finish a mock exam.':''}</p></details>${fresh0?'':`<p class="small" id="syncNote">${esc(syncNote)}</p>`}</div><div class="pg-kpis"><div class="tile"><span class="tile-v">${Object.keys(S.done).filter(k=>UNIT(k)&&k!=='u0').length}/${CORE.length-1}</span><span class="tile-s">lectures done</span></div><div class="tile"><span class="tile-v">${got}</span><span class="tile-s">questions right</span></div><div class="tile"><span class="tile-v">${due}</span><span class="tile-s">due for review</span></div><div class="tile"><span class="tile-v">${sp.length?sp.map(x=>x.s).join(', '):'none yet'}</span><span class="tile-s">recent MC sprints (out of 17)</span></div></div></div>
+ ${fresh0?`<p class="hm-h">How this site works</p><div class="howto"><div><b>Lessons</b><span class="small">One per lecture, L01 to L12. Read the lesson, step through the worked examples, answer the quick check, then do the practice. Starting from zero? Go in order.</span></div><div><b>Practice</b><span class="small">${BANK.length} questions sorted by the part of the paper they train. Steps are checked as you type them, and code is run against hidden tests.</span></div><div><b>Mock exams</b><span class="small">Three full papers in the Fall 2026 layout. Write at least one on paper with the clock running.</span></div><div><b>Flashcards and Notes</b><span class="small">Rules, built-ins and templates for short gaps, and a printable summary to read the day before.</span></div><div><b>Scratchpad</b><span class="small">Run any Beginning Student code and watch it step. Useful when you're not sure what something does.</span></div><div><b>Your progress</b><span class="small" id="syncNote">${esc(syncNote)}</span></div></div>`:''}
+ ${steps.length>1?`<p class="hm-h">Also worth doing</p><div class="mrows">${steps.slice(1,6).map((t,i)=>`<button class="mrow" data-act="${t[2]}"><span class="mrow-h"><b>${esc(t[0])}</b><span class="mpct">→</span></span><span class="msub">${esc(t[1])}</span></button>`).join('')}</div>`:''}
+ <p class="hm-h">How ready you are</p><div class="pg-hero"><div class="pg-ready"><span class="pg-l">Readiness</span><span class="pg-big">${R0.pct}%</span><div class="meter"><i style="width:${R0.pct}%"></i></div><details class="hm-more"><summary>How this is worked out</summary><p class="small">It's based on your results. Practice questions by lecture: ${Math.round(R0.perf*100)}% (35% of the score). Best mock exam: ${R0.mocks?Math.round(R0.mock*100)+'%':'none yet'} (30%). Each kind of question, from multiple choice to tests: ${Math.round(R0.skills*100)}% (20%). Lessons and quick checks: ${Math.round(R0.learn*100)}% (15%).${!R0.mocks?' It stays at 70% or lower until you finish a mock exam.':''}</p></details>${fresh0?'':`<p class="small" id="syncNote">${esc(syncNote)}</p>`}</div><div class="pg-kpis"><div class="tile"><span class="tile-v">${Object.keys(S.done).filter(k=>UNIT(k)&&k!=='u0').length}/${CORE.length-1}</span><span class="tile-s">lectures done</span></div><div class="tile"><span class="tile-v">${got}</span><span class="tile-s">questions right</span></div><div class="tile"><span class="tile-v">${due}</span><span class="tile-s">due for review</span></div><div class="tile"><span class="tile-v">${sp.length?sp.map(x=>x.s).join(', '):'none yet'}</span><span class="tile-s">recent MC sprints (out of 17)</span></div></div></div>
  ${fixes.length?`<p class="hm-h">Your most common mistakes</p><p class="small">From the tags you added on questions you missed.</p><div class="mrows">${fixes.map((e,i)=>`<button class="mrow" data-fix="${i}"><span class="mrow-h"><b>${esc(e[1])}</b><span class="mpct">${tally[e[0]]}×</span></span><span class="msub">${esc(e[2])} →</span></button>`).join('')}</div>`:''}
  <details class="hm-more"><summary>Progress by lecture</summary><div class="mrows" style="margin-top:8px">${CORE.map((u,i)=>`<button class="mrow" data-u="${u.id}"><span class="mrow-h"><b>${u.id==='u0'?'':'L'+u.lec+'. '}${esc(u.short)}</b>${S.done[u.id]?'<span class="st got">done</span>':''}<span class="mpct">${R0.um[i]}%</span></span><span class="meter2"><i style="width:${R0.um[i]}%"></i></span><span class="msub">${unitBank(u.id).length} questions · ${u.p==='must'?'heavily tested':u.p==='light'?'less weight':'easy marks'}</span></button>`).join('')}</div></details>
  <div class="row-btns" style="margin-top:22px"><button class="btn again" id="preset">Reset all progress</button></div>`;
  $$('[data-act]',pane).forEach(b=>b.onclick=()=>goAct(b.dataset.act));
  $$('[data-u]',pane).forEach(b=>b.onclick=()=>goLearn(b.dataset.u,0));
- $$('[data-pl]',pane).forEach(c=>c.onchange=()=>{if(c.checked)S.plan[c.dataset.pl]=1;else delete S.plan[c.dataset.pl];c.closest('li').classList.toggle('ok',c.checked);save();});
- $$('[data-pre]',pane).forEach(c=>c.onchange=()=>{if(c.checked)S.pre[c.dataset.pre]=1;else delete S.pre[c.dataset.pre];c.closest('li').classList.toggle('ok',c.checked);save();});
  $$('[data-fix]',pane).forEach(b=>b.onclick=()=>{const f=fixes[+b.dataset.fix][3];f();});
  $('#preset').onclick=e=>confirm2(e.currentTarget,()=>{const th=S.theme;S=fresh();S.theme=th;save();renderHome();},'Tap again to erase everything');}
 

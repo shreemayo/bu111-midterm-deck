@@ -1,7 +1,7 @@
 /* ---------- UNIT 0: about the exam ---------- */
 UNITS.push({id:'u0',n:0,lec:'0',short:'About the exam',title:'What is on the midterm and how it is marked',time:'8 min',p:'must',
 lesson:R`
-<p class="lede">The midterm is <b>Monday November 9, 7:00 to 8:50 pm</b> (110 minutes), in one of eight rooms. Odyssey shows yours. It covers <b>L01 to the end of L12</b>, with less on dictionaries. No calculators, no notes, no aids. It's worth 25% of your grade, and you need at least half of all exam marks (midterm plus final) to pass the course.</p>
+<p class="lede"><b>Fall 2026 midterm: Monday November 9, 7:00 to 8:50 pm</b> (110 minutes), in one of eight rooms. Odyssey shows yours. It covers <b>L01 to the end of L12</b>, with less on dictionaries. No calculators, no notes, no aids. It's worth 25% of your grade, and you need at least half of all exam marks (midterm plus final) to pass the course.</p>
 <h2>The paper: 6 questions, 77 marks</h2>
 <div class="tablewrap"><table class="cx"><thead><tr><th class="l">Question</th><th>Marks</th><th class="l">What to expect</th></tr></thead><tbody>
 <tr><td class="l">1</td><td>34</td><td class="l"><b>17 multiple choice</b>, 2 marks each, on a bubble sheet. This is almost half the paper.</td></tr>
@@ -25,8 +25,13 @@ lesson:R`
 <div class="trap"><span class="lab">You won't have DrRacket</span>On the exam there's no stepper, no error messages and no Run button. The ISAs' main advice for this midterm is to write code by hand, trace it by hand, and only then check it. Use the editors on this site after you've written your answer on paper. If you want the site to hold you to that, turn on <b>Exam conditions</b> in Practice.</div>
 <p>The course's Thrival Guide says midterm questions look like assignment questions, only shorter, since there's no computer and no time for trial and error. You won't be asked to recite memorized definitions.</p>
 <p>If you miss the midterm with a declared short-term absence (religious observance included), its weight moves to the final.</p>
+<h2>On the day</h2>
+<ul><li>Find your room before you leave. Odyssey lists it, and the midterm is spread over several rooms.</li>
+<li>Bring your WatCard, plus pencils and an eraser for the multiple-choice bubble sheet.</li>
+<li>Check Piazza the day before for anything new the instructors posted about the exam.</li>
+<li>If you're sick on the day, declare a short-term absence. The course's Assessment page explains what happens to the midterm's weight.</li></ul>
 <h2>Where to go from here</h2>
-<p>If you're starting from zero, do the lessons in order. Everything builds on the stepping rules in L01 to L03 and the list template in L06. <a href="#" data-go="learn:u1">Start with L01</a>, or go back to <a href="#" data-go="home">Home</a> for a day-by-day plan up to Monday.</p>
+<p>If you're starting from zero, do the lessons in order. Everything builds on the stepping rules in L01 to L03 and the list template in L06. <a href="#" data-go="learn:u1">Start with L01</a>. Home always shows the next thing worth doing, based on what you've done so far.</p>
 <p class="small">This site follows the Fall 2026 lecture notes, assignments, post-mortems, the sample midterm and the instructors' Piazza posts. The questions and explanations are written from scratch, and no course material is copied here.</p>`,
 worked:[],checks:[]});
 
@@ -118,7 +123,16 @@ lesson:R`
 <div class="def"><span class="lab">Rule 0 · built-in functions</span><c>(f v1 … vn)</c> ⇒ <c>v</c> when f is built in (not and/or), every argument is already a value, and v is the result. One step, however many arguments.</div>
 <div class="def"><span class="lab">Rule 1 · and, or, not</span><c>(and true … true false …)</c> ⇒ <c>false</c> · <c>(and true … true)</c> ⇒ <c>true</c> · <c>(or false … false true …)</c> ⇒ <c>true</c> · <c>(or false … false)</c> ⇒ <c>false</c> · <c>(not true)</c> ⇒ <c>false</c>, <c>(not false)</c> ⇒ <c>true</c>.<br>In practice: work through the arguments left to right. Simplify the first argument that isn't a value yet. As soon as a <c>false</c> appears in an <c>and</c> (or a <c>true</c> in an <c>or</c>), the whole thing becomes that value in one step, and the arguments after it are never touched.</div>
 <div class="def"><span class="lab">Rule 2 · user-defined functions</span><c>(f v1 … vn)</c> ⇒ the body of f with <b>every</b> occurrence of each parameter replaced by its argument, <b>all in one step</b>, provided f was defined above and <b>all arguments are values</b>.</div>
-<div class="def"><span class="lab">Constants</span>Replacing a constant's name by its value is a step of its own (a special case of Rule 2). On exam stepping questions, the definitions above the expression are already simplified, so you never step them.</div>
+<div class="def"><span class="lab">Constants</span>Replacing a constant's name by its value is a step of its own (a special case of Rule 2). On exam stepping questions, the definitions above the expression are usually already simplified, so you never step them.</div>
+<p>Some practice questions (the course's online stepping problems for A01, for one) instead ask you to <b>include the constant definitions in each step</b>. Then you simplify each definition's right-hand side first, top to bottom, and copy every <c>define</c> into every step:</p>
+<pre class="rk">(define x 3) (define y (* x x)) (/ y x)
+⇒ (define x 3) (define y (* 3 x)) (/ y x)
+⇒ (define x 3) (define y (* 3 3)) (/ y x)
+⇒ (define x 3) (define y 9) (/ y x)
+⇒ (define x 3) (define y 9) (/ 9 x)
+⇒ (define x 3) (define y 9) (/ 9 3)
+⇒ (define x 3) (define y 9) 3</pre>
+<p class="small">Each <c>x</c> is replaced in its own step, leftmost first, just like any other constant. This exact sequence was checked against the course's own stepping site.</p>
 <div class="thm"><span class="lab">The two rules people break</span>1. <b>Arguments first.</b> You can't apply a function (built-in or yours) until every argument is a value. <c>(f (- 3 1) 4)</c> ⇒ <c>(f 2 4)</c> first, then the body. The quiz post-mortem said "many students substituted the function before simplifying the function input."<br>2. <b>One step at a time, all copies at once.</b> Applying <c>(define (h x y) (+ x x x y))</c> to <c>(h 10 9)</c> gives <c>(+ 10 10 10 9)</c> in a single step, not one x at a time.</div>
 <h2>A full trace</h2>
 <pre class="rk">(define (cold? t) (&lt; t 8))
@@ -214,7 +228,17 @@ lesson:R`
 <li>A <b>Requires</b> clause on the next line states any restriction the types can't express: <c>;; Requires: n &gt; 0</c>. Exams and assignments take marks off when one is needed and missing.</li>
 <li>Write types, not parameter names: <c>;; f: Nat Nat -> Nat</c>, never <c>;; f: factor days -> Nat</c>.</li>
 </ul>
-<div class="tmpl"><span class="lab">Design recipe for a function (from A02 on)</span><ol><li>Purpose: what it consumes and produces, in English.</li><li>Contract (plus Requires if needed).</li><li>The definition.</li><li>Tests with full coverage.</li></ol><p class="small" style="margin:6px 0 0">On assignments: purpose 5%, contract 5%, tests 10%, correctness 80%. On the exam, each question says which parts it wants.</p></div>`,
+<div class="tmpl"><span class="lab">Design recipe for a function (from A02 on)</span><ol><li>Purpose: what it consumes and produces, in English.</li><li>Contract (plus Requires if needed).</li><li>The definition.</li><li>Tests with full coverage.</li></ol><p class="small" style="margin:6px 0 0">On assignments: purpose 5%, contract 5%, tests 10%, correctness 80%. On the exam, each question says which parts it wants.</p></div>
+<h2>What the style guide adds</h2>
+<p>The course's style guide (on the course website, under Assignments) turns the design recipe into a layout. Markers read your code with it in mind, so it's worth writing exam answers the same way. There's a one-page version in <a href="#" data-go="notes:style">Notes</a>.</p>
+<ul>
+<li><b>Order:</b> the purpose comes first, then the contract on the line directly above the <c>define</c>. A Requires line goes right after the contract.</li>
+<li><b>Purpose:</b> plain English that says what the function produces from what it consumes. Naming the parameters helps: <c>;; (f->c deg) produces the Celsius temperature for deg degrees Fahrenheit</c>.</li>
+<li><b>Names:</b> lowercase words joined by hyphens (<c>top-tax-bracket</c>), long enough to mean something. For values with no particular meaning, use the conventional short names: <c>n</c> for a Nat, <c>i</c> for an Int, <c>x</c> for a Num, <c>lst</c> or <c>lon</c> for lists. If the question gives a name, use exactly that name. Conversion functions get an arrow: <c>mph->kph</c>.</li>
+<li><b>Constants:</b> give a "magic number" a name, like <c>(define hst 0.13)</c>. The exceptions are 0 and 1, and a number used once inside a conversion function. Don't tie the name to the value: <c>hst-13-percent</c> stops being true when the rate changes.</li>
+<li><b>cond layout:</b> each question starts its own line. A short answer can share the line with its question; a long one goes underneath. An <c>else</c> whose answer is just another <c>cond</c> is poor style: merge the inner questions into the outer cond.</li>
+<li><b>Lines and brackets:</b> keep lines under 102 characters, and let the indentation show the nesting. Closing brackets pile up at the end of the last line; they don't get lines of their own.</li>
+</ul>`,
 worked:[
 {t:'Stepping a cond',q:R`<pre class="rk">(define (sign n)
   (cond [(&lt; n 0) 'neg]

@@ -2,7 +2,7 @@
 UNITS.push({id:'u5',n:5,lec:'05',short:'Lists and data definitions',title:'Lists, composite data and data definitions',time:'40 min',p:'must',
 k:['cons / first / rest','empty, empty?, cons?, list?','first of empty = error','rest is always a list','Point, Card','constructor + accessors','anyof data definitions','Any'],
 lesson:R`
-<p class="lede">Lists are CS135's one way to build bigger data out of smaller values. In this term's version of the course there are <b>no structures</b>: a point, a card or a star is a short list, with helper functions to build it and take it apart.</p>
+<p class="lede">Lists are CS135's one way to build bigger data out of smaller values. In the Fall 2026 version of the course there are <b>no structures</b>: a point, a card or a star is a short list, with helper functions to build it and take it apart.</p>
 <h2>Building and taking apart lists</h2>
 <pre class="rk">empty                          ; the empty list
 (cons 'milk empty)             ; a list with one item
@@ -59,7 +59,7 @@ worked:[
            (symbol=? (first v) 'blue))
        (integer? (second v))
        (&lt;= 0 (second v) 100)))</pre>`,w:'Check symbol? before symbol=?, and that the number is a whole number in range. Short circuit keeps each check safe.',ask:{q:'Why must (symbol? (first v)) come before the symbol=? tests?',o:['symbol=? is an error on a non-symbol, and and stops at the first false','It\'s faster','It doesn\'t matter'],a:0,why:'If (first v) were 7, (symbol=? 7 \'red) would be an error. Because and short-circuits, the symbol=? tests are only reached when it is a symbol.'}},
-{s:R`<p class="small">Two notes. <c>integer?</c> isn't on this term's midterm constructs list; the sample midterm allowed it for exactly this kind of question, so a real exam would say if you may use it. Without it, a test like <c>(number? (second v))</c> plus range checks is the fallback. And <c>second</c> is L07; with L05 tools it would be <c>(first (rest v))</c>.</p>`}]},
+{s:R`<p class="small">Two notes. <c>integer?</c> isn't on the Fall 2026 midterm constructs list; the sample midterm allowed it for exactly this kind of question, so a real exam would say if you may use it. Without it, a test like <c>(number? (second v))</c> plus range checks is the fallback. And <c>second</c> is L07; with L05 tools it would be <c>(first (rest v))</c>.</p>`}]},
 {t:'Using the accessors',q:R`<p>With the Point definitions above, write <c>farther</c>: it consumes two Points and produces whichever is farther from the origin (the first one if they tie).</p>`,steps:[
 {s:R`<pre class="rk">;; farther: Point Point -> Point
 (define (farther a b)

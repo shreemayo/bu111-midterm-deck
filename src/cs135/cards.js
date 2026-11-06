@@ -68,3 +68,10 @@ C('u12','The string-processing pattern','Wrapper: string->list. Helper: recurse 
 C('u12','Lexicographic order','Compare left to right; first differing character decides; a prefix comes before the longer string.');
 C('u12','Dictionary operations','lookup (find value), add (insert or replace), delete. Keys are unique.');
 C('u12','What does lookup produce for a missing key?','empty in the lecture version; contract (anyof Num empty).');
+/* style guide and textbook differences */
+C('u3','Style guide: what order do purpose and contract go in?','Purpose first, then the contract on the line right above the define, then any Requires line.');
+C('u3','Style guide: how do you name things?','Lowercase words joined by hyphens, meaningful but not long. n for a Nat, i for an Int, x for a Num, lst or lon for lists. Conversions get an arrow: f->c.');
+C('u3',R`Style guide: what's wrong with <c>[else (cond ...)]</c>?`,'An else whose answer is another cond is poor style. Merge the inner questions into the outer cond.');
+C('u1','Style guide: when does a number need a named constant?','When its meaning isn\'t obvious (a tax rate, a fee). Not needed for 0 and 1, or for a number used once in a conversion function. Keep the value out of the name.');
+C('u3','HtDP habits to drop for CS 135','#true and #false, \'(), if, define-struct, check-error, string-append, a signature before the purpose, and type names like Number or [List-of Number].');
+C('u2',R`CS 135 next step of <c>(and true (&gt; 4 7) true)</c>`,R`<c>(and true false true)</c>, then <c>false</c>. Values stay in place; HtDP's rewrite to cond doesn't apply.`);
