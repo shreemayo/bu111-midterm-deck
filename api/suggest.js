@@ -26,6 +26,34 @@ async function top(sql, uid) {
   return rows.map(r => ({ id: String(r.id), code: display(r.code, r.school), school: r.school, votes: Number(r.votes), mine: Number(r.mine) === 1 }));
 }
 
+// Mistake reports from the course decks ("Think something here is wrong? Report it").
+// POST {report: {course, ref, title, answer, note}}   GET ?reports=1 (site owners only) lists the newest 300.
+const REPORT_COURSES = ['bu111', 'math135', 'math137', 'cs135'];
+async function reportsTable(sql) {
+  await sql(`CREATE TABLE IF NOT EXISTS sd_reports (
+    id BIGSERIAL PRIMARY KEY, user_id BIGINT, course TEXT NOT NULL, ref TEXT NOT NULL, title TEXT, answer TEXT, note TEXT NOT NULL,
+    created_at TIMESTAMPTZ NOT NULL DEFAULT now())`);
+}
+async function report(sql, uid, r) {
+  const course = String(r.course || '');
+  if (!REPORT_COURSES.includes(course)) throw new HttpError(400, 'Unknown course.');
+  const note = String(r.note || '').trim().slice(0, 600);
+  if (note.length < 5) throw new HttpError(400, 'Add a few words about what looks wrong.');
+  await limit(sql, 'report:' + uid, 20, 60 * 60e3);
+  await reportsTable(sql);
+  await sql('INSERT INTO sd_reports (user_id, course, ref, title, answer, note) VALUES ($1, $2, $3, $4, $5, $6)',
+    [uid, course, String(r.ref || '').slice(0, 80), String(r.title || '').slice(0, 300), String(r.answer || '').slice(0, 1500), note]);
+  return { ok: true };
+}
+async function reports(sql, uid) {
+  const me = await sql('SELECT email FROM bu_users WHERE id = $1', [uid]);
+  if (!me.length || !ADMINS.includes(me[0].email)) throw new HttpError(403, 'Only the site owner can see this.');
+  await reportsTable(sql);
+  const rows = await sql(`SELECT r.id, r.course, r.ref, r.title, r.answer, r.note, r.created_at, u.name FROM sd_reports r
+    LEFT JOIN bu_users u ON u.id = r.user_id ORDER BY r.created_at DESC LIMIT 300`);
+  return rows.map(x => ({ id: String(x.id), course: x.course, ref: x.ref, title: x.title, answer: x.answer, note: x.note, at: x.created_at, name: x.name }));
+}
+
 export default route(['GET', 'POST'], async req => {
   const uid = await requireUser(req);
   const sql = await db();
@@ -48,10 +76,12 @@ export default route(['GET', 'POST'], async req => {
         }))
       };
     }
+    if (/[?&]reports=1\b/.test(String(req.url || ''))) return { reports: await reports(sql, uid) };
     return { top: await top(sql, uid) };
   }
 
   const b = body(req);
+  if (b.report) return report(sql, uid, b.report);
   await limit(sql, 'suggest:' + uid, 30, 60 * 60e3);
   let id;
   if (b.id) {

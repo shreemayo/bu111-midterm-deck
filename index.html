@@ -121,6 +121,8 @@ h1 em{font-family:var(--body);font-style:italic;font-weight:500;color:var(--acce
     <section class="admin" id="adminPanel" hidden>
       <div class="a-head"><h2>Course requests</h2><span class="fine">Only you can see this panel.</span></div>
       <div id="adminList"></div>
+      <div class="a-head" style="margin-top:8px"><h2>Mistake reports</h2><span class="fine">From "Report it" on deck questions. Only you see this.</span></div>
+      <div id="reportList"><p class="fine">Loading…</p></div>
     </section>
     <p class="fine">Study Deck is student-made and not affiliated with Laurier or Waterloo. Check exam details on your course page.</p>
   </main>
@@ -210,6 +212,9 @@ async function renderAdmin(){
   $("adminList").innerHTML=suggestions.length?suggestions.map(s=>`<div class="a-item"><div class="a-top"><b>${esc(s.code)}</b><span>${esc(s.school)}</span><span class="s-votes">${s.votes} ${s.votes===1?"request":"requests"}</span></div>
     ${s.notes.length?`<ul class="a-notes">${s.notes.map(n=>`<li><b>${esc(n.name)}:</b> ${esc(n.note)}</li>`).join("")}</ul>`:""}</div>`).join(""):`<p class="fine">No requests yet.</p>`;
   $("adminPanel").hidden=false;
+  const rr=await fetch("/api/suggest?reports=1",{credentials:"same-origin",cache:"no-store"}).catch(()=>null);
+  const reps=rr&&rr.ok?(await rr.json()).reports||[]:null;
+  $("reportList").innerHTML=reps===null?`<p class="fine">Couldn't load reports.</p>`:reps.length?reps.map(x=>`<div class="a-item"><div class="a-top"><b>${esc(String(x.course).toUpperCase())}</b><span>${esc(x.name||"Someone")}</span><span class="s-votes">${esc(new Date(x.at).toLocaleString())}</span></div><p class="fine" style="margin:0">${esc(x.title||x.ref)}</p><ul class="a-notes"><li><b>Note:</b> ${esc(x.note)}</li>${x.answer?`<li><b>Their answer:</b> <code style="white-space:pre-wrap">${esc(x.answer)}</code></li>`:""}<li><b>Question id:</b> ${esc(x.ref)}</li></ul></div>`).join(""):`<p class="fine">No reports yet.</p>`;
 }
 function renderAcct(user){
   const a=$("acct");

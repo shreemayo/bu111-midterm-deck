@@ -1,9 +1,9 @@
-/* ---------- UNIT 0: game plan ---------- */
-UNITS.push({id:'u0',n:0,lec:'0',short:'Game plan',title:'The Fall 2026 midterm: what is on it and how to use this deck',time:'8 min',p:'must',
+/* ---------- UNIT 0: about the exam ---------- */
+UNITS.push({id:'u0',n:0,lec:'0',short:'About the exam',title:'What is on the midterm and how it is marked',time:'8 min',p:'must',
 lesson:R`
-<p class="lede">The midterm is <b>Monday November 9, 7:00 to 8:50 pm</b> (110 minutes), in one of eight rooms (check Odyssey for yours). It covers <b>L01 to the end of L12</b>, with lighter coverage of dictionaries. No calculators, no notes, no aids. It's worth 25% of your grade, and you need at least half of all exam marks (midterm plus final) to pass the course.</p>
+<p class="lede">The midterm is <b>Monday November 9, 7:00 to 8:50 pm</b> (110 minutes), in one of eight rooms. Odyssey shows yours. It covers <b>L01 to the end of L12</b>, with less on dictionaries. No calculators, no notes, no aids. It's worth 25% of your grade, and you need at least half of all exam marks (midterm plus final) to pass the course.</p>
 <h2>The paper: 6 questions, 77 marks</h2>
-<div class="tablewrap"><table class="cx"><thead><tr><th class="l">Question</th><th>Marks</th><th class="l">What to expect (our reading of the format)</th></tr></thead><tbody>
+<div class="tablewrap"><table class="cx"><thead><tr><th class="l">Question</th><th>Marks</th><th class="l">What to expect</th></tr></thead><tbody>
 <tr><td class="l">1</td><td>34</td><td class="l"><b>17 multiple choice</b>, 2 marks each, on a bubble sheet. This is almost half the paper.</td></tr>
 <tr><td class="l">2</td><td>6</td><td class="l">Short written question. On the sample, 6-mark questions were stepping and short functions.</td></tr>
 <tr><td class="l">3</td><td>10</td><td class="l">Longer written question (data definition plus functions, or two-list recursion).</td></tr>
@@ -11,34 +11,23 @@ lesson:R`
 <tr><td class="l">5</td><td>10</td><td class="l">Written: recursion on lists, possibly two lists or lists of lists.</td></tr>
 <tr><td class="l">6</td><td>9</td><td class="l">Written: likely the newest material (lists of lists, strings, association lists).</td></tr>
 </tbody></table></div>
-<p class="paper-note">The marks per question come from the instructors' Piazza post. What each written question covers is our estimate from the sample midterm and the lecture coverage, so don't skip any lecture.</p>
-<h2>What the instructors told us</h2>
+<p class="paper-note">The marks for each question come from the instructors' Piazza post. The topics for questions 2 to 6 are a guess based on the sample midterm and what the lectures cover, so don't skip any lecture.</p>
+<h2>What the instructors said</h2>
 <ul>
 <li>All code is <b>Beginning Student with List Abbreviations</b>. You can write lists with <c>list</c> or <c>cons</c>; switching notation doesn't count as a step in stepping questions.</li>
 <li>Each question says which design recipe parts it wants. Unless it says otherwise: helper functions need no purpose, contract or tests; tests must use <c>check-expect</c> or <c>check-within</c> and must be <b>different from the examples in the question</b>; contracts and data definitions must include any <b>Requires</b> clauses they need.</li>
 <li>Recursion must follow the <b>Rules for Recursion from L09</b> (recursion on one or more parameters that are natural numbers or lists). Accumulative recursion is only used if a question asks for it.</li>
-<li>You may only use the allowed constructs from the instruction sheet (see <a href="#" data-go="notes:allowed">Notes → Allowed constructs</a>). No <c>member?</c>, no <c>equal?</c>, no <c>if</c>, no <c>local</c>.</li>
+<li>You may only use the allowed constructs from the instruction sheet (the list is in <a href="#" data-go="notes:allowed">Notes, under Allowed constructs</a>). No <c>member?</c>, no <c>equal?</c>, no <c>if</c>, no <c>local</c>.</li>
 <li>The real paper will <b>not</b> include the material of the sample's Question 1 (Big-O true/false, writing a <c>check-within</c>, classifying growth rates). The sample stopped at L10; the real paper goes to L12.</li>
 <li>Don't ask proctors to interpret a question. If you're unsure, write your assumption and carry on.</li>
 </ul>
-<h2>How the deck is built</h2>
-<ul>
-<li><b>Learn</b>: one unit per lecture, L01 to L12, written from zero. Each has a lesson with live steppers, worked examples, a quick check, practice questions and a <b>"You should know" checklist</b> of that lecture's goals. If you're starting from scratch, go in order: everything builds on the stepping rules in L01 to L03 and the list template in L06.</li>
-<li><b>Practice</b>: multiple-choice sprints (17 questions like Question 1); a stepping trainer that checks each step you type against the CS135 rules (with an exam-format "first, second, final" mode); "value or ERROR" drills; "write the function" problems that run your code against hidden tests and the allowed-constructs list (including find-the-bug and fix-the-blow-up problems); <b>"write the tests"</b> problems that check your tests are right, cover every cond question, and catch buggy versions of the function; a <b>pattern drill</b> that trains you to recognize the shape of a question; and an AI prompt for fresh problems when you run out.</li>
-<li><b>Racket lab</b>: a small Beginning Student interpreter in the page, limited to the allowed constructs, with a stepper. Try things there instead of guessing.</li>
-<li><b>Mocks</b>: three full 77-mark papers in this term's layout, timed, mostly marked for you (Mock C is closest to the official sample's style).</li>
-<li><b>Notes</b>: one-page sheets for the stepping rules, templates, the pattern library (question wording → code shape), contracts, the allowed constructs, errors to recognize and the mistakes markers took marks off for on this term's quiz and assignments. Print them or save them as a PDF for the night before.</li>
-</ul>
-<h2>A plan for the days you have</h2>
-<div class="tmpl"><span class="lab">The days you have (Friday to Monday)</span><ol>
-<li><b>Friday:</b> L01 to L06 in Learn (stepping, cond, tests, recursion on numbers and lists). Do every stepping question in exam format, and the "write the tests" problems for L03 to L07. One multiple-choice sprint at night.</li>
-<li><b>Saturday:</b> L07 to L12 in Learn, then the pattern drill. Then "write the function" problems: aim for at least 15 passing, mixing lectures. Go to the review session (3 to 5 pm, EXP 1689) if you can.</li>
-<li><b>Sunday:</b> Mock A timed, on paper first, then type your answers in. Redo every part you lost marks on. Then the official sample midterm on paper, and Mock B or C in the evening. Tick the "You should know" checklists honestly.</li>
-<li><b>Monday (exam day):</b> Today's review, one MC sprint, the printed notes (stepping rules, pattern library, where marks were lost), then rest. Exam at 7 pm.</li>
-</ol></div>
-<div class="trap"><span class="lab">Practise on paper</span>On the exam you won't have DrRacket, its stepper or its error messages. The ISAs' main advice for this midterm: write code by hand, trace it by hand, then check it. Use the code editor here after you've written your answer on paper, not instead of it.</div>
-<p>From the course's own advice: midterm questions resemble assignment questions but are shorter (no computer, no time for trial and error), and you won't be asked to recite memorized definitions. If you miss the midterm with a declared short-term absence (religious observance included), its weight moves to the final.</p>
-<p class="small">This deck is student-made. It follows the Fall 2026 lecture notes, assignments, post-mortems, the F26 sample midterm and the instructors' Piazza posts, but every question and explanation in it is original. Course material itself isn't reproduced here.</p>`,
+<h2>Practise on paper</h2>
+<div class="trap"><span class="lab">You won't have DrRacket</span>On the exam there's no stepper, no error messages and no Run button. The ISAs' main advice for this midterm is to write code by hand, trace it by hand, and only then check it. Use the editors on this site after you've written your answer on paper. If you want the site to hold you to that, turn on <b>Exam conditions</b> in Practice.</div>
+<p>The course's Thrival Guide says midterm questions look like assignment questions, only shorter, since there's no computer and no time for trial and error. You won't be asked to recite memorized definitions.</p>
+<p>If you miss the midterm with a declared short-term absence (religious observance included), its weight moves to the final.</p>
+<h2>Where to go from here</h2>
+<p>If you're starting from zero, do the lessons in order. Everything builds on the stepping rules in L01 to L03 and the list template in L06. <a href="#" data-go="learn:u1">Start with L01</a>, or go back to <a href="#" data-go="home">Home</a> for a day-by-day plan up to Monday.</p>
+<p class="small">This site follows the Fall 2026 lecture notes, assignments, post-mortems, the sample midterm and the instructors' Piazza posts. The questions and explanations are written from scratch, and no course material is copied here.</p>`,
 worked:[],checks:[]});
 
 /* ---------- UNIT 1: values and expressions ---------- */
