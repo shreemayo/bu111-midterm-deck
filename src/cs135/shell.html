@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="description" content="CS 135 midterm deck on Study Deck: every lecture from L01 to L12 from zero, a stepping trainer, code problems checked by a built-in Racket, multiple-choice sprints and two timed mock midterms.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns=%27http://www.w3.org/2000/svg%27%20viewBox=%270%200%2064%2064%27%3E%3Crect%20width=%2764%27%20height=%2764%27%20rx=%2714%27%20fill=%27%234f2683%27/%3E%3Ctext%20x=%2732%27%20y=%2744%27%20font-size=%2734%27%20text-anchor=%27middle%27%20fill=%27%23e3b84a%27%20font-family=%27monospace%27%3E%CE%BB%3C/text%3E%3C/svg%3E">
+<!--GATE-->
+<style>html,body{margin:0}</style>
+<title>CS 135 Midterm Deck</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Familjen+Grotesk:wght@400;500;600;700&family=Newsreader:opsz,wght@6..72,400;6..72,500;6..72,600&family=JetBrains+Mono:wght@400;600&display=swap">
+<style>
+/*CSS*/
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="top">
+    <div class="top-l">
+      <span class="eyebrow">CS 135 · Midterm Mon Nov 9 · 7:00 pm<span class="cd" id="countdown"></span></span>
+      <h1>CS 135 Midterm Deck</h1>
+      <p class="sub" id="subline">Lectures 1 to 12 from zero, for this term's 77-mark paper. Built from the Fall 2026 lecture notes, assignments, post-mortems, the sample midterm and the instructors' Piazza posts, with a Racket that runs in the page so you can test your code.</p>
+    </div>
+    <div class="tools"><div class="acct" id="acctSlot"><!--ACCT--></div><button class="btn" id="themeBtn" type="button">Theme: Auto</button></div>
+  </header>
+  <div class="tabsbar">
+    <div class="tabs" role="tablist" aria-label="Sections">
+      <button class="tab" role="tab" data-tab="learn" aria-selected="true"><span class="tl">Learn</span><span class="ts">Learn</span></button>
+      <button class="tab" role="tab" data-tab="practice" aria-selected="false"><span class="tl">Practice</span><span class="ts">Practice</span></button>
+      <button class="tab" role="tab" data-tab="lab" aria-selected="false"><span class="tl">Racket lab</span><span class="ts">Lab</span></button>
+      <button class="tab" role="tab" data-tab="mock" aria-selected="false"><span class="tl">Mock midterms</span><span class="ts">Mocks</span></button>
+      <button class="tab" role="tab" data-tab="cards" aria-selected="false"><span class="tl">Flashcards</span><span class="ts">Cards</span></button>
+      <button class="tab" role="tab" data-tab="notes" aria-selected="false"><span class="tl">Notes</span><span class="ts">Notes</span></button>
+      <button class="tab" role="tab" data-tab="progress" aria-selected="false"><span class="tl">Progress</span><span class="ts">Progress</span></button>
+    </div>
+    <div class="rprog" aria-hidden="true"><i id="rprog"></i></div>
+  </div>
+  <div id="pane-learn" class="notes-pane"></div>
+  <div id="pane-practice" hidden></div>
+  <div id="pane-lab" class="pane-narrow" hidden></div>
+  <div id="pane-mock" class="pane-narrow" hidden></div>
+  <div id="pane-cards" class="pane-narrow" hidden></div>
+  <div id="pane-notes" class="notes-pane" hidden></div>
+  <div id="pane-progress" class="pane-narrow" hidden></div>
+  <p class="small" style="text-align:center">Study Deck is student-made and not affiliated with the University of Waterloo. All questions are original; always check exam details on the course website and Piazza.</p>
+</div>
+<!--APP-->
+</body>
+</html>

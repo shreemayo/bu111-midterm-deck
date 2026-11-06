@@ -8,7 +8,7 @@ import { route, db, requireUser, body, limit, ADMINS, HttpError } from './_lib.j
 
 const SCHOOLS = ['Laurier', 'Waterloo', 'Other'];
 // Courses already on Study Deck, so people aren't asked to vote for them.
-const LIVE = new Set(['BU111|Laurier', 'MATH 135|Waterloo']);
+const LIVE = new Set(['BU111|Laurier', 'MATH 135|Waterloo', 'MATH 137|Waterloo', 'CS 135|Waterloo']);
 
 function cleanCode(raw) {
   let c = String(raw || '').toUpperCase().replace(/[^A-Z0-9 ]/g, ' ').replace(/\s+/g, ' ').trim();
