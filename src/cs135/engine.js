@@ -221,7 +221,8 @@ function bankQ(el,b,onGrade,next,o={}){
   if(b.r){const arr0=()=>b.r.map((r,i)=>$('#r'+b.id+i).checked);const upd=()=>{const arr=arr0();S.rub[b.id]=arr;const sc=b.r.reduce((s,r,i)=>s+(arr[i]?r[1]:0),0);$('#rs'+b.id).textContent=`${sc} out of ${tot}`;save();};$$('.rubric input',rv).forEach(x=>x.onchange=upd);upd();
    $('[data-rdone]',rv).onclick=()=>{const arr=arr0();const sc=b.r.reduce((s,r,i)=>s+(arr[i]?r[1]:0),0);let g=sc>=tot?'got':sc>=tot*0.6?'shaky':'miss';if(g==='got'&&peek)g='shaky';fin(g);$('.gnote',rv).innerHTML=`Saved as <span class="st ${g}">${stLabel[g]}</span>${g==='got'?'.':'. It will come back in Today\'s review.'}${peek&&sc>=tot?' (You used a hint, so it counts as Almost.)':''}`;errUI(rv);};}
   $$('[data-g]',rv).forEach(x=>x.onclick=()=>{let g=x.dataset.g;if(g==='got'&&peek)g='shaky';fin(g);$$('[data-g]',rv).forEach(y=>y.setAttribute('aria-pressed',String(y.dataset.g===g)));errUI(rv);});
-  $('[data-ai]',rv).onclick=()=>{const box=$('.aibox',rv);if(box.innerHTML){box.innerHTML='';return;}aiPanel(box,aiPrompt(b,S.draft[b.id]||''));};
+  aiButton($('[data-ai]',rv),b);
+  $('[data-ai]',rv).onclick=async()=>{const box=$('.aibox',rv);if(box.innerHTML){box.innerHTML='';return;}if(b.r&&await aiCheck())aiMarkRubric(box,b,S.draft[b.id]||'',tickFrom(rv,b));else aiPanel(box,aiPrompt(b,S.draft[b.id]||''));};
   wireNext(rv);paint(rv);};
  paint(el);}
 
@@ -337,7 +338,8 @@ function codeQ(el,b,head,fin,nextBtn,wireNext,errUI,o,ex){
   if(ok||ex)showSol(ok);};
  const showSol=ok=>{rv.hidden=false;rv.innerHTML=`<span class="lab">Model solution</span><pre class="rk">${hl(b.sol.trim())}</pre>${b.s?`<div class="solbox">${b.s}</div>`:''}${b.r?`<span class="lab">Marking guide</span><ul class="rubric">${b.r.map((r,i)=>`<li><input type="checkbox" id="r${b.id}${i}" ${(S.rub[b.id]||[])[i]?'checked':''}><label for="r${b.id}${i}">${esc(r[0])} <span class="pts">${r[1]}</span></label></li>`).join('')}</ul>`:''}<div class="perr"></div><div class="row-btns"><button class="btn" data-ai>Mark with AI</button>${nextBtn()}</div><div class="aibox"></div>`;
   if(b.r)$$('.rubric input',rv).forEach((x,i)=>x.onchange=()=>{const arr=S.rub[b.id]||[];arr[i]=x.checked;S.rub[b.id]=arr;save();});
-  $('[data-ai]',rv).onclick=()=>{const box=$('.aibox',rv);if(box.innerHTML){box.innerHTML='';return;}aiPanel(box,aiPrompt(b,ta.value));};
+  aiButton($('[data-ai]',rv),b);
+  $('[data-ai]',rv).onclick=async()=>{const box=$('.aibox',rv);if(box.innerHTML){box.innerHTML='';return;}if(b.r&&await aiCheck())aiMarkRubric(box,b,ta.value,tickFrom(rv,b));else aiPanel(box,aiPrompt(b,ta.value));};
   errUI(rv);wireNext(rv);paint(rv);};
  $('[data-sol]',el).onclick=()=>{if(!S.pr[b.id]||S.pr[b.id]!=='got'){peeked=true;if(!S.pr[b.id])fin('miss');}showSol(false);};
  paint(el);}
@@ -424,6 +426,24 @@ function aiPrompt(b,answer){
  s+=answer&&answer.trim()?`MY ANSWER:\n${answer}\n\n`:`MY ANSWER:\nA photo of my handwritten answer is attached. (If there is no photo, my answer is typed right below this line.)\n\n\n`;
  s+=`Reply with:\n1. Score: X / ${tot||'?'}\n2. Each marking-guide item with ✓ or ✗ and a one-line reason.\n3. Any input where my code gives the wrong answer or an error (trace it), and any rule I broke (allowed constructs, rules for recursion, contract format).\n4. The smallest fix.\nDon't rewrite my whole answer and don't give marks for effort.`;
  return s;}
+/* ---------- on-page AI marking: only when the site has an AI key; otherwise the copy-a-prompt panel ---------- */
+const AI_PREFIX='You are a strict CS 135 marker';
+let AIOK=null;
+const aiCheck=async()=>{if(AIOK!==null)return AIOK;if(!H||!H.user){AIOK=false;return false;}try{const r=await fetch('/api/mark',{credentials:'same-origin'});const j=await r.json();AIOK=!!j.ai;}catch(e){AIOK=false;}return AIOK;};
+function aiJudgePrompt(b,answer){
+ return `${AI_PREFIX} marking one answer to a CS 135 midterm practice question.\n\n${AI_RULES}\n\nQUESTION:\n${toPlain(b.q||'')}\n${b.defs?'\nGiven code:\n'+b.defs+'\n':''}\nMODEL SOLUTION (for reference; a different correct answer earns full marks):\n${b.sol?b.sol+'\n':''}${b.s?toPlain(b.s):''}\n\nMARKING GUIDE:\n${b.r.map((r,i)=>`${i}. [${r[1]} mark${r[1]>1?'s':''}] ${r[0]}`).join('\n')}\n\nSTUDENT ANSWER:\n${String(answer||'').trim()||'(blank)'}\n\nFor each guide item, decide whether the answer clearly earns it. Give no credit for anything the answer doesn't actually say. Reply with only this JSON, no other text: {"items":[{"i":0,"met":true,"why":"one short sentence"}],"comment":"one or two sentences on the most important thing to fix"}`;}
+async function aiMarkRubric(box,b,answer,apply){
+ box.innerHTML='<p class="small">Marking…</p>';
+ try{const r=await fetch('/api/mark',{method:'POST',headers:{'content-type':'application/json'},credentials:'same-origin',body:JSON.stringify({prompt:aiJudgePrompt(b,answer)})});
+  const j=await r.json().catch(()=>({}));if(!r.ok)throw new Error(j.error||'Marking failed. Try again in a moment.');
+  const items=(j.result&&Array.isArray(j.result.items))?j.result.items:[];const f=i=>items.find(y=>+y.i===i)||{};
+  const met=b.r.map((x,i)=>f(i).met===true),tot=b.r.reduce((s,x)=>s+x[1],0),sc=b.r.reduce((s,x,i)=>s+(met[i]?x[1]:0),0);
+  box.innerHTML=`<div class="aip"><span class="lab">AI marking: ${sc} out of ${tot}</span><ul class="tests">${b.r.map((x,i)=>`<li class="${met[i]?'ok':'bad'}">${met[i]?'✓':'✗'} ${esc(x[0])}${f(i).why?`<br><span class="small">${esc(String(f(i).why))}</span>`:''}</li>`).join('')}</ul>${j.result&&j.result.comment?`<p class="small">${esc(String(j.result.comment))}</p>`:''}<div class="row-btns"><button class="btn primary" data-apply>Tick the guide to match</button></div><p class="small">AI marking can be wrong, so check each point against the model answer.${j.remaining!=null?` ${j.remaining} AI marking${j.remaining===1?'':'s'} left today.`:''}</p></div>`;
+  $('[data-apply]',box).onclick=()=>{apply(met);$('[data-apply]',box).textContent='Ticked';};}
+ catch(e){box.innerHTML=`<p class="small"><span class="miss">${esc(e.message||'Marking failed.')}</span></p>`;}}
+const aiButton=(btn,b)=>{if(!btn||!b.r)return;aiCheck().then(ok=>{if(ok)btn.textContent='Mark it for me (AI)';});};
+const tickFrom=(root,b)=>met=>met.forEach((m,i)=>{const c=$('#r'+b.id+i,root);if(c&&c.checked!==m){c.checked=m;c.dispatchEvent(new Event('change'));}});
+
 function aiPanel(box,text){
  box.innerHTML=`<div class="aip"><span class="lab">Mark it with AI</span><p class="small">This copies a marking prompt with the question, the model solution, the marking guide and your answer. Paste it into any AI chat (attach a photo if you wrote on paper). It runs in your own chat account.</p>
  <div class="row-btns"><button class="btn primary" data-copy>Copy marking prompt</button><a class="btn" href="https://claude.ai/new" target="_blank" rel="noopener">Open Claude ↗</a><a class="btn" href="https://chatgpt.com/" target="_blank" rel="noopener">Open ChatGPT ↗</a></div><p class="small cmsg" hidden></p>
@@ -564,12 +584,49 @@ function renderLab(){
 let mockTimer=null;
 const mqPts=q=>q.parts?q.parts.reduce((s,p)=>s+p.pts,0):q.pts;
 const mockTot=m=>m.qs.reduce((s,q)=>s+mqPts(q),0);
+/* ---------- a new paper built from the question bank, in the same layout ---------- */
+const rng=seed=>()=>{seed|=0;seed=seed+0x6D2B79F5|0;let t=Math.imul(seed^seed>>>15,1|seed);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296;};
+const GEN_Q=[
+ {n:2,title:'Stepping',parts:[['step',['u1','u2','u3'],3],['step',['u4','u6','u7','u8','u9','u10','u11'],3]]},
+ {n:3,title:'Data and lists',parts:[['sa',['u5'],0],['code',['u5','u6','u7'],0]],total:10},
+ {n:4,title:'Short functions and tests',parts:[['code',['u3','u4'],3],['tests',['u3','u4','u6','u7'],3],['sa',['u3'],0]],total:8},
+ {n:5,title:'Recursion on two lists',parts:[['code',['u9'],6],['code',['u7','u8','u10'],4]]},
+ {n:6,title:'Newest material',parts:[['code',['u11'],5],['code',['u12'],4]]}];
+function buildGen(){
+ const n=((S.gen&&S.gen.n)||0)+1;const R0=rng((Date.now()%2147483647)|0);
+ const used=new Set(S.genUsed||[]);
+ const score=b=>(S.pr[b.id]==='got'?2:0)+(used.has(b.id)?1:0)+R0();
+ const got=new Set();
+ const take=(pool,k)=>{const xs=pool.filter(b=>!got.has(b.id)).map(b=>[score(b),b]).sort((a,b)=>a[0]-b[0]).slice(0,k).map(x=>x[1]);xs.forEach(b=>got.add(b.id));return xs;};
+ const ok=b=>!(b.k==='code'&&(b.defs||b.r));
+ const picks={},pts={};
+ const units=CORE.filter(u=>u.id!=='u0').map(u=>u.id).map(u=>[R0(),u]).sort((a,b)=>a[0]-b[0]).map(x=>x[1]);
+ picks[1]=[];for(let i=0;i<17;i++){const u=units[i%units.length];let x=take(BANK.filter(b=>b.k==='mc'&&b.t===u),1);if(!x.length)x=take(BANK.filter(b=>b.k==='mc'),1);picks[1].push(x[0].id);pts[x[0].id]=2;}
+ GEN_Q.forEach(q=>{picks[q.n]=[];const total=q.total||q.parts.reduce((s,p)=>s+p[2],0);
+  q.parts.forEach(([k,us,pp])=>{let pool=BANK.filter(b=>b.k===k&&us.includes(b.t)&&ok(b));if(k==='sa')pool=pool.filter(b=>b.pts>=2&&b.pts<=(q.n===4?3:4));
+   const x=take(pool,1)[0];if(!x)return;picks[q.n].push(x.id);pts[x.id]=k==='sa'?x.pts:pp;});
+  /* a code part absorbs whatever the written part didn't use, so every problem keeps its marks */
+  const ids=picks[q.n],fill=ids.map(id=>BYID[id]).find(b=>b&&b.k==='code'&&(q.total||!pts[b.id]));
+  if(fill&&q.total){const others=ids.filter(id=>id!==fill.id).reduce((s,id)=>s+pts[id],0);pts[fill.id]=Math.max(2,total-others);}});
+ S.genUsed=[...used,...Object.values(picks).flat()].slice(-400);
+ return {n,picks,pts,at:Date.now()};}
+function genMock(g){
+ if(!g||!g.picks)return null;const part=id=>{const b=BYID[id];return b?Object.assign({},b,{pts:g.pts[id]||b.pts||2}):null;};
+ const qs=[{n:1,title:'Multiple choice',parts:(g.picks[1]||[]).map(part)}].concat(GEN_Q.map(q=>({n:q.n,title:q.title,parts:(g.picks[q.n]||[]).map(part)})));
+ if(qs.some(q=>!q.parts.length||q.parts.some(p=>!p)))return null;
+ const lecs=[...new Set(qs.slice(1).flatMap(q=>q.parts.map(p=>'L'+UNIT(p.t).lec)))].sort();
+ return {title:`New paper ${g.n}`,blurb:`Made from the question bank, with questions you haven't got right yet chosen first. The written questions cover ${lecs.join(', ')}.`,intro:MOCK_INTRO,qs,gen:true};}
+function installGen(){const m=genMock(S.gen);if(m)MOCKS.G=m;else delete MOCKS.G;}
+function newGenPaper(){
+ const old=S.mock.G;if(old&&old.done&&MOCKS.G)S.genHist=(S.genHist||[]).concat([{n:S.gen.n,s:old.score,t:mockTot(MOCKS.G),at:Date.now()}]).slice(-30);
+ delete S.mock.G;S.gen=buildGen();installGen();save();}
 function renderMock(){
- const pane=$('#pane-mock');clearInterval(mockTimer);
+ const pane=$('#pane-mock');clearInterval(mockTimer);installGen();
  const cur=Object.keys(MOCKS).find(k=>S.mock[k]&&S.mock[k].start&&!S.mock[k].done);
  if(cur&&pane.dataset.open===cur)return mockRun(pane,cur);
  pane.dataset.open='';setHash('mock');
- pane.innerHTML=`<div class="phead"><h2>Mock exams</h2><p class="small">Three full papers in the Fall 2026 layout: 6 questions, 77 marks, 110 minutes, no aids. Question 1 is 17 multiple choice worth 34 marks, and questions 2 to 6 are worth 6, 10, 8, 10 and 9. Multiple choice, values, steps and tests are marked for you, and code runs against hidden tests. For contracts and other design-recipe parts you tick a marking guide.</p></div><div class="mocks">${Object.entries(MOCKS).map(([k,m])=>{const r=S.mock[k];const tot=mockTot(m);return `<button class="mockcard" data-k="${k}"><b>${esc(m.title)}</b><span class="small">${esc(m.blurb)}</span><span class="small">${m.qs.length} questions · ${tot} marks · 110 min</span>${r&&r.done?`<span class="score" style="font-size:22px">${r.score} / ${tot}</span><span class="small">Open to review or retake</span>`:r&&r.start?`<span class="small"><b>In progress${r.paper&&!r.typed?', writing on paper':''}.</b> Open to carry on.</span>`:'<span class="small">Not started</span>'}</button>`;}).join('')}</div><div class="qpanel"><span class="lab" style="color:var(--accent)">Do the official sample too</span><p class="small" style="margin:0">The Fall 2026 sample midterm is on the course site under Assessment, then Solutions. Write it on paper with a timer. The instructors said the real paper won't have the material from the sample's Question 1 (Big-O true or false and the check-within part), and that it covers two more lectures (L11 and L12). Staff will look over your answers in office hours.</p></div>`;
+ pane.innerHTML=`<div class="phead"><h2>Mock exams</h2><p class="small">Three full papers, plus as many new ones as you like, in the Fall 2026 layout: 6 questions, 77 marks, 110 minutes, no aids. Question 1 is 17 multiple choice worth 34 marks, and questions 2 to 6 are worth 6, 10, 8, 10 and 9. Multiple choice, values, steps and tests are marked for you, and code runs against hidden tests. For contracts and other design-recipe parts you tick a marking guide.</p></div><div class="mocks">${Object.entries(MOCKS).map(([k,m])=>{const r=S.mock[k];const tot=mockTot(m);return `<button class="mockcard" data-k="${k}"><b>${esc(m.title)}</b><span class="small">${esc(m.blurb)}</span><span class="small">${m.qs.length} questions · ${tot} marks · 110 min</span>${r&&r.done?`<span class="score" style="font-size:22px">${r.score} / ${tot}</span><span class="small">Open to review or retake</span>`:r&&r.start?`<span class="small"><b>In progress${r.paper&&!r.typed?', writing on paper':''}.</b> Open to carry on.</span>`:'<span class="small">Not started</span>'}</button>`;}).join('')}<button class="mockcard" id="mgen"><b>${MOCKS.G?'Build another new paper':'Build a new paper'}</b><span class="small">A fresh 77-mark paper in the same layout, made from the question bank, with questions you haven't got right yet chosen first.${MOCKS.G?' It replaces the new paper above; that one\'s score still counts toward readiness.':''}</span>${(S.genHist||[]).length?`<span class="small">Earlier new papers: ${(S.genHist||[]).slice(-5).map(h=>h.s+' / '+h.t).join(', ')}</span>`:''}</button></div><div class="qpanel"><span class="lab" style="color:var(--accent)">Do the official sample too</span><p class="small" style="margin:0">The Fall 2026 sample midterm is on the course site under Assessment, then Solutions. Write it on paper with a timer. The instructors said the real paper won't have the material from the sample's Question 1 (Big-O true or false and the check-within part), and that it covers two more lectures (L11 and L12). Staff will look over your answers in office hours.</p></div>`;
+ $('#mgen',pane).onclick=e=>{const go=()=>{newGenPaper();mockStart(pane,'G');scrollTo({top:0});};if(S.mock.G&&S.mock.G.start&&!S.mock.G.done)confirm2(e.currentTarget,go,'Tap again: drops the unfinished new paper');else go();};
  $$('[data-k]',pane).forEach(b=>b.onclick=()=>{const k=b.dataset.k,r=S.mock[k];if(r&&r.done){mockReview(pane,k);return;}if(!r||!r.start){mockStart(pane,k);return;}pane.dataset.open=k;mockRun(pane,k);});}
 /* before a mock: paper or screen */
 function mockStart(pane,k){
@@ -639,9 +696,11 @@ function markMock(k){const m=MOCKS[k],r=S.mock[k];r.res={};r.auto={};
 const mockScore=k=>{const m=MOCKS[k],r=S.mock[k];let s=0;m.qs.forEach(q=>q.parts.forEach((p,pi)=>{const key=q.n+'.'+pi;s+=(r.auto&&r.auto[key])||0;(p.r||[]).forEach((x,i)=>{if((r.rub[key]||[])[i])s+=x[1];});}));return Math.round(s*2)/2;};
 function mockReview(pane,k){
  clearInterval(mockTimer);const m=MOCKS[k],r=S.mock[k],tot=mockTot(m);pane.dataset.open='';if(!r.auto)markMock(k);
- pane.innerHTML=`<div class="timer"><button class="btn" id="mexit">← Mock exams</button><span class="score" id="mscore">${r.score} / ${tot}</span><button class="btn" id="mretake">Retake</button></div><p class="note">The site marked the multiple choice, values, steps, tests and how much of your code passes the hidden tests. For everything else, tick the marking guide under each part, counting only what you actually wrote.${r.typed?` You wrote it on paper in ${Math.round((r.typed-r.start)/60000)} minutes.`:''}</p>`+m.qs.map(q=>`<div class="mq"><div class="mq-h"><span>Problem ${q.n}${q.title?' · '+esc(q.title):''}</span><span>${q.parts.reduce((s,p,pi)=>s+((r.auto[q.n+'.'+pi])||0)+(p.r||[]).reduce((t,x,i)=>t+((r.rub[q.n+'.'+pi]||[])[i]?x[1]:0),0),0)} / ${mqPts(q)}</span></div>${q.q?`<div class="stem">${q.q}</div>`:''}${q.defs?defsBlock(q):''}${q.parts.map((p,pi)=>partUI(q,p,pi,r,true)+(p.r?`<ul class="rubric">${p.r.map((x,i)=>`<li><input type="checkbox" data-p="${q.n}.${pi}" data-i="${i}" ${(r.rub[q.n+'.'+pi]||[])[i]?'checked':''}><label>${esc(x[0])} <span class="pts">${x[1]}</span></label></li>`).join('')}</ul>`:'')).join('')}</div>`).join('')+`<div class="row-btns"><button class="btn" id="mexit2">← Back to mock exams</button></div>`;
+ pane.innerHTML=`<div class="timer"><button class="btn" id="mexit">← Mock exams</button><span class="score" id="mscore">${r.score} / ${tot}</span><button class="btn" id="mretake">Retake</button></div><p class="note">The site marked the multiple choice, values, steps, tests and how much of your code passes the hidden tests. For everything else, tick the marking guide under each part, counting only what you actually wrote.${r.typed?` You wrote it on paper in ${Math.round((r.typed-r.start)/60000)} minutes.`:''}</p>`+m.qs.map(q=>`<div class="mq"><div class="mq-h"><span>Problem ${q.n}${q.title?' · '+esc(q.title):''}</span><span>${q.parts.reduce((s,p,pi)=>s+((r.auto[q.n+'.'+pi])||0)+(p.r||[]).reduce((t,x,i)=>t+((r.rub[q.n+'.'+pi]||[])[i]?x[1]:0),0),0)} / ${mqPts(q)}</span></div>${q.q?`<div class="stem">${q.q}</div>`:''}${q.defs?defsBlock(q):''}${q.parts.map((p,pi)=>partUI(q,p,pi,r,true)+(p.r?`<ul class="rubric">${p.r.map((x,i)=>`<li><input type="checkbox" data-p="${q.n}.${pi}" data-i="${i}" ${(r.rub[q.n+'.'+pi]||[])[i]?'checked':''}><label>${esc(x[0])} <span class="pts">${x[1]}</span></label></li>`).join('')}</ul><div class="row-btns" data-aim="${q.n}.${pi}" hidden><button class="btn" data-aimb>Mark this part with AI</button></div><div class="aibox"></div>`:'')).join('')}</div>`).join('')+`<div class="row-btns"><button class="btn" id="mexit2">← Back to mock exams</button></div>`;
  $$('.mq',pane).forEach((el,i)=>{const q=m.qs[i];if(q)reportUI(el,{id:'mock'+k+q.n,q:''},'mock'+k+'.'+q.n,`${m.title}, problem ${q.n}${q.title?' ('+q.title+')':''}`);});
  $$('.rubric input',pane).forEach(c=>c.onchange=()=>{const key=c.dataset.p;r.rub[key]=r.rub[key]||[];r.rub[key][+c.dataset.i]=c.checked;r.score=mockScore(k);$('#mscore').textContent=`${r.score} / ${tot}`;save();});
+ aiCheck().then(ok=>{if(!ok)return;$$('[data-aim]',pane).forEach(row=>{row.hidden=false;const key=row.dataset.aim;const [qn,pi]=key.split('.');const q=m.qs.find(x=>String(x.n)===qn),p=q&&q.parts[+pi];const box=row.nextElementSibling;
+  $('[data-aimb]',row).onclick=()=>aiMarkRubric(box,Object.assign({},p,{q:(q.q||'')+' '+(p.q||'')}),r.ans[key]||'',met=>{$$(`.rubric input[data-p="${key}"]`,pane).forEach(c=>{const m2=met[+c.dataset.i];if(c.checked!==m2){c.checked=m2;c.dispatchEvent(new Event('change'));}});});});});
  $('#mexit').onclick=$('#mexit2').onclick=()=>renderMock();
  $('#mretake').onclick=e=>confirm2(e.currentTarget,()=>{S.mock[k]=null;delete S.mock[k];save();mockStart(pane,k);},'Tap again: clears answers');
  paint(pane);scrollTo({top:0});}
@@ -688,7 +747,7 @@ function readiness(){
  const perf=core.map(unitPerf).reduce((s,x)=>s+x,0)/core.length;
  const learn=core.map(u=>((S.ls[u.id]?1:0)+((u.checks||[]).length?u.checks.filter((c,i)=>S.ck[u.id]&&S.ck[u.id][i]===1).length/u.checks.length:1))/2).reduce((s,x)=>s+x,0)/core.length;
  const kinds=['mc','val','step','code','tests'].map(k=>{const a=BANK.filter(b=>b.k===k);return Math.min(1,a.filter(b=>S.pr[b.id]==='got').length/Math.min(12,a.length||1));});const skills=kinds.reduce((s,x)=>s+x,0)/kinds.length;
- const ms=Object.entries(S.mock).filter(([k,r])=>r.done&&MOCKS[k]).map(([k,r])=>r.score/mockTot(MOCKS[k]));const mock=ms.length?Math.max(...ms):0;
+ installGen();const ms=Object.entries(S.mock).filter(([k,r])=>r&&r.done&&MOCKS[k]).map(([k,r])=>r.score/mockTot(MOCKS[k])).concat((S.genHist||[]).map(h=>h.s/h.t));const mock=ms.length?Math.max(...ms):0;
  let pct=Math.round(100*(perf*0.35+learn*0.15+skills*0.2+mock*0.3));if(!ms.length)pct=Math.min(pct,70);
  return {pct,um,mock,perf,learn,skills,mocks:ms.length,kinds};}
 /* ================= HOME ================= */
@@ -724,7 +783,7 @@ function renderHome(){
  const got=BANK.filter(b=>S.pr[b.id]==='got').length,due=dueList().length,sp=S.sprint.slice(-5);
  pane.innerHTML=`<div class="hm-hero"><div class="hm-box"><p class="hm-when">CS 135 midterm · ${esc(EXAM.when)} · ${esc(EXAM.time)}</p><p class="hm-big">${when}</p><p class="small" style="margin:0">${ms>0?`${esc(EXAM.coverage)}, ${EXAM.marks} marks, ${EXAM.minutes} minutes, no aids. Your room is on Odyssey.`:`This site follows the ${esc(EXAM.term)} lectures and exam rules. If you're in a later term, check your own exam's dates, coverage and allowed constructs on the course website and Piazza.`}</p><div class="row-btns"><button class="btn" data-act="learn:u0">About the exam</button>${lp?`<button class="btn" data-act="learn:${lp.id}">Back to L${esc(lp.lec)}: ${esc(lp.short)}</button>`:''}</div></div>
  <div class="hm-box hm-next"><p class="hm-when">${fresh0?'Start here':'Next up'}</p><b style="font-size:19px">${esc(nx[0])}</b><span class="small">${esc(nx[1])}</span><button class="btn primary" data-act="${nx[2]}">${fresh0?'Start':'Go'} →</button></div></div>
- ${fresh0?`<p class="hm-h">How this site works</p><div class="howto"><div><b>Lessons</b><span class="small">One per lecture, L01 to L12. Read the lesson, step through the worked examples, answer the quick check, then do the practice. Starting from zero? Go in order.</span></div><div><b>Practice</b><span class="small">${BANK.length} questions sorted by the part of the paper they train. Steps are checked as you type them, and code is run against hidden tests.</span></div><div><b>Mock exams</b><span class="small">Three full papers in the Fall 2026 layout. Write at least one on paper with the clock running.</span></div><div><b>Flashcards and Notes</b><span class="small">Rules, built-ins and templates for short gaps, and a printable summary to read the day before.</span></div><div><b>Scratchpad</b><span class="small">Run any Beginning Student code and watch it step. Useful when you're not sure what something does.</span></div><div><b>Your progress</b><span class="small" id="syncNote">${esc(syncNote)}</span></div></div>`:''}
+ ${fresh0?`<p class="hm-h">How this site works</p><div class="howto"><div><b>Lessons</b><span class="small">One per lecture, L01 to L12. Read the lesson, step through the worked examples, answer the quick check, then do the practice. Starting from zero? Go in order.</span></div><div><b>Practice</b><span class="small">${BANK.length} questions sorted by the part of the paper they train. Steps are checked as you type them, and code is run against hidden tests.</span></div><div><b>Mock exams</b><span class="small">Three full papers in the Fall 2026 layout, and a button that builds a new one from the question bank whenever you want another. Write at least one on paper with the clock running.</span></div><div><b>Flashcards and Notes</b><span class="small">Rules, built-ins and templates for short gaps, and a printable summary to read the day before.</span></div><div><b>Scratchpad</b><span class="small">Run any Beginning Student code and watch it step. Useful when you're not sure what something does.</span></div><div><b>Your progress</b><span class="small" id="syncNote">${esc(syncNote)}</span></div></div>`:''}
  ${steps.length>1?`<p class="hm-h">Also worth doing</p><div class="mrows">${steps.slice(1,6).map((t,i)=>`<button class="mrow" data-act="${t[2]}"><span class="mrow-h"><b>${esc(t[0])}</b><span class="mpct">→</span></span><span class="msub">${esc(t[1])}</span></button>`).join('')}</div>`:''}
  <p class="hm-h">How ready you are</p><div class="pg-hero"><div class="pg-ready"><span class="pg-l">Readiness</span><span class="pg-big">${R0.pct}%</span><div class="meter"><i style="width:${R0.pct}%"></i></div><details class="hm-more"><summary>How this is worked out</summary><p class="small">It's based on your results. Practice questions by lecture: ${Math.round(R0.perf*100)}% (35% of the score). Best mock exam: ${R0.mocks?Math.round(R0.mock*100)+'%':'none yet'} (30%). Each kind of question, from multiple choice to tests: ${Math.round(R0.skills*100)}% (20%). Lessons and quick checks: ${Math.round(R0.learn*100)}% (15%).${!R0.mocks?' It stays at 70% or lower until you finish a mock exam.':''}</p></details>${fresh0?'':`<p class="small" id="syncNote">${esc(syncNote)}</p>`}</div><div class="pg-kpis"><div class="tile"><span class="tile-v">${Object.keys(S.done).filter(k=>UNIT(k)&&k!=='u0').length}/${CORE.length-1}</span><span class="tile-s">lectures done</span></div><div class="tile"><span class="tile-v">${got}</span><span class="tile-s">questions right</span></div><div class="tile"><span class="tile-v">${due}</span><span class="tile-s">due for review</span></div><div class="tile"><span class="tile-v">${sp.length?sp.map(x=>x.s).join(', '):'none yet'}</span><span class="tile-s">recent MC sprints (out of 17)</span></div></div></div>
  ${fixes.length?`<p class="hm-h">Your most common mistakes</p><p class="small">From the tags you added on questions you missed.</p><div class="mrows">${fixes.map((e,i)=>`<button class="mrow" data-fix="${i}"><span class="mrow-h"><b>${esc(e[1])}</b><span class="mpct">${tally[e[0]]}×</span></span><span class="msub">${esc(e[2])} →</span></button>`).join('')}</div>`:''}
@@ -741,5 +800,6 @@ applyTheme();updateTopBar();
  if(t==='practice'&&sub&&['review','mixed','bank','sprint'].includes(sub)){PM.mode=sub;}
  if(t==='learn'&&sub&&UNIT(sub)){LP.u=sub;LP.step=0;}
  if(t==='notes'&&sub){goNotes(sub);return;}
+ installGen();
  if(t==='mock'&&sub&&MOCKS[sub]){showTab('mock');return;}
  showTab(TABS.includes(t)?t:'home');})();

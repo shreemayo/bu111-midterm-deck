@@ -217,7 +217,7 @@ function stepper(defsSrc){
  for(const k in consts){let e=consts[k],g=0;while(!isV(e)&&g++<10000)e=step(e);consts[k]=e;}
  function isV(e){return isVal(e);}
  /* fold cons/list of values into a list value: switching notation is not a step */
- function fold(e){if(!Array.isArray(e))return e;const c=e.map((x,i)=>i===0?x:fold(x));c.br=e.br;
+ function fold(e){if(!Array.isArray(e))return e;const c=e.map((x,i)=>i===0&&!Array.isArray(x)?x:fold(x));c.br=e.br;
   if(c[0]&&c[0].t==='id'&&(c[0].name==='list'||c[0].name==='cons')&&c.slice(1).every(isV)){if(c[0].name==='list')return fromArr(c.slice(1));if(c.length===3&&isList(c[2]))return cons(c[1],c[2]);}
   return c;}
  function subst(e,m){if(Array.isArray(e)){const c=e.map(x=>subst(x,m));c.br=e.br;return c;}if(e.t==='id'&&e.name in m)return m[e.name];return e;}

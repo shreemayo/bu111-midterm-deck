@@ -12,7 +12,7 @@ root = pathlib.Path(__file__).parent
 dist = root / 'dist'; dist.mkdir(exist_ok=True)
 read = lambda n: (root / n).read_text()
 
-DATA = ['units_a.js', 'units_b.js', 'units_c.js', 'know.js', 'bank_mc.js', 'bank_val.js', 'bank_step.js', 'bank_code.js', 'bank_sa.js', 'bank_tests.js', 'bank_more.js', 'bank_style.js', 'mocks.js', 'mock_c.js', 'cards.js', 'notes.js']
+DATA = ['units_a.js', 'units_b.js', 'units_c.js', 'know.js', 'bank_mc.js', 'bank_val.js', 'bank_step.js', 'bank_code.js', 'bank_sa.js', 'bank_tests.js', 'bank_more.js', 'bank_style.js', 'bank_l11.js', 'mocks.js', 'mock_c.js', 'cards.js', 'notes.js']
 
 def esc_lt(s):
     return s.replace('<', '&lt;').replace('>', '&gt;')
