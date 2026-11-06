@@ -419,3 +419,4 @@ ul.know li label{font-size:15px}
  html.print-notes pre.rk{white-space:pre-wrap;font-size:11px}
  html.print-notes .ns{break-inside:auto;border:0;box-shadow:none}
 }
+pre.rk,code,.ic,.tin,textarea.code-ed,.strace,ul.tests{font-variant-ligatures:none;font-feature-settings:"liga" 0,"calt" 0}
