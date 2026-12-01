@@ -1,0 +1,231 @@
+# Final-exam short-answer scenarios. parts: (label, question, marks, [model points])
+PRACTICE=[
+dict(id="fs1",title="Fitness app goes international",topics="Globalization & Entry, Diamond-E",
+ scenario="FitLoop, a profitable Waterloo company with 40 employees, sells a fitness-tracking subscription app in Canada. It has a strong brand at home, no international experience, and modest cash. Management wants to grow but is nervous about risk. Germany and the US are being considered.",
+ parts=[("a","Identify and explain the four components of the decision to go international, and the model that guides each one.",4,[
+   "Can we? Uses the Diamond-E internal side (resources, organization): does FitLoop have the basic resources and capabilities, can HR take on the extra work, can it adapt the app",
+   "Should we? Uses the Diamond-E external side (environment): is there demand abroad, is the ROI worth it, or is growing at home easier",
+   "Where? Uses PEST and Porter's: compare countries on demand, competition, trade barriers, familiarity and distance",
+   "How? The entry strategy (tactics for sales, marketing, production, distribution)"]),
+  ("b","Compare the US and Germany on three of the country-selection criteria and recommend one.",3,[
+   "Liability of foreignness: the US is culturally closer (language, business practices), so lower risk; Germany needs translation and new marketing",
+   "Population and average spending: both are large, high-income markets that spend on fitness",
+   "Administrative barriers or distance: the US is closer with fewer new regulations; Germany has stricter privacy rules (EU)",
+   "Recommends the US with a reason tied to the criteria"]),
+  ("c","Using the Diamond-E, recommend an entry strategy for FitLoop and explain why.",3,[
+   "Names a low-control, low-investment strategy (sales agent/distributor, licensing, or a partnership with a gym chain) or a sales office with justification",
+   "Management preferences: low risk tolerance suits entering carefully, test, learn and expand",
+   "Resources: modest cash and no foreign facility rule out a foreign subsidiary",
+   "Organization: no international experience or market knowledge, so a partner's network helps",
+   "Notes the trade-off: less control over marketing and pricing"])]),
+dict(id="fs2",title="Rates jump, bonds slide",topics="Investments",
+ scenario="The Bank of Canada raises its policy rate by 1%. Sam owns a 10-year Government of Canada bond with a 4% coupon that he bought at face value last year.",
+ parts=[("a","Explain what happens to the price of Sam's bond and why.",3,[
+   "Expected yield = risk-free return + risk premium, and the risk-free return has risen, so investors now expect about 5% from bonds of equal risk",
+   "The coupon, face value and maturity can't change, so the bond's 4% is less than the new expected yield",
+   "The price drops below face value (a discount) so the capital gain at maturity makes up the difference and the yield matches the market"]),
+  ("b","Explain one way this rate change is a threat and one way it's an opportunity, naming a business for each.",2,[
+   "Threat: a homebuilder or car dealer, because borrowing costs rise and buyers delay big-ticket purchases (demand falls)",
+   "Opportunity: banks earning more on loans, or savers and investors buying new bonds at higher yields"]),
+  ("c","Should a company needing funds issue bonds or shares right now? Give two considerations.",2,[
+   "Debt: interest is tax deductible and owners keep control, but higher rates make new debt more expensive and payments are legally binding",
+   "Equity: no repayment or interest, but dilutes ownership and control and dividends aren't deductible"])]),
+dict(id="fs3",title="The new grads won't stay",topics="Social & Demographics, KSFs & KPIs",
+ scenario="A national accounting firm hires 300 graduates a year, mostly born after 1998. Senior partners, mostly born in the 1960s, complain that new hires leave within 18 months. The firm offers long in-office hours, annual reviews and a single partner-track career path.",
+ parts=[("a","Identify the cohort of the new hires and describe three characteristics that explain the problem.",3,[
+   "Names Gen Z (Millennium busters), born 1995 or later",
+   "Wants flexible work and work-life balance, which clashes with long in-office hours",
+   "Expects several careers, so a single partner track isn't motivating",
+   "Wants feedback and recognition (structured, frequent check-ins), so annual reviews feel too rare",
+   "Values meaningful work and competitive wages and benefits"]),
+  ("b","Explain the factors that created those characteristics.",2,[
+   "Economic: grew up through the 2008 crash and the pandemic, so values stability, pay and benefits (pragmatism)",
+   "Technology: digital natives, so expect flexible, tech-enabled work",
+   "Parenting: 'bulldozer' parents who removed obstacles, so expect clear roadmaps and frequent feedback"]),
+  ("c","Recommend changes and name the KSF and two KPIs that should improve.",3,[
+   "Hybrid or flexible work, frequent feedback, varied rotations and visible advancement steps",
+   "KSF: gaining employee commitment (hire, train, motivate)",
+   "KPIs: turnover falls; applications or acceptance rate and productivity rise"])]),
+dict(id="fs4",title="Disrupted by a cheap upstart",topics="Technology",
+ scenario="For 30 years, PrintPro has sold high-end office printers to large companies. A start-up sells cheap, basic printers through an app to students and home users, earning thin margins. Its quality is improving fast and some small businesses now use it.",
+ parts=[("a","Is the start-up a sustaining or disruptive innovation? Justify using the slide's key considerations.",3,[
+   "Disruptive",
+   "Initial target market: low-end or new segment (students, home users) the mainstream doesn't value",
+   "Initial performance: lower than mainstream customers demand, with different attributes (price, convenience)",
+   "Later performance and market: improving rapidly and moving into mainstream (small businesses)"]),
+  ("b","Explain three reasons PrintPro might fail to respond.",3,[
+   "Organization structure and capabilities slow response time",
+   "Processes weed out ideas that don't address current customer needs",
+   "Focus on satisfying mainstream, high-margin customers, ignoring the new technology",
+   "Avoids small, uncertain, unfamiliar markets with lower margins (risk of criticism if it fails)"]),
+  ("c","Recommend two actions PrintPro can take to avoid failure.",2,[
+   "Establish a venture unit or partner with young firms to serve the low end",
+   "Monitor outside the industry and design by job, not customer"])]),
+dict(id="fs5",title="One product, three paths",topics="Ansoff Matrix",
+ scenario="Maple Crisp makes premium potato chips sold in Ontario grocery stores. It has spare factory capacity and a loyal customer base. Management is choosing between: (1) a loyalty and couponing push in Ontario, (2) selling the same chips in Quebec and Atlantic Canada, (3) launching a frozen-pizza line.",
+ parts=[("a","Name the Ansoff mode for each option and rank them by risk.",3,[
+   "Option 1 is market penetration (existing product, existing market): lowest risk",
+   "Option 2 is market development (existing product, new geographic market): medium risk",
+   "Option 3 is product development for existing customers, or diversification if it targets new customers: highest risk because it needs new knowledge, activities, resources and positioning"]),
+  ("b","For market development, identify two Diamond-E and two Porter's considerations.",4,[
+   "Resources: brand image in new regions; distribution network to reach new stores",
+   "Capabilities: adjust the product or packaging (French labelling in Quebec) and market to new customers",
+   "Porter's: entry barriers such as getting shelf space (distribution); established regional rivals and their reaction",
+   "Are customers accessible and willing to switch from local brands?"]),
+  ("c","Which option would you recommend? Give two reasons.",2,[
+   "Recommends penetration or market development using spare capacity and economies of scale",
+   "Reason tied to existing resources (brand, loyal customers) and lower risk than a new product line"])]),
+dict(id="fs6",title="Two founders, one decision",topics="Political & Ownership",
+ scenario="Priya and Daniel are starting a landscaping business. Priya has $50,000 to invest; Daniel has the skills but no money. They expect losses in the first year and risk lawsuits if a client's property is damaged.",
+ parts=[("a","Compare a general partnership with a private corporation for them on four characteristics.",4,[
+   "Ease of formation and regulation: partnership simple and inexpensive; private corporation slightly more but still straightforward",
+   "Liability: partnership unlimited (joint and several, so Priya's savings are at risk for Daniel's mistakes); corporation limited to investment",
+   "Taxation: partnership taxed as personal income (first-year losses offset other income); corporation taxed separately at lower rates, but losses stay in the company",
+   "Control: shared in both; in a corporation it follows shareholdings"]),
+  ("b","Priya wants to invest but stay out of management with limited risk. What form allows this, and what's required?",2,[
+   "A limited partnership: Priya as a limited partner, liability limited to her investment",
+   "She can't be active in management and there must be at least one general partner (Daniel)"]),
+  ("c","Recommend a form and justify it.",2,[
+   "Recommends a private corporation because lawsuit risk makes limited liability important",
+   "Or a limited partnership, citing the first-year loss tax advantage with Priya protected"])]),
+dict(id="fs7",title="A government policy, two sides",topics="Political & Ownership, Five Forces",
+ scenario="The federal government announces a 15% tax on imported electric bikes and a subsidy for Canadian-made e-bikes.",
+ parts=[("a","Identify the government roles involved and their approach.",2,[
+   "Taxation (a restrictive tax on imports, a tariff) affecting customer spending and barriers",
+   "Business support (subsidies) creating opportunity and protection for domestic producers"]),
+  ("b","Explain the effect on two of the Five Forces for Canadian e-bike makers, and on their profitability.",4,[
+   "Rivalry falls: imported competitors become more expensive",
+   "Threat of new entrants (foreign) falls because the tax is a barrier to entry",
+   "Buyer power falls because buyers have fewer cheap alternatives",
+   "Overall industry profitability for Canadian makers rises"]),
+  ("c","Name one business that sees this as a threat and explain why.",1,[
+   "An importer or retailer of foreign e-bikes, or consumers, because costs and prices rise"])]),
+dict(id="fs8",title="How many dog groomers?",topics="Estimation",
+ scenario="An investor wants to open dog-grooming salons in the Greater Toronto Area (about 6 million people) and asks you to estimate the annual revenue of the GTA dog-grooming market.",
+ parts=[("a","Lay out your estimate step by step, stating and justifying each assumption.",5,[
+   "Clarifies: annual revenue in dollars, GTA, professional grooming",
+   "Starts from households: 6M ÷ 2.5 = 2.4M households",
+   "Assumes a share of households own a dog (about 1 in 4 to 1 in 3) with a reason",
+   "Assumes groomings per dog per year and a price per grooming",
+   "Aggregates with units to a dollar total"]),
+  ("b","Refine your estimate and sense check it.",3,[
+   "Refines by segmenting: not all owners use professional groomers; large vs small dogs; low, average and high-end prices",
+   "Sense checks the result, e.g., revenue per salon × number of salons",
+   "Sensitizes a key assumption (±15%) to show the conclusion holds"])]),
+dict(id="fs9",title="Lock-in at the console wars",topics="Technology, Five Forces",
+ scenario="GameStack's console has 60 million users and 4,000 games. A new rival console has better graphics but 2 million users and 150 games.",
+ parts=[("a","Explain the vicious/virtuous cycle and why it favours GameStack.",3,[
+   "Installed base (number of users) makes the platform attractive to producers of complementary goods (game developers)",
+   "More complementary goods available make the console more attractive to users, growing the base",
+   "Virtuous for GameStack, vicious for the rival, which can't attract developers without users"]),
+  ("b","Explain how lock-in and switching costs protect GameStack, and how the rival could overcome them.",3,[
+   "Lock-in causes: habit, learning, investment in games already bought, switching costs",
+   "Greater lock-in = greater resistance to switch",
+   "Rival's solution: lower switching costs (backward compatibility, trade-ins) or offer a leap in performance; incentives for developers"]),
+  ("c","Link this to the Five Forces.",2,[
+   "Network effects and a large installed base are a barrier to entry",
+   "Lock-in reduces buyer power; complementary goods suppliers (developers) gain power with the smaller console"])]),
+dict(id="fs10",title="A cafe with a cause",topics="Political & Ownership, KSFs & KPIs",
+ scenario="Second Shot is a cafe that hires and trains people facing barriers to employment. It sells coffee at market prices and gets a small government grant that may end next year.",
+ parts=[("a","Explain why Second Shot is a social enterprise and what market failure it addresses.",3,[
+   "Generates social value while operating with the financial discipline of a business",
+   "Market failure: inefficient allocation of resources, as the labour market doesn't address the needs of people facing barriers",
+   "Social value is primary but financial sustainability is imperative because the grant isn't reliable"]),
+  ("b","Identify its dual stakeholders.",1,[
+   "Those served (trainees) and those supporting/paying (coffee customers, the government)"]),
+  ("c","Compare how Second Shot and a for-profit coffee chain approach two KSFs.",3,[
+   "Financial performance: both need it; Second Shot to stay sustainable, the chain to earn returns for shareholders",
+   "Meeting customer needs: Second Shot serves two groups (trainees and customers)",
+   "Gaining employee commitment: Second Shot's mission motivates, but training costs are higher"])]),
+dict(id="fs11",title="Margin on a hot stock",topics="Investments",
+ scenario="Leah has $7,000 and buys shares of a tech company at $50 using the full 70% margin. Her broker charges 8% annual interest on the loan and 2% commission on each trade.",
+ parts=[("a","Explain what buying on margin means and why an investor would do it.",2,[
+   "She invests part of the transaction value (the margin requirement) and the broker lends the rest",
+   "Leverage: the investment's value exceeds her own money, creating potential for a larger return (and loss)"]),
+  ("b","List the rules she must follow on a margin account.",2,[
+   "Qualify for a margin account and sign a hypothecation agreement (securities pledged as collateral)",
+   "Pay interest on the loan; keep (CMV − loan) ÷ CMV at or above the margin requirement"]),
+  ("c","Explain what a margin call is and when she would get one.",2,[
+   "If the price drops so her equity % falls below 70%",
+   "The broker asks for an amount that reduces the loan to the maximum allowed (30% of the new CMV)"])]),
+dict(id="fs12",title="Aging town, shrinking store",topics="Social & Demographics",
+ scenario="A small-town Saskatchewan grocery chain sees falling sales. The town's median age is rising and young families are moving to Saskatoon.",
+ parts=[("a","Describe the Canadian demographic trends behind this.",3,[
+   "Aging population: boomer bulge, fewer youth",
+   "Increasing urban concentration; shrinking rural communities",
+   "Affects rural median age and access to goods and services"]),
+  ("b","Identify one threat and one opportunity these trends create for the chain, and a strategy for each.",4,[
+   "Threat: a shrinking, older customer base and fewer young workers (labour shortage)",
+   "Strategy: automation or recruiting older workers",
+   "Opportunity: seniors' needs such as delivery, smaller portions, health and pharmacy products",
+   "Strategy: home delivery or a seniors' service tied to meeting customer needs"])]),
+]
+
+# End-of-lecture "Questions to think about", final decks
+LECTURE_Q=[
+['Estimation','Estimation',['Under what conditions would you use households rather than individuals in your calculation? Identify three products or services that you would calculate with each proxy.', 'When would replacement frequency be a refinement you should consider?', 'What are the various approaches you can use to calculate market size?', 'How might you determine if there are too many stores of a particular type in a given area?', 'Identify some refinements you might use to calculate the demand for a food item, a clothing item, a household item, a service, the number of stores in an area, the profitability of a company.']],
+["Social & Demographics","Social Factors",[
+ "Explain how the \"S\" of PEST affects the other PEST factors and how it is affected by the other PEST factors.",
+ "Select a demographic cohort and describe the specific factors, i.e. the specific conditions they experienced in their formative years and the characteristics that they now share as a result. Explain the implications of these characteristics for what an employer must do to attract, retain and motivate that cohort (their ideal job design) and what businesses must do to reach and win them as customers. Do the same for another cohort and compare and contrast them.",
+ "What key performance indicators would be affected by the differences in characteristics between demographic cohorts? Explain the impact on the KPI.",
+ "Recall the \"actions\" related to the KSFs related to employees and customers. Describe the characteristics of two cohorts and provide examples of how your actions related to these KSFs will differ due to the different cohort characteristics.",
+ "Why is understanding and identifying demographic characteristics and trends a vital part of business success?",
+ "Compare and contrast millennials, Gen Z and Gen X with respect to their employee and consumer characteristics. Create a strategy for a company that is targeting each group.",
+ "Compare and contrast Boomers, Millennials and Gen Z with respect to attitudes towards careers, technology, communication preferences and aspiration, social mindedness and how they view brands and quality.",
+ "Describe five features of the Canadian population. For each feature, identify why it is occurring, what business may view this feature as a threat and what business may view it as an opportunity, or how businesses may take advantage of the feature to increase their success."]],
+['Investments','Economic Factors',['Identify the elements of the Economic environment, provide an example of each and explain how changes in each one can increase or decrease the financial performance of a company. Provide an example of the impact to illustrate your understanding of the element, the change, and how it impacts the revenues or costs of a company (name the specific cost involved if you are discussing costs).', 'Describe the three pillars (four if you separate trust companies from banks) and identify the type of financing a company can obtain from each one. What are the criteria a company will use to determine which financial pillar it can approach for funding?', 'Describe the characteristics of stocks and bonds. What are their respective costs and benefits? How does an investor profit from each one? Link the types of profits to the characteristics of each investment instrument. Why would an investor choose a stock over a bond and vice versa?', 'How does buying on margin create leverage? What are the benefits, costs and risks of going long versus buying on margin? Under what conditions might each be your preferred investment strategy?', 'Explain the benefits and costs of raising money by debt versus equity. Why might a company choose to use equity financing instead of debt?', 'Focusing on a bond: what is the difference between the expected yield on an investment and the interest payments it provides? How would yield and interest payments be used to value an investment?', 'Explain the relationship between expected yield and the value of an investment. What happens when the expected yield rises? Why would it decrease the price of a bond? Why would it decrease the price of a stock?', 'Describe the components of a bond and what they represent for the company that issues the bond and the investor that owns it.']],
+['TVM','Economic Factors',['Describe the concept of time value of money: why does the absolute value of $1 change when it is moved to different points in time? Identify and explain the factors that drive the change in value.', 'Why is a loan that involves a series of payments always the present value of an annuity? Why does the calculation of the value of an investment (what you are willing to pay for it) also use a present value calculation?', 'Under what conditions would you use the future value of an annuity formula? Draw a timeline that illustrates the payments and their accumulated value to demonstrate the situation.', 'What are the clues that you would look for in a question to determine if a single amount or annuity formula is needed?', 'Take the TVM questions done in class and change one variable in each question. How does this change the formulas or change the formulas you must use? Move variables along the timeline. What calculation changes does this create?']],
+["Political & Ownership","Political Factors",[
+ "Identify the various roles of government and connect each role to a force in Porter's five forces. Explain the impact that the government role will have on the force and on profitability in the industry.",
+ "Identify a business that would view each of these as a threat or an opportunity and describe the impact: the government imposes a tax on the LCD screens used in computers; a trade deal is signed with Mexico allowing skilled trade workers (bricklayers, plumbers) to come to Canada; the CRTC allows two more mobile service providers into the Canadian market; the government offers a subsidy to research on the causes of ADHD; the government launches a mobile service.",
+ "Why is the \"P\" of PEST the factor that is most susceptible to influence by businesses?",
+ "How is the \"P\" of PEST influenced by other PEST factors? How does it influence other PEST factors?",
+ "Compare and contrast the various forms of business ownership. Describe the conditions under which each form of ownership is the optimal choice.",
+ "Compare and contrast a social enterprise to a traditional for-profit. How do they prioritize social versus profit objectives? How are they similar and different with respect to approaches and attitudes toward achieving financial performance?",
+ "Identify and describe the similarities and differences with respect to key success factors for social and traditional for-profit enterprises. What are the implications for the actions they must take for each KSF?"]],
+["Globalization & Entry","Political Factors",[
+ "Combine and apply the Diamond-E and PEST to identify factors that might create barriers or challenges for going international. Use an example to illustrate the factor and demonstrate the barrier/challenge that it creates.",
+ "Describe the four components of the decision for going international. Identify the model that you can apply to guide your thinking on each component. Describe the critical insights and important questions to consider and the role those insights play in ensuring the successful implementation of an internationalization strategy.",
+ "Identify and describe the decision criteria that should be applied when comparing possible international targets. Explain the significance of each criterion and what an \"ideal\" target would look like on this criterion. Use an example to demonstrate your answer.",
+ "Describe each of the foreign entry strategies. Compare and contrast their similarities and differences and their risk and benefit trade-offs. For each strategy explain why the risks and benefits arise.",
+ "Explain what a firm would need to execute each strategy and the significance of each of the capabilities or resources you identify.",
+ "Identify the conditions under which each strategy would be the ideal choice for a firm. Use the Diamond-E to identify the criteria for choosing among the strategies and describe the Diamond-E conditions that make it the optimal choice."]],
+["Ansoff Matrix","Strategic Focus and Expansion",[
+ "Identify and describe the four expansion modes. What are the two criteria that distinguish the four expansion modes? Find a business example of each that has occurred in the last two years.",
+ "Describe the degree of risk associated with each mode and the factors that create that risk.",
+ "For each expansion mode, create a force field analysis that applies Porter's and the Diamond-E: describe the Diamond-E and Porter's factors that would support each mode versus oppose it, and identify tactics the company can use to overcome forces against a mode.",
+ "For each expansion mode, identify and explain the key challenges it poses and identify the tactics a firm might use to overcome the challenges.",
+ "For the questions provided for each mode, identify the component of the model in which each originates, explain the significance of asking that question, an ideal answer, and what would happen if the answer is negative but the firm moves ahead with the mode anyway.",
+ "Under what conditions might a firm be concerned about the impact on its brand image? Why would a negative impact occur?",
+ "Which modes reduce production efficiencies and why? Compare and contrast each mode with respect to the production capabilities, distribution channel requirements, resources needed and implications for brand image.",
+ "Identify the key benefits of each mode. Link these back to the Diamond-E and the key performance indicators they may impact.",
+ "Connect the Ansoff matrix to the decision to go international. Identify and describe the connection between the Ansoff modes and going international."]],
+["Technology","Technological Factors",[
+ "How does technology influence the other PEST factors? Provide specific examples of changes in technology that can create changes in other PEST factors.",
+ "How does technology affect the \"S\" of PEST? Connect technology to demographics and how it impacts what companies must do to meet the KSFs of \"Meeting customer needs\" and \"Gaining employee commitment\".",
+ "For each of the key success factors, identify a change or innovation in technology that can improve a firm's ability to meet that KSF. What key performance indicators would be affected by the technological change or innovation?",
+ "Explain why constant scanning and learning is needed with technology and how this connects to the threat of disruptive innovations.",
+ "Explain how technology can play a role in each of Porter's five forces, i.e. how it can be harnessed to overcome downward pressure on profitability from each of the forces.",
+ "How can technology result in reduced profitability in an industry? Link your answer to Porter's five forces.",
+ "Explain how technology can create lock-in or switching costs.",
+ "Explain how the virtuous cycle for one company can be a vicious cycle for another company. How does it create barriers to entry?",
+ "Discuss the similarities between network effects and the vicious/virtuous cycle. Describe one technology and one non-technology example of network effects.",
+ "For each current business tool, describe a specific application, the benefits it creates and a company that could harness it to create advantage.",
+ "Explain the distinctions between the four types of innovations and link their distinctions to the threats or challenges they pose to new versus incumbent firms.",
+ "Identify which type of innovation new versus incumbent firms would have greater advantage with and explain why.",
+ "Explain the differences between disruptive and sustaining innovations. Find examples of both and identify the features of each example that demonstrate that it is disruptive versus sustaining.",
+ "Identify which types of innovations a small, young firm is more likely to succeed with versus a large established organization. Using the Diamond-E, explain why each is more likely to succeed in those areas.",
+ "Discuss why successful firms sometimes fail. Explain how these reasons are related to the Diamond-E. Discuss what a large firm can do to avoid failure.",
+ "Explain what a small new firm can do to successfully enter and compete against a large firm."]],
+]
+
+KEYWORDS={
+"Estimation":"clarify, break down, aggregate, what correlates, top-down, framework, defensible assumptions, refine, segment, sense check, individual, household, population, proxy, revenue driver, profit tree, TAM, SAM, SOM, total addressable market, serviceable available market, serviceable obtainable market, sensitize, replacement cycle, annual, per year",
+"Social & Demographics":"customs, habits, values/attitudes, demographic characteristics, demographics, cohort, homogeneous groups, powerful predictor, supply and demand, cohort size, fertility rate, birth rate, activity participation rate, Boomers, Gen X, Millennials, Gen Z, baby boom, echo, sandwich generation, elder care, vulnerable seniors, labour shortage, pension, factors, characteristics, implications, economics, technology, world events, parenting, values, lifestyle, mindset, attract, retain, motivate, job design, digitally savvy, brand loyal, authenticity, experiences, access over ownership, frugal, work-life balance, flexible, several careers, feedback, segment, psychographics, immigration, urban, donut effect, one-person households, economies of scale",
+"Investments":"inflation, interest rates, employment rates, exchange rates, four pillars, banks, alternate banks, specialized lending, investment dealers, debt, equity, retain control, repaid, tax deductible, legally binding, ownership, dilute, bond, coupon, maturity, face value, priority over stockholders, discount, premium, stock, voting rights, dividends, residual claim, preferred, common, yield, risk-free return, risk premium, risk-return trade-off, Bank of Canada, capital gain, approximate yield to maturity, price, leverage, margin, margin requirement, current market value, loan, hypothecation, collateral, interest, commission, margin call, equity, mortgage, amortization, term, lease, residual",
+"TVM":"time value of money, risk, real interest, inflation, timeline, present value, future value, single amount, ordinary annuity, annuity due, perpetuity, effective rate, compounding, payment period, nominal, APR, n, r, PMT, formula, decimals, bond price, coupon, face value, mortgage, amortization, balance, principal, interest paid, lease, residual, NPV, cost of capital, discount rate, IRR, payback, WACC, accept",
+"Political & Ownership":"laws, regulations, taxes, trade agreements, protection of consumers, fair competition, entrepreneurship, opportunity, service provider, business support, subsidies, taxation, competition, consumer protection, barriers, lobbying, Lobbying Act, trade association, collaboration, CRTC, advertising, voters, Five Forces, threat, sole proprietorship, partnership, corporation, private, public, Crown, IPO, separate entity, unlimited liability, limited liability, joint and several, limited partner, general partner, personal income, double taxation, dividends, Board of Directors, control, social enterprise, social value, financial sustainability, market failure, inefficient allocation, dual stakeholders, not-for-profit, self-sustaining, bootstrapping",
+"Globalization & Entry":"globalization, single interdependent system, cost and market benefits, technology, competitive pressure, quotas, tariffs, subsidies, protectionism, local content laws, business practice laws, exchange rates, IP laws, technology standards, culture, language, norms, Can we, Should we, Where, How, Diamond-E, PEST, Porter's, population, average spending, customer reachability, competition, liability of foreignness, distance, administrative barriers, indirect export, sales agent, distributor, licensing, franchising, royalties, intellectual property, joint venture, alliance, partner, sales office, foreign subsidiary, control, investment, risk, risk tolerance, trade experience, market knowledge, network, management capability, sales volume, resources",
+"Ansoff Matrix":"Ansoff, product-market matrix, existing product, new product, existing market, new market, market penetration, market development, product development, diversification, related, unrelated, concentric, vertical, conglomerate, risk, new knowledge, new resources, positioning, market share, purchase frequency, economies of scale, brand equity, distribution, saturation, competitor reaction, tactics, cut prices, loyalty, acquire, joint venture, new segment, geographic expansion, new uses, share of wallet, cannibalize, channel conflict, brand image, Diamond-E, Porter's, barriers to entry, switch, return, ROI",
+"Technology":"equipment and material, information technology, internet, scanning and learning, competitive advantage, barriers to entry, complementary goods, technology standard, installed base, network effect, virtuous cycle, vicious cycle, lock-in, switching costs, habit, learning, investment, leap in performance, e-commerce, omnichannel, virtual reality, augmented reality, artificial intelligence, imitation, security, radical, disruptive, architectural, modular, incremental, sustaining, structural challenge, knowledge challenge, mainstream, high-margin, incumbents, lower performance, improves rapidly, organization structure, processes, venture units, partner with young firms, monitor outside, design by job, move up-market, Five Forces, profitability, KSF, KPI",
+}

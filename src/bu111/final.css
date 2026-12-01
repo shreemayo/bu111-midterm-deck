@@ -1,0 +1,24 @@
+/* final exam deck additions: TVM lab, AI marking panel */
+.tv-card{display:flex;flex-direction:column;gap:12px}
+.tv-card+.tv-card{border-top:1px solid var(--rule);padding-top:16px;margin-top:6px}
+.tv-parts{display:flex;flex-direction:column;gap:10px}
+.tv-part{display:grid;grid-template-columns:minmax(0,1fr) minmax(150px,210px);gap:10px;align-items:center;font-size:14.5px}
+.tv-part small{color:var(--muted)}
+.tv-in{display:flex;align-items:center;gap:6px}
+.tv-in input{font:inherit;font-size:16px;width:100%;min-width:0;padding:8px 10px;border:1px solid var(--rule);border-radius:8px;background:var(--surface);color:var(--ink);font-variant-numeric:tabular-nums}
+.tv-in input:focus{outline:2px solid var(--gold);outline-offset:1px}
+.tv-mk{width:18px;font-style:normal;font-weight:700;text-align:center}
+.tv-mk.ok{color:var(--good)} .tv-mk.no{color:var(--again)}
+.tv-fb{font-size:14.5px;background:var(--bg);border-radius:8px;padding:10px 12px}
+.tv-steps{margin:0;padding-left:22px;display:flex;flex-direction:column;gap:6px;font-size:14.5px;background:var(--accent-soft);border-radius:8px;padding:12px 12px 12px 32px;line-height:1.55}
+.tv-steps b{color:var(--accent)}
+.tv-exam-h{font-size:14px;display:flex;flex-wrap:wrap;gap:8px;align-items:baseline;border-bottom:1px solid var(--rule);padding-bottom:10px}
+.tv-clock{margin-left:auto;font-variant-numeric:tabular-nums;font-weight:700;color:var(--accent)}
+.tv-score{font-size:17px;margin:0}
+.tv-sheet{background:var(--surface);border:1px solid var(--rule);border-radius:10px;padding:10px;overflow-x:auto}
+.tv-sheet td,.tv-sheet th{font-size:13.5px}
+.aip{display:flex;flex-direction:column;gap:8px;background:var(--surface);border:1px dashed color-mix(in srgb,var(--gold) 70%,transparent);border-radius:10px;padding:12px 14px;margin-top:4px}
+.aip p{margin:0}
+.aip textarea{width:100%;font:12.5px/1.45 ui-monospace,Menlo,monospace;border:1px solid var(--rule);border-radius:6px;padding:8px;background:var(--bg);color:var(--ink)}
+@media (max-width:560px){.tv-part{grid-template-columns:1fr}}
+.quiz svg text.k:not(.shown){fill:transparent!important}

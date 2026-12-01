@@ -1,0 +1,147 @@
+"""Builds bu111.html (final exam deck) from base_midterm.html plus the final-exam content in this folder.
+Run from the repo root: python3 src/bu111/build.py"""
+import json, re, hashlib, os, sys
+HERE=os.path.dirname(os.path.abspath(__file__)); ROOT=os.path.dirname(os.path.dirname(HERE))
+sys.path.insert(0,HERE)
+from cards_final import CARDS as FC
+from mcq_final import MCQ as FM
+from practice_final import PRACTICE as FP, LECTURE_Q as FLQ, KEYWORDS as FK
+rd=lambda f:open(os.path.join(HERE,f),encoding="utf-8").read()
+s=rd("base_midterm.html")
+def rep(old,new,count=1):
+    global s
+    n=s.count(old)
+    assert n>=1, "missing: "+old[:90]
+    if count==1: assert n==1, f"not unique ({n}): "+old[:90]
+    s=s.replace(old,new)
+hid=lambda p,x: p+hashlib.md5(x.encode()).hexdigest()[:10]
+NEW_T=["Estimation","Social & Demographics","Investments","TVM","Political & Ownership","Globalization & Entry","Ansoff Matrix","Technology"]
+NEW_SEC={"Estimation":"n-est","Social & Demographics":"n-soc","Investments":"n-fin","TVM":"n-tvm","Political & Ownership":"n-pol","Globalization & Entry":"n-intl","Ansoff Matrix":"n-ansoff","Technology":"n-tech"}
+
+# ---------- data arrays ----------
+def arr(name):
+    m=re.search(r"^const "+name+r" = (.*);$",s,re.M); assert m, name
+    return m, json.loads(m.group(1))
+def setarr(name,val):
+    global s
+    m,_=arr(name); s=s[:m.start(1)]+json.dumps(val,ensure_ascii=False)+s[m.end(1):]
+_,cards=arr("CARDS"); _,mcq=arr("MCQ"); _,prac=arr("PRACTICE"); _,lq=arr("LECTURE_Q"); _,kw=arr("KEYWORDS")
+newc=[{"t":t,"s":src,"q":q,"a":a,"n":n,"id":hid("c",t+q)} for (t,src,q,a,n) in FC]
+newm=[{"id":hid("m",t+st),"t":t,"s":st,"o":o,"c":0,"e":e} for (t,st,o,e) in FM]
+for c in newc: assert len(c["q"])>5
+for m in newm: assert len(m["o"])==4 and len(set(m["o"]))==4, m["s"]
+assert len({c["id"] for c in newc})==len(newc) and len({m["id"] for m in newm})==len(newm)
+newp=[{"id":p["id"],"title":p["title"],"topics":p["topics"],"scenario":p["scenario"],"parts":[list(x) for x in p["parts"]]} for p in FP]
+setarr("CARDS",newc+cards); setarr("MCQ",newm+mcq); setarr("PRACTICE",newp+prac); setarr("LECTURE_Q",FLQ+lq)
+kw.update(FK); setarr("KEYWORDS",kw)
+print("cards",len(newc),"+",len(cards),"| mcq",len(newm),"+",len(mcq),"| practice",len(newp),"+",len(prac),"| lq",sum(len(x[2]) for x in FLQ),"+",sum(len(x[2]) for x in lq))
+rep('const TOPICS=["All","Key terms",','const TOPICS=["All",'+",".join(json.dumps(t) for t in NEW_T)+',"Key terms",')
+rep('const MASTERY_TOPICS=["Diamond-E",','const MASTERY_TOPICS=['+",".join(json.dumps(t) for t in NEW_T)+',"Diamond-E",')
+rep('const SEC_OF={','const SEC_OF={'+",".join(f'{json.dumps(k)}:{json.dumps(v)}' for k,v in NEW_SEC.items())+',')
+# final topics count more toward readiness: midterm topics are applied, not tested directly
+rep('function level(s){','const WEIGHT=t=>NEW_T.includes(t)?(t==="TVM"?3:1.5):0.5;\nconst NEW_T='+json.dumps(NEW_T)+';\nfunction readiness(ms){const w=ms.reduce((a,m)=>a+WEIGHT(m.t),0);return ms.reduce((a,m)=>a+WEIGHT(m.t)*m.score,0)/w}\nfunction level(s){')
+rep('  const ready=ms.reduce((s,m)=>s+m.score,0)/ms.length;','  const ready=readiness(ms);')
+rep('function summary(){try{const ms=MASTERY_TOPICS.map(mastery);return {ready:Math.round(100*ms.reduce((s,m)=>s+m.score,0)/ms.length),at:Date.now()}}catch(e){return null}}',
+    'function summary(){try{const ms=MASTERY_TOPICS.map(mastery);return {ready:Math.round(100*readiness(ms)),at:Date.now()}}catch(e){return null}}')
+rep('  const avg=ms.reduce((s,m)=>s+m.score,0)/ms.length;','  const avg=readiness(ms);')
+# TVM lab counts toward TVM mastery
+rep('  let n=0, ok=0; MCQ.forEach(q=>{if(q.t!==t)return; const m=D.mc[q.id]; if(m){n+=m.n; ok+=m.ok}});',
+    '  let n=0, ok=0; MCQ.forEach(q=>{if(q.t!==t)return; const m=D.mc[q.id]; if(m){n+=m.n; ok+=m.ok}});\n  if(t==="TVM"&&D.tvm) Object.values(D.tvm).forEach(x=>{n+=x.n; ok+=x.ok});')
+rep('const sec=SEC_OF[t], read=notesReady&&doneSet.has(sec);','const sec=SEC_OF[t], read=notesReady&&typeof doneSet!=="undefined"&&doneSet.has(sec);')
+# learning engine: TVM lab records
+rep('d.v=1; d.cards=d.cards||{}; d.mc=d.mc||{};','d.v=1; d.tvm=d.tvm||{}; d.exams=d.exams||[]; d.cards=d.cards||{}; d.mc=d.mc||{};')
+rep('    tick(sec,s){','    tvmSave(){act(); save(true)},\n    tvmExam(g,t){d.exams.push({at:Date.now(),score:g,total:t}); act(); save(true)},\n    tick(sec,s){')
+rep('clear(){d={v:1,cards:{},mc:{},time:{},days:{},mocks:[]}; save(true)}','clear(){d={v:1,cards:{},mc:{},time:{},days:{},mocks:[],tvm:{},exams:[]}; save(true)}')
+rep('const out={v:1,cards:{...(a.cards||{})},mc:{...(a.mc||{})},time:{...(a.time||{})},days:{...(a.days||{})},mocks:[]};',
+    'const out={v:1,cards:{...(a.cards||{})},mc:{...(a.mc||{})},time:{...(a.time||{})},days:{...(a.days||{})},mocks:[],tvm:{...(a.tvm||{})},exams:[]};\n    for (const [k,v] of Object.entries(b.tvm||{})){const x=out.tvm[k];if(!x||(v.last||0)>(x.last||0))out.tvm[k]=v}\n    {const seen2=new Set();[...(a.exams||[]),...(b.exams||[])].sort((x,y)=>x.at-y.at).forEach(m=>{if(!seen2.has(m.at)){seen2.add(m.at);out.exams.push(m)}})}')
+
+# ---------- header, title, countdown ----------
+rep('<title>BU111 Midterm Deck</title>','<title>BU111 Final Exam Deck</title>')
+rep('<span class="eyebrow">BU111 · Midterm Fri Oct 9 · 4:00 pm<span class="cd" id="countdown"></span></span>','<span class="eyebrow">BU111 · Final Sat Dec 12 · 12:00 pm<span class="cd" id="countdown"></span></span>')
+rep('<h1>BU111 Midterm Deck</h1>','<h1>BU111 Final Exam Deck</h1>')
+rep('<p class="sub">Study notes with the course diagrams built in, plus <b id="total">0</b> flashcards, <b id="mctotal">0</b> multiple-choice questions and <b id="ptotal">0</b> short-answer questions. Limited to what the midterm covers.</p>',
+    '<p class="sub">Every final-exam topic with the course diagrams built in, plus <b id="total">0</b> flashcards, <b id="mctotal">0</b> multiple-choice questions, <b id="ptotal">0</b> short-answer questions and a TVM lab that writes new problems and checks them to the cent. The midterm topics are still here, because the final applies them.</p>')
+rep('Date.UTC(2026,9,9,20,0,0)','Date.UTC(2026,11,12,17,0,0)',count=2)
+rep('/* exam countdown (Fri Oct 9, 4:00 pm Toronto = 20:00 UTC) */','/* exam countdown (Sat Dec 12, 12:00 pm Toronto = 17:00 UTC) */')
+rep('<span class="pg-l">Midterm readiness</span>','<span class="pg-l">Final readiness</span>')
+rep('+(dl?` Midterm ${$("countdown").textContent||"soon"}.`:"");','+(dl?` Final ${$("countdown").textContent||"soon"}.`:"");')
+rep('<p class="small">Mastery blends how well you recall the topic\'s flashcards (40%), how many of its multiple-choice questions you get right (45%, counted fully after 6 answers) and whether you\'ve read and marked the notes done (15%). Tap a topic to open its notes.</p>',
+    '<p class="small">Mastery blends how well you recall the topic\'s flashcards (40%), how many of its questions you get right (45%, counted fully after 6 answers; TVM lab problems count for TVM) and whether you\'ve read and marked the notes done (15%). Final readiness weights TVM 3×, the other final topics 1.5×, and the midterm models 0.5×, since the final only applies them. Tap a topic to open its notes.</p>')
+
+# ---------- tabs: add the TVM lab ----------
+rep('<button class="tab" role="tab" id="tabMC" aria-selected="false"><span class="tl">Multiple choice</span><span class="ts">Quiz</span></button>',
+    '<button class="tab" role="tab" id="tabTVM" aria-selected="false"><span class="tl">TVM lab</span><span class="ts">TVM</span></button>\n      <button class="tab" role="tab" id="tabMC" aria-selected="false"><span class="tl">Multiple choice</span><span class="ts">Quiz</span></button>')
+rep('const PANES={notes:"paneNotes",cards:"paneCards",mc:"paneMC",practice:"panePractice",progress:"paneProgress"};','const PANES={notes:"paneNotes",tvm:"paneTVM",cards:"paneCards",mc:"paneMC",practice:"panePractice",progress:"paneProgress"};')
+rep('const TABS={notes:"tabNotes",cards:"tabCards",mc:"tabMC",practice:"tabPractice",progress:"tabProgress"};','const TABS={notes:"tabNotes",tvm:"tabTVM",cards:"tabCards",mc:"tabMC",practice:"tabPractice",progress:"tabProgress"};')
+rep('  <div id="paneMC" class="pane-narrow"',rd("tvm_pane.html")+'\n  <div id="paneMC" class="pane-narrow"')
+rep('showTab(store.get("bu111-tab2","notes"));','showTab(store.get("bu111-tab2","notes"));\n'+rd("tvm.js")+'\nTVM.init();')
+
+# ---------- notes ----------
+i=s.index('    <section class="ns" id="n-start"'); j=s.index('    <section class="ns" id="n-env"')
+s=s[:i]+rd("notes_0.html")+rd("notes_1.html")+rd("notes_2.html")+rd("notes_3.html")+rd("notes_mid.html")+s[j:]
+rep('<p class="ns-eye"><span class="pri well">Know well</span><span>Lectures · Course Introduction, Intro to Environmental Analysis</span></p>','<p class="ns-eye"><span class="pri skim">Midterm topic</span><span>Lectures · Course Introduction, Intro to Environmental Analysis</span></p>')
+for sec in ["n-diamond","n-ksf","n-generic","n-pest","n-five","n-together","n-analytical","n-cite"]:
+    k=s.index(f'id="{sec}"'); e=s.index('<p class="ns-eye">',k); e2=s.index('</span>',e)
+    seg=s[e:e2+7]
+    s=s[:e]+'<p class="ns-eye"><span class="pri skim">Midterm topic · applied on the final</span>'+s[e2+7:]
+# How to answer section: refresh for the final
+rep('<p class="ns-eye"><span class="pri well">Know well</span><span>Lab manual · How to Ace Your Exams, and the midterm guide</span></p>','<p class="ns-eye"><span class="pri must">Must know</span><span>Lab manual · How to Ace Your Exams, and the exam guides</span></p>')
+rep('''          <li>Study in three stages: learn the what (concepts, key words, components), understand the why and how (significance, applications, connections between models), then apply and practise answers.</li>
+        </ul>
+      </div>''','''          <li>Study in three stages: learn the what (concepts, key words, components), understand the why and how (significance, applications, connections between models), then apply and practise answers.</li>
+        </ul>
+        <h3>For the final specifically</h3>
+        <ul>
+          <li><b>Budget your time.</b> 150 minutes for 66 marks is about 2 minutes a mark: roughly 40 minutes for the 30 MC, 35 for the short answers, 45 for the problems, and 30 to check. Don't let one TVM problem eat 20 minutes; move on and come back.</li>
+          <li><b>Problem-based answers:</b> draw the timeline, write the formula you're using, list the variables (PMT, r, n) with r to four decimals, substitute, and finish with a one-line "therefore" sentence that answers the question. Method marks are given for this even if the arithmetic slips.</li>
+          <li><b>Carry every decimal</b> in your calculator's memory and round only the final answer to the cent.</li>
+          <li><b>Short answers:</b> name the model (even though the question won't), use the slide terms, and give the "so what". For threat/opportunity questions, name a specific business and the force, KSF or KPI that moves.</li>
+          <li><b>Multiple choice:</b> look for the scenario cue (who buys? what changes? existing or new?), eliminate the two clearly wrong options, then choose the one the slides would say. In two-step questions, write the chain in the margin (rates up → price down → yield up).</li>
+          <li><b>Scantron:</b> fill in your name and student number. Answers only count on the card, and past guides warn that a missing name or number scores zero.</li>
+        </ul>
+      </div>''')
+
+# ---------- flashcards, MC, practice wording ----------
+rep('Past students say the midterm comes mainly from the lecture slides and IAs want near-exact slide wording, so start with <b>Lecture slides only</b> and <b>Key terms</b>, and practise saying answers in those exact words.',
+    'The final, like the midterm, comes mainly from the lecture slides, and IAs reward near-exact slide wording. Start with the final topics (the first eight chips), and practise saying answers in those exact words.')
+rep('<p class="sub">The midterm has 30 multiple-choice questions worth 1 mark each. Past students say they test definitions and how to apply key terms, and most here are short real-world scenarios. Pick an answer to see the explanation.</p>',
+    '<p class="sub">The final has 30 multiple-choice questions worth 1 mark each, and they\'re harder than the midterm\'s: mostly short scenarios where you must spot the concept, follow a two-step effect, or pick the best of two partly-true answers. Pick an answer to see the explanation.</p>')
+rep('<button class="btn" id="mcMock">Mock midterm: 30 mixed questions</button>','<button class="btn" id="mcMock">Mock final: 30 mixed questions</button>')
+rep('<button class="btn primary" id="mcAgain">New mock midterm</button>','<button class="btn primary" id="mcAgain">New mock final</button>')
+MOCK='mockSet()'
+rep('$("mcAgain").onclick=()=>{mcMode="mock";mcStart(shuf(MCQ).slice(0,30))};','$("mcAgain").onclick=()=>{mcMode="mock";mcStart(mockSet())};')
+rep('$("mcMock").onclick=()=>{mcMode="mock";mcStart(shuf(MCQ).slice(0,30))};','$("mcMock").onclick=()=>{mcMode="mock";mcStart(mockSet())};')
+rep('mcChips(); mcSave(); mcStart(shuf(MCQ).slice(0,30));','mcChips(); mcSave(); mcStart(mockSet());')
+rep('/* ---------- multiple choice ---------- */','''/* ---------- multiple choice ---------- */
+/* mock final: 30 questions, weighted like the final (TVM and investments heavy, midterm models applied only) */
+function mockSet(){
+  const quota={"TVM":5,"Investments":4,"Technology":4,"Globalization & Entry":3,"Political & Ownership":3,"Ansoff Matrix":3,"Social & Demographics":3,"Estimation":2};
+  let out=[]; for(const [t,n] of Object.entries(quota)) out.push(...shuf(MCQ.filter(q=>q.t===t)).slice(0,n));
+  const rest=shuf(MCQ.filter(q=>!quota[q.t]&&q.t!=="Key terms")).slice(0,30-out.length);
+  return shuf([...out,...rest]).slice(0,30);
+}''')
+rep('if(out.length<4&&avg>.4&&!L.data.mocks.length) out.push({t:"Take a 30-question mock midterm",w:"Everything mixed together, like the real thing.",go:()=>{showTab("mc");$("mcMock").click()}});',
+    'if(out.length<4&&avg>.4&&!L.data.mocks.length) out.push({t:"Take a 30-question mock final",w:"Weighted like the final: TVM and investments heavy.",go:()=>{showTab("mc");$("mcMock").click()}});\n  if(out.length<4&&avg>.3&&!(L.data.exams||[]).length) out.push({t:"Do a timed TVM exam set",w:"Four problems, about 19 marks, checked to the cent.",go:()=>{showTab("tvm");$("tvExamBtn").click()}});')
+rep('if(!out.length) out.push({t:"Take a mock midterm",w:"Every topic looks strong. Keep it fresh.",go:()=>{showTab("mc");$("mcMock").click()}});','if(!out.length) out.push({t:"Take a mock final",w:"Every topic looks strong. Keep it fresh.",go:()=>{showTab("mc");$("mcMock").click()}});')
+rep('h+=`<div class="pat-b"><h4>Mock midterms</h4>${mocks.length?','h+=`<div class="pat-b"><h4>Mock exams</h4>${(L.data.exams||[]).length?`<p class="small">TVM exam sets: ${(L.data.exams||[]).slice(-3).reverse().map(x=>x.score+"/"+x.total).join(", ")}</p>`:""}${mocks.length?')
+rep('$("setIntro").textContent=s==="scen"?"Nine scenarios written like the midterm: vague real-world situations, parts a/b/c, frameworks not named. Each has a model answer.":`All ${LQ.length} "Questions to think about" from the end of the midterm lecture decks. Past students call these the best prep for the short answers. Claude marks them against the course content, and "Show related flashcards" lists the cards that answer each one.`;',
+    '$("setIntro").textContent=s==="scen"?`${PRACTICE.length} scenarios written like the exam: vague real-world situations, parts a/b/c, frameworks not named. The first ${FINAL_N} cover the final\\\'s topics; the rest are the midterm set, still useful because the final applies those models. Each has a model answer.`:`All ${LQ.length} "Questions to think about" from the end of every lecture deck. The final exam guide lists them as prep, and past students call them the best practice for the short answers. "Show related flashcards" lists the cards that answer each one.`;')
+rep('const LQ=[]; LECTURE_Q.forEach(','const FINAL_N='+str(len(newp))+';\nconst LQ=[]; LECTURE_Q.forEach(')
+
+# ---------- marking: more forgiving keyword check + free AI marking prompt ----------
+rep('function kwToks(s){return [...new Set((String(s).toLowerCase().match(/[a-z][a-z\'-]{3,}/g)||[]).filter(w=>!STOPW.has(w)).map(w=>w.slice(0,6)))]}',
+    'const SYN={"tariff":"tax","levy":"tax","cheaper":"lower","cheap":"lower","decrease":"lower","reduce":"lower","drop":"lower","falls":"lower","increase":"raise","rises":"raise","higher":"raise","boost":"raise","customer":"buyer","consumer":"buyer","client":"buyer","worker":"employ","staff":"employ","hire":"employ","firm":"compa","business":"compa","organization":"compa","rival":"compet"};\nfunction stem(w){w=w.replace(/(ies|es|s|ing|ed|ly|ment|ness)$/,"");return (SYN[w]||w).slice(0,5)}\nfunction kwToks(s){return [...new Set((String(s).toLowerCase().replace(/-/g," ").match(/[a-z][a-z\']{2,}/g)||[]).filter(w=>w.length>3&&!STOPW.has(w)).map(stem))]}')
+rep('const hit=pt=>{const t=kwToks(pt); if(!t.length) return false; const n=t.filter(w=>A.has(w)).length; return n>=Math.min(2,t.length)&&n/t.length>=0.3};',
+    'const ptKw=pt=>kws.filter(k=>k.length>3&&pt.toLowerCase().includes(k.toLowerCase()));\n  const hit=pt=>{const t=kwToks(pt); if(!t.length) return false; const n=t.filter(w=>A.has(w)).length; const kk=ptKw(pt), kh=kk.filter(k=>low.includes(k.toLowerCase())).length; return (n>=Math.min(2,t.length)&&n/t.length>=0.25)||(kh>=2)||(kh>=1&&kk.length===1&&n>=1)};')
+rep('<button class="btn" id="modelBtn">Show model answer</button>','<button class="btn" id="modelBtn">Show model answer</button>\n        <button class="btn" id="aiBtn" type="button">Mark with AI (free)</button>')
+rep('<div class="fb model" id="model" hidden></div>','<div class="fb model" id="model" hidden></div>\n      <div id="aiBox"></div>')
+rep('$("stopBtn").onclick=()=>ctl&&ctl.abort();','$("stopBtn").onclick=()=>ctl&&ctl.abort();\n'+rd("aimark.js"))
+rep('  $("feedback").hidden=true; $("model").hidden=true;','  $("feedback").hidden=true; $("model").hidden=true; $("aiBox").innerHTML="";')
+rep('<p class="small">${r._local?"The keyword check looks for the model points and slide terms in your answer. It can\'t judge how well you explain them, so read the model answer too.":','<p class="small">${r._local?"The keyword check looks for the model points and slide terms in your answer, allowing for different word forms. It can\'t judge how well you explain a point, so a missed ✗ doesn\'t always mean you lost the mark. For a real read of your answer, use <b>Mark with AI (free)</b>.":')
+
+# the post-midterm survey pop-up is retired on the final deck (the survey page itself stays up)
+rep('\n<script src="/survey-prompt.js" defer></script>','')
+# ---------- styles ----------
+rep('</style>\n<style>body{margin:0}',rd("final.css")+'</style>\n<style>body{margin:0}')
+open(os.path.join(ROOT,"bu111.html"),"w",encoding="utf-8").write(s)
+print("wrote bu111.html",len(s))

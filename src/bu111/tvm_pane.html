@@ -1,0 +1,31 @@
+  <div id="paneTVM" class="pane-narrow" hidden style="display:flex;flex-direction:column;gap:16px">
+    <div class="guide">
+      <span class="side">TVM is about 30% of the final</span>
+      <ul>
+        <li>Every problem here is new: the numbers change each time, in the style of the lecture examples and the Pearson Lab 8 and 9 quizzes.</li>
+        <li>Work it on paper with your calculator, type the final answer, and press <b>Check</b>. Dollar answers must be right to the cent, so <b>carry every decimal</b> and round only at the end.</li>
+        <li>If you're stuck, <b>Setup hint</b> shows the formula choice and r and n. <b>Show the solution</b> gives every step, laid out the way the exam wants it.</li>
+        <li>Problem types you miss come back more often. <b>Exam set</b> gives you four timed problems worth about 19 marks, like the final's problem section.</li>
+      </ul>
+    </div>
+    <div class="tools">
+      <button class="btn primary" id="tvExamBtn" type="button">Exam set: 4 timed problems</button>
+      <button class="btn" id="tvSheetBtn" type="button" aria-pressed="false">Formula sheet</button>
+    </div>
+    <div class="tv-sheet" id="tvSheet" hidden>
+      <table class="kt" style="min-width:0"><tbody>
+        <tr><th>FV, single amount</th><td>FV<sub>SA</sub> = PV(1 + r)<sup>n</sup></td></tr>
+        <tr><th>PV, single amount</th><td>PV<sub>SA</sub> = FV ÷ (1 + r)<sup>n</sup></td></tr>
+        <tr><th>FV, ordinary annuity</th><td>FV<sub>OA</sub> = PMT × [((1 + r)<sup>n</sup> − 1) ÷ r]</td></tr>
+        <tr><th>FV, annuity due</th><td>FV<sub>AD</sub> = FV<sub>OA</sub> × (1 + r)</td></tr>
+        <tr><th>PV, ordinary annuity</th><td>PV<sub>OA</sub> = PMT × [(1 − (1 + r)<sup>−n</sup>) ÷ r]</td></tr>
+        <tr><th>PV, annuity due</th><td>PV<sub>AD</sub> = PV<sub>OA</sub> × (1 + r)</td></tr>
+        <tr><th>PV, perpetuity</th><td>PV = PMT ÷ r</td></tr>
+        <tr><th>Rate per payment period</th><td>r = (1 + r<sub>nom</sub> ÷ m)<sup>m/p</sup> − 1 <small>(m = compounding periods a year, p = payments a year)</small></td></tr>
+        <tr><th>Not on the sheet: memorize</th><td>Approx. YTM = [coupon × face + (face − price) ÷ years] ÷ price · Margin: CMV = own money ÷ margin %; margin call = loan − (1 − margin %) × new CMV · n = years × p</td></tr>
+      </tbody></table>
+    </div>
+    <div class="chips" id="tvCats" role="group" aria-label="Problem type"></div>
+    <p class="small" id="tvStats"></p>
+    <section class="qpanel" id="tvBox"></section>
+  </div>
