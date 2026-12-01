@@ -1,5 +1,75 @@
 # Final-exam short-answer scenarios. parts: (label, question, marks, [model points])
 PRACTICE=[
+dict(id="pf1",title="Past final (Fall 2025): the virtuous/vicious cycle",topics="Technology",
+ scenario="Recalled by students from the Fall 2025 final. Describe the components of the virtuous/vicious cycle and how each component affects the next component in the cycle.",
+ parts=[("a","Name the components of the cycle and describe each.",3,[
+   "Number of users (installed base): how many people use the product or platform",
+   "Attractiveness to producers of complementary goods: how appealing it is for others to make goods that work with it",
+   "Availability of complementary goods: how many complements (apps, games, accessories) exist; complementary goods are needed for value",
+   "Attractiveness to users: how valuable the product is to customers"]),
+  ("b","Explain how each component affects the next, and why it is virtuous for one firm and vicious for another.",4,[
+   "More users make the platform more attractive to complement producers, because there are more potential buyers for their goods",
+   "More attractive to producers means more complementary goods become available",
+   "More complements make the product more attractive to users (more value), so more users join, and the cycle repeats",
+   "For the leader the loop is virtuous (it keeps growing); for a rival with few users the same loop is vicious (few users, few complements, fewer users)",
+   "It creates a barrier to entry: a new entrant starts with no installed base; an example such as game consoles or app stores"])]),
+dict(id="pf2",title="Past final (Fall 2025): cannibalization",topics="Ansoff Matrix",
+ scenario="Recalled by students from the Fall 2025 final. Explain cannibalization, identify the strategy where cannibalization is most likely to occur, and explain why it is more likely to occur with that strategy compared to the others.",
+ parts=[("a","Explain cannibalization.",2,[
+   "When a firm's new product takes sales from its own existing products instead of from competitors",
+   "So total revenue grows less than the new product's sales suggest (or may not grow at all)"]),
+  ("b","Identify the Ansoff strategy where it's most likely and explain why, compared with the others.",4,[
+   "Product development is most likely",
+   "It sells new products to the same existing customers, who may switch from the old product to the new one",
+   "Market penetration and market development sell the existing product, so no new product competes with it; market development reaches new customers, so sales are additional",
+   "Diversification targets new markets with new products, so there's little overlap with current customers",
+   "Return question from the slides: will new products cannibalize sales?"])]),
+dict(id="pf3",title="Past final (Fall 2025): sales office vs franchising and licensing",topics="Globalization & Entry, Diamond-E",
+ scenario="Recalled by students from the Fall 2025 final. Demonstrate your understanding of using a foreign sales office as opposed to franchising and licensing.",
+ parts=[("a","Describe each strategy.",2,[
+   "Sales office: your own sales office in the foreign market, but you manufacture at home and ship",
+   "Licensing/franchising: give a local organization the right to use your IP (brand, patents) for royalties; they produce the goods or services"]),
+  ("b","Compare and contrast them using the criterion of production capacity.",2,[
+   "Sales office: you need enough production capacity at home to supply the foreign market (it suits a firm with excess capacity at home)",
+   "Licensing/franchising: the partner produces, so you need no extra production capacity; it allows faster, larger expansion with fewer resources"]),
+  ("c","Compare them on control over your branding and the brand equity each requires.",3,[
+   "Sales office: you keep marketing control, so high control over branding and pricing",
+   "Licensing/franchising: less control; the risk is damage to your IP or brand if the partner performs poorly",
+   "Licensing/franchising requires valuable IP or brand equity that others can't easily get and will pay royalties for",
+   "A sales office needs less existing brand equity abroad, because you build the brand yourself, but you need market understanding and the money to supervise the office"])]),
+dict(id="pf4",title="Past final (Fall 2025): market development vs product development",topics="Ansoff Matrix",
+ scenario="Recalled by students from the Fall 2025 final. You want to expand your business but aren't sure whether you should pursue a market development or a product development strategy.",
+ parts=[("a","Identify and explain the differences in production efficiency implications.",3,[
+   "Market development sells the existing product, so it uses existing production capabilities and excess capacity and gains economies of scale (more volume of the same product)",
+   "Some adjustment to the product may be needed for the new market, but the process stays largely the same",
+   "Product development needs new processes, equipment or expertise and splits volume across more products, which reduces production efficiency"]),
+  ("b","Identify and explain the differences in distribution channel synergies.",3,[
+   "Product development sells to existing customers, so it can use existing distribution channels and brand relationships (strong synergies)",
+   "Market development targets new segments or geographies, which often need new channels, distributors or partners (weaker synergies)",
+   "Risk of channel conflict in product development if a new product competes with a partner's offering"])]),
+dict(id="lm1",title="Lab manual: why bond prices move",topics="Investments",
+ scenario="From the Lab #8 Financial Instrument practice questions. Interest rates in the economy have changed and investors are re-pricing existing bonds.",
+ parts=[("a","If interest rates rise, do pre-existing bond prices rise or fall? If rates fall?",1,[
+   "Rates rise: prices fall. Rates fall: prices rise"]),
+  ("b","Explain why, using expected yield, and explain discount, par and premium.",3,[
+   "When rates rise, the expected yield on bonds rises; the coupon is fixed, so the price drops to create a bigger capital gain that delivers the expected yield",
+   "When rates fall, expected yield falls; the price rises to reduce the capital gain (or create a capital loss)",
+   "Discount: price below face value; par: at face value; premium: above face value"]),
+  ("c","Will bonds always sell at a discount when interest rates increase? Explain.",2,[
+   "No: a bond sells at a discount only when its expected yield is greater than its coupon rate",
+   "If rates rise but the expected yield is still below the coupon, it still sells at a premium (or at par if equal)"])]),
+dict(id="lm2",title="Lab manual: how a mortgage works",topics="Investments, TVM",
+ scenario="From the Lab #8 Financial Instrument practice questions. You're about to buy your first home with a mortgage.",
+ parts=[("a","Does a mortgage represent debt or equity for you, and why would you obtain one?",2,[
+   "Debt; it's secured, the property is the collateral",
+   "To buy real estate you can't pay for in cash: a form of leverage"]),
+  ("b","Describe the process for determining mortgage payments.",3,[
+   "Determine the amount to be borrowed (price minus down payment)",
+   "Decide on the amortization period (maximum 25 years in Canada)",
+   "Calculate the payments that pay off that amount over the amortization period, using the present value of an annuity at the current rate"]),
+  ("c","What does 'renew your mortgage' mean, when does it happen, and how are the new payments set?",2,[
+   "Signing a new mortgage agreement when the term (e.g., 5 years) ends and the loan isn't fully paid",
+   "New payments use the balance still owing (PV of remaining payments) over the remaining or a new amortization period at current rates"])]),
 dict(id="fs1",title="Fitness app goes international",topics="Globalization & Entry, Diamond-E",
  scenario="FitLoop, a profitable Waterloo company with 40 employees, sells a fitness-tracking subscription app in Canada. It has a strong brand at home, no international experience, and modest cash. Management wants to grow but is nervous about risk. Germany and the US are being considered.",
  parts=[("a","Identify and explain the four components of the decision to go international, and the model that guides each one.",4,[

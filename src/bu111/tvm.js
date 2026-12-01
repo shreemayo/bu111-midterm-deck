@@ -82,8 +82,8 @@ const G={
    const c=ri(6,20)/2, yld=ri(6,22)/2, y=ri(4,20), co=pick(CO);
    const cp=1000*c/100/2, r=yld/100/2, n=y*2, pa=cp*kPV(r,n), pf=pvsa(1000,r,n), A=pa+pf;
    return {text:`${co} issues a ${c}% coupon bond with ${y} years to maturity. Similar bonds currently yield ${yld}%. Coupons are paid semi-annually and face value is $1,000. What should you pay for the bond today?`,
-     parts:[money("a","Bond price",c2(A),4)],
-     sol:[`Coupons = annuity, face value = single amount at maturity → price = <b>PV<sub>OA</sub>(coupons) + PV<sub>SA</sub>(face value)</b>.`,`PMT = ${c}% × $1,000 ÷ 2 = ${fm(cp)}; n = ${y} × 2 = ${n}; r = ${yld}% ÷ 2 = ${f4(r)} (use the market yield, not the coupon)`,`PV<sub>OA</sub> = ${fm(cp)} × [(1 − (1 + ${f4(r)})<sup>−${n}</sup>) ÷ ${f4(r)}] = ${fm(pa)}`,`PV<sub>SA</sub> = $1,000 ÷ (1 + ${f4(r)})<sup>${n}</sup> = ${fm(pf)}`,`Price = <b>${fm(A)}</b> → ${c>yld?"a premium (coupon above market yield)":c<yld?"a discount (coupon below market yield)":"face value (coupon = yield)"}`]};}},
+     parts:[money("a","Bond price",c2(A),4),rate("b","If you pay that price, what is the approximate yield to maturity? (decimal)",(cp*2+(1000-c2(A))/y)/c2(A),2)],
+     sol:[`Coupons = annuity, face value = single amount at maturity → price = <b>PV<sub>OA</sub>(coupons) + PV<sub>SA</sub>(face value)</b>.`,`PMT = ${c}% × $1,000 ÷ 2 = ${fm(cp)}; n = ${y} × 2 = ${n}; r = ${yld}% ÷ 2 = ${f4(r)} (use the market yield, not the coupon)`,`PV<sub>OA</sub> = ${fm(cp)} × [(1 − (1 + ${f4(r)})<sup>−${n}</sup>) ÷ ${f4(r)}] = ${fm(pa)}`,`PV<sub>SA</sub> = $1,000 ÷ (1 + ${f4(r)})<sup>${n}</sup> = ${fm(pf)}`,`Price = <b>${fm(A)}</b> → ${c>yld?"a premium (coupon above market yield)":c<yld?"a discount (coupon below market yield)":"face value (coupon = yield)"}`,`(b) Approx. YTM = [${fm(cp*2)} + (1,000 − ${c2(A).toFixed(2)}) ÷ ${y}] ÷ ${c2(A).toFixed(2)} = <b>${f4((cp*2+(1000-c2(A))/y)/c2(A))}</b>. It's close to the ${yld}% market yield but not equal, because the approximation ignores time value.`]};}},
  quote:{cat:"Bonds",name:"Reading a bond quote",gen(){
    const co=pick(CO), c=ri(6,16)/2, yr=2026+ri(3,15), q=ri(800,1150)/10;
    return {text:`A quote reads "${co} ${c} of ${yr} at ${q}". Face value is $1,000 and coupons are paid semi-annually. (a) What does the bond cost? (b) What is each semi-annual coupon payment?`,
@@ -126,6 +126,55 @@ const G={
    return {text:`You've just turned ${a1} and want to retire at ${a2} with ${fm(F)}. How much must you put into your retirement account at the end of each year between now and age ${a2}, assuming ${pc(rn)} compounded annually?`,
      parts:[money("a","Annual deposit",c2(A),3)],
      sol:[`Future target, equal end-of-year deposits → solve <b>FV of an ordinary annuity</b> for PMT.`,`r = ${rn}; n = ${a2} − ${a1} = ${n}`,`${fm(F)} = PMT × [((1 + ${rn})<sup>${n}</sup> − 1) ÷ ${rn}] = PMT × ${kOA(rn,n).toFixed(4)} → PMT = <b>${fm(A)}</b>`,`Rounding during the steps here (e.g., to ${fm(A-0.17)}) is marked wrong. Keep every decimal until the end.`]};}},
+
+ ear:{cat:"Rates",name:"Effective annual rates (compare accounts)",gen(){
+   const base=ri(30,70)/1000, ms=[1,4,365], rs=ms.map((m,i)=>Math.round((base-i*0.0005+(i===2?0.0003:0))*10000)/10000);
+   const e=rs.map((r,i)=>Math.pow(1+r/ms[i],ms[i])-1), best=e.indexOf(Math.max(...e))+1;
+   return {text:`Three banks offer savings accounts: Option 1 pays ${pc(rs[0])} compounded annually, Option 2 pays ${pc(rs[1])} compounded quarterly, and Option 3 pays ${pc(rs[2])} compounded daily (365 days). Calculate the effective annual rate of each (decimal, four places) and say which is best.`,
+     parts:[rate("a","EAR, option 1",e[0],1),rate("b","EAR, option 2",e[1],1),rate("c","EAR, option 3",e[2],1),int("d","Best option (1, 2 or 3)",best,1)],
+     sol:[`Effective annual rate = effective rate formula with p = 1: r = (1 + r<sub>nom</sub> ÷ m)<sup>m</sup> − 1.`,...rs.map((r,i)=>`Option ${i+1}: (1 + ${r} ÷ ${ms[i]})<sup>${ms[i]}</sup> − 1 = <b>${f4(e[i])}</b>`),`Highest EAR → <b>option ${best}</b>. More frequent compounding can beat a slightly higher quoted rate.`]};}},
+ semimort:{cat:"Loans & mortgages",name:"Mortgage with semi-monthly payments",gen(){
+   const H=ri(35,95)*10000, dp=pick([.2,.25]), rn=ri(25,60)/1000, T=5;
+   const L=H*(1-dp), r=eff(rn,2,24), n=25*24, PMT=L/kPV(r,n), P2=c2(PMT), int1=L*r, bal=PMT*kPV(r,n-T*24);
+   return {text:`A house costs ${fm(H)}. You pay ${dp*100}% down and take a mortgage on the rest at ${pc(rn)} compounded semi-annually, amortized over 25 years. You pay twice a month (semi-monthly, 24 payments a year), starting at the end of the first half-month. (a) What is each payment? (b) How much of the first payment is interest? (c) How much is owing at renewal after ${T} years?`,
+     parts:[money("a","Semi-monthly payment",P2,3),money("b","Interest in the first payment",c2(int1),2),money("c","Balance after "+T+" years",c2(bal),3,[c2(P2*kPV(r,n-T*24))])],
+     sol:[`Borrowed = ${fm(H)} × ${1-dp} = ${fm(L)}; mortgage = <b>PV of an ordinary annuity</b>.`,`m = 2, p = 24 → r = (1 + ${rn} ÷ 2)<sup>2/24</sup> − 1 = ${f4(r)} (keep every decimal); n = 25 × 24 = ${n}`,`(a) PMT = ${fm(L)} ÷ ${kPV(r,n).toFixed(4)} = <b>${fm(P2)}</b>`,`(b) Interest on the first payment = balance × r = ${fm(L)} × ${f4(r)} = <b>${fm(int1)}</b>; the rest of the payment (${fm(P2-int1)}) repays principal.`,`(c) Balance = PV<sub>OA</sub> of the remaining ${n-T*24} payments = <b>${fm(bal)}</b> (use the unrounded payment from (a)).`]};}},
+ retire2:{cat:"Retirement",name:"Retirement with trips and a bequest",gen(){
+   const y1=ri(25,40), y2=ri(20,35), W=ri(4,10)*500, k=ri(3,12), T=ri(5,15)*1000, B=ri(5,30)*10000, rn=ri(3,6)/100;
+   const r=eff(rn,2,12), n2=y2*12, pw=W*kPV(r,n2)*(1+r), pt=pvsa(T,eff(rn,2,1),k), pb=pvsa(B,eff(rn,2,1),y2), need=pw+pt+pb, n1=y1*12, A=need/kOA(r,n1);
+   return {text:`You'll retire in ${y1} years. Starting at the end of next month you'll save equal monthly amounts. Once you retire, you'll withdraw ${fm(W)} at the start of every month for ${y2} years (first withdrawal on retirement day), take a ${fm(T)} trip at the end of your ${k}th year of retirement, and leave ${fm(B)} to your dog's care fund when the ${y2} years are up. The account earns ${pc(rn)} compounded semi-annually throughout. (a) How much do you need on retirement day? (b) How much must you save each month?`,
+     parts:[money("a","Needed at retirement",c2(need),4),money("b","Monthly saving",c2(A),3)],
+     sol:[`Timeline: savings (ordinary annuity) build to a total at retirement; withdrawals start <b>immediately</b> at retirement (<b>annuity due</b>); the trip and the bequest are <b>single amounts</b> later in retirement. Bring everything back to retirement day.`,`Monthly rate: r = (1 + ${rn} ÷ 2)<sup>2/12</sup> − 1 = ${f4(r)}. Yearly rate for the single amounts: (1 + ${rn} ÷ 2)<sup>2</sup> − 1 = ${f4(eff(rn,2,1))} (or discount monthly with n = years × 12; same answer)`,`Withdrawals: PV<sub>AD</sub> = ${fm(W)} × [(1 − (1 + r)<sup>−${n2}</sup>) ÷ r] × (1 + r) = ${fm(pw)}`,`Trip: ${fm(T)} ÷ (1 + ${f4(eff(rn,2,1))})<sup>${k}</sup> = ${fm(pt)}; bequest: ${fm(B)} ÷ (1 + ${f4(eff(rn,2,1))})<sup>${y2}</sup> = ${fm(pb)}`,`(a) Needed = <b>${fm(need)}</b>`,`(b) FV<sub>OA</sub> target, n = ${n1}: PMT = ${fm(need)} ÷ ${kOA(r,n1).toFixed(4)} = <b>${fm(A)}</b>`]};}},
+ contract:{cat:"NPV",name:"Compare offers (PV today)",gen(){
+   const k=ri(3,8)/100, y=3, a0=ri(38,46)*100000, ad=ri(13,16)*100000, oa=ad+ri(1,2)*100000, bonus=ri(3,8)*100000, ob=ri(11,14)*100000;
+   const pv=[a0, ad*kPV(k,y)*(1+k), oa*kPV(k,y), bonus+ob*kPV(k,y)], best=pv.indexOf(Math.max(...pv))+1;
+   return {text:`An athlete is choosing among four ${y}-year contracts. The interest rate is ${pc(k)}. (1) ${fm(a0)} paid today. (2) ${fm(ad)} a year, starting today. (3) ${fm(oa)} a year, starting one year from now. (4) A ${fm(bonus)} signing bonus today plus ${fm(ob)} a year starting one year from now. What is the present value of the best offer, and which is it?`,
+     parts:[money("a","PV of the best offer",c2(Math.max(...pv)),3),int("b","Best offer (1 to 4)",best,1)],
+     sol:[`Compare at the same point in time: bring every offer back to <b>today</b>.`,`(1) ${fm(pv[0])} (already today)`,`(2) annuity <b>due</b>: ${fm(ad)} × [(1 − (1 + ${k})<sup>−${y}</sup>) ÷ ${k}] × (1 + ${k}) = ${fm(pv[1])}`,`(3) <b>ordinary</b> annuity: ${fm(oa)} × [(1 − (1 + ${k})<sup>−${y}</sup>) ÷ ${k}] = ${fm(pv[2])}`,`(4) ${fm(bonus)} + ${fm(ob)} × [(1 − (1 + ${k})<sup>−${y}</sup>) ÷ ${k}] = ${fm(pv[3])}`,`Best: <b>offer ${best}</b>, worth <b>${fm(Math.max(...pv))}</b> today.`]};}},
+ unknown:{cat:"NPV",name:"Solve for an unknown future amount",gen(){
+   const I=ri(4,20)*1000, a=Math.round(I*ri(15,30)/100/100)*100, b=Math.round(I*ri(25,45)/100/100)*100, k=ri(3,9)/100;
+   const left=I-pvsa(a,k,1)-pvsa(b,k,3), X=left*Math.pow(1+k,5);
+   return {text:`An investment costs ${fm(I)} today. It pays ${fm(a)} at the end of year 1, ${fm(b)} at the end of year 3, and an undisclosed amount at the end of year 5. If the appropriate rate of return is ${pc(k)}, how big must the year-5 payment be for the investment to be worthwhile (NPV = 0)?`,
+     parts:[money("a","Year-5 payment",c2(X),4)],
+     sol:[`Unequal payments → each is a <b>single amount</b>. Worthwhile when PV of all payments = cost.`,`PV of ${fm(a)} = ${fm(pvsa(a,k,1))}; PV of ${fm(b)} = ${fm(pvsa(b,k,3))}`,`PV still needed = ${fm(I)} − ${fm(pvsa(a,k,1))} − ${fm(pvsa(b,k,3))} = ${fm(left)}`,`Move it to year 5: ${fm(left)} × (1 + ${k})<sup>5</sup> = <b>${fm(X)}</b>`]};}},
+ afford:{cat:"Loans & mortgages",name:"What can you afford?",gen(){
+   const S=ri(2,15)*1000, P=ri(20,60)*100, y=ri(3,6), k=ri(30,70)/1000, due=R()<.5;
+   const L=P*kPV(k,y)*(due?1+k:1);
+   return {text:`You have ${fm(S)} saved and can afford loan payments of ${fm(P)} a year ${due?"starting immediately":"starting one year from now"} for ${y} years. The interest rate is ${pc(k)} compounded annually. (a) What's the largest loan you can take? (b) What's the most expensive car you can buy?`,
+     parts:[money("a","Maximum loan",c2(L),3),money("b","Maximum car price",c2(L+S),1)],
+     sol:[`A loan is received today and repaid later → <b>PV of an ${due?"annuity due":"ordinary annuity"}</b>.`,`(a) ${fm(P)} × [(1 − (1 + ${k})<sup>−${y}</sup>) ÷ ${k}]${due?` × (1 + ${k})`:""} = <b>${fm(L)}</b>`,`(b) Car = loan + savings = ${fm(L)} + ${fm(S)} = <b>${fm(L+S)}</b>`]};}},
+ student:{cat:"Loans & mortgages",name:"Will the loan be paid off?",gen(){
+   const L=ri(15,40)*1000, rn=ri(25,60)/1000, y=5, r=eff(rn,4,12), need=L/kPV(r,y*12), P=Math.floor(need*ri(80,95)/100/10)*10;
+   const bal=fvsa(L,r,y*12)-P*kOA(r,y*12);
+   return {text:`You owe ${fm(L)} in student loans, starting to accumulate interest on graduation at ${pc(rn)} compounded quarterly. You plan to pay ${fm(P)} at the end of each month, starting a month after graduation. (a) What monthly payment would pay it off in exactly ${y} years? (b) With your ${fm(P)} plan, how much will you still owe after ${y} years?`,
+     parts:[money("a","Payment that clears it in "+y+" years",c2(need),3),money("b","Still owing after "+y+" years",c2(bal),3)],
+     sol:[`m = 4, p = 12 → r = (1 + ${rn} ÷ 4)<sup>4/12</sup> − 1 = ${f4(r)}; n = ${y*12}`,`(a) Loan today = PV<sub>OA</sub> of payments → PMT = ${fm(L)} ÷ ${kPV(r,y*12).toFixed(4)} = <b>${fm(need)}</b>. Your ${fm(P)} is less, so it won't be paid off.`,`(b) Compare at year ${y}: the loan grows to FV<sub>SA</sub> = ${fm(fvsa(L,r,y*12))}; your payments grow to FV<sub>OA</sub> = ${fm(P*kOA(r,y*12))}`,`Still owing = <b>${fm(bal)}</b>`]};}},
+ reqprofit:{cat:"NPV",name:"Required annual profit",gen(){
+   const C=ri(20,90)*10000, E=ri(5,30)*10000, y=ri(4,8), k=ri(5,10)/100;
+   const pvc=C+E*kPV(k,y), A=pvc/kPV(k,y);
+   return {text:`Expanding internationally will cost ${fm(C)} in marketing immediately, plus ${fm(E)} a year in extra sales staff (paid at each year end) for ${y} years. The cost of capital is ${pc(k)} compounded annually. What average annual profit (at each year end) must the expansion earn over the ${y} years to be worthwhile?`,
+     parts:[money("a","Required annual profit",c2(A),4)],
+     sol:[`Worthwhile when PV of profits ≥ PV of costs (NPV ≥ 0).`,`PV of costs = ${fm(C)} + ${fm(E)} × [(1 − (1 + ${k})<sup>−${y}</sup>) ÷ ${k}] = ${fm(pvc)}`,`Profits are an ordinary annuity: PMT × ${kPV(k,y).toFixed(4)} = ${fm(pvc)} → PMT = <b>${fm(A)}</b> a year`,`Shortcut check: that's the ${fm(E)} staff cost plus ${fm(C/kPV(k,y))} to recover the upfront cost with interest.`]};}},
  margin:{cat:"Margin & stocks",name:"Margin buy vs going long",gen(){
    const P0=ri(20,80), mr=pick([.6,.7,.7,.8]), S=ri(10,40)*10, mo=pick([3,6,9]), ir=ri(3,10)/100, P1=P0+ri(3,15);
    const cmv=S*P0, own=cmv*mr, loan=cmv-own, sl=Math.floor(own/P0);
@@ -219,12 +268,12 @@ function renderStats(){
 /* exam set: 4 problems, about 19 marks, timed */
 let timer=null;
 function startExam(){
-  const pools=[["bond","ytm","quote"],["mortgage","lease","loan_pmt"],["retire","save_pmt","retire_y","ad_fv","npv"],["margin","margincall","eff","pv_oa"]];
+  const pools=[["mortgage","semimort"],["retire","retire2"],["bond"]];
   const ks=pools.map(p=>pick(p));
   exam={ks,probs:ks.map(k=>G[k].gen()),start:Date.now(),checks:[]};
   const tot=exam.probs.reduce((s,p)=>s+p.parts.reduce((a,x)=>a+x.marks,0),0), mins=Math.round(tot*2.2);
   exam.mins=mins;
-  $("tvBox").innerHTML=`<div class="tv-exam-h"><b>Exam set</b> · ${exam.probs.length} problems · ${tot} marks · suggested time <b>${mins} min</b> <span class="tv-clock" id="tvClock"></span></div>`+exam.probs.map((p,i)=>card(p,ks[i],`Problem ${i+1}`)).join("")+`<div class="row-btns"><button class="btn primary" type="button" id="tvSubmit">Submit and mark</button><button class="btn" type="button" id="tvQuit">Leave exam set</button></div>`;
+  $("tvBox").innerHTML=`<div class="tv-exam-h"><b>Exam set</b> · ${exam.probs.length} problems (mortgage, retirement, bond, like recent finals) · ${tot} marks · suggested time <b>${mins} min</b> <span class="tv-clock" id="tvClock"></span></div>`+exam.probs.map((p,i)=>card(p,ks[i],`Problem ${i+1}`)).join("")+`<div class="row-btns"><button class="btn primary" type="button" id="tvSubmit">Submit and mark</button><button class="btn" type="button" id="tvQuit">Leave exam set</button></div>`;
   const boxes=[...$("tvBox").querySelectorAll(".tv-card")]; exam.checks=boxes.map((b,i)=>wire(b,exam.probs[i],ks[i]));
   clearInterval(timer); timer=setInterval(()=>{const el=$("tvClock"); if(!el){clearInterval(timer);return} const s=Math.floor((Date.now()-exam.start)/1000), left=exam.mins*60-s; el.textContent=left>=0?`${Math.floor(left/60)}:${String(left%60).padStart(2,"0")} left`:`${Math.floor(-left/60)} min over`},1000);
   $("tvSubmit").onclick=()=>{clearInterval(timer); let g=0,t=0; exam.checks.forEach(fn=>{const r=fn(true); g+=r.got; t+=r.tot});
