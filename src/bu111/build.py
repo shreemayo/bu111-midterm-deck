@@ -141,6 +141,16 @@ rep('<p class="small">${r._local?"The keyword check looks for the model points a
 
 # the post-midterm survey pop-up is retired on the final deck (the survey page itself stays up)
 rep('\n<script src="/survey-prompt.js" defer></script>','')
+
+# ---------- survey-driven: no MC repeats until the pool is used, random practice question, hint ladder ----------
+rep('function mockSet(){','function fresh(pool){const seen=L.data.mc||{};const a=shuf(pool.filter(q=>!seen[q.id])),b=shuf(pool.filter(q=>seen[q.id]));return [...a,...b]}\nfunction mockSet(){')
+rep('for(const [t,n] of Object.entries(quota)) out.push(...shuf(MCQ.filter(q=>q.t===t)).slice(0,n));','for(const [t,n] of Object.entries(quota)) out.push(...fresh(MCQ.filter(q=>q.t===t)).slice(0,n));')
+rep('const rest=shuf(MCQ.filter(q=>!quota[q.t]&&q.t!=="Key terms")).slice(0,30-out.length);','const rest=fresh(MCQ.filter(q=>!quota[q.t]&&q.t!=="Key terms")).slice(0,30-out.length);')
+rep('$("mcTopic").onclick=()=>{mcMode="topic";mcStart(shuf(mcT==="All"?MCQ:MCQ.filter(q=>q.t===mcT)))};','$("mcTopic").onclick=()=>{mcMode="topic";mcStart(fresh(mcT==="All"?MCQ:MCQ.filter(q=>q.t===mcT)))};')
+rep('<p class="sub" id="setIntro"></p>','<p class="sub" id="setIntro"></p>\n    <div class="row-btns"><button class="btn" id="pRand" type="button">Random question</button></div>')
+rep('$("setScen").onclick=()=>setPset("scen"); $("setLect").onclick=()=>setPset("lect");','$("setScen").onclick=()=>setPset("scen"); $("setLect").onclick=()=>setPset("lect");\n'+rd("survey_patch.js"))
+rep('<button class="btn" id="modelBtn">','<button class="btn" id="hintBtn" type="button">Hint</button>\n        <button class="btn" id="modelBtn">')
+rep('$("feedback").hidden=true; $("model").hidden=true; $("aiBox").innerHTML="";','hintLv=0; $("hintBtn").textContent="Hint"; $("feedback").hidden=true; $("model").hidden=true; $("aiBox").innerHTML="";')
 # ---------- styles ----------
 rep('</style>\n<style>body{margin:0}',rd("final.css")+'</style>\n<style>body{margin:0}')
 open(os.path.join(ROOT,"bu111.html"),"w",encoding="utf-8").write(s)
