@@ -229,27 +229,27 @@ dict(id="fs12",title="Aging town, shrinking store",topics="Social & Demographics
    "Strategy: automation or recruiting older workers",
    "Opportunity: seniors' needs such as delivery, smaller portions, health and pharmacy products",
    "Strategy: home delivery or a seniors' service tied to meeting customer needs"])]),
-dict(id="fs13",title="Women's sports brand eyes the world",topics="Globalization & Entry, Ansoff Matrix, Diamond-E",
- scenario="Stride, a Canadian maker of women's running and training gear, sells through its own website and 30 Canadian retailers. It has a loyal following and a strong brand at home, $4M in cash and no international staff. Management is comparing Scandinavia, the rest of Europe and Asia-Pacific (APAC). APAC is the biggest market but is crowded with low-cost manufacturers; Scandinavia is small, wealthy and very active; Europe is large with many established brands. (Modelled on the Lab 11 international expansion activity.)",
- parts=[("a","Which Ansoff mode is this, and what would turn it into the riskiest mode?",2,[
-   "Market development: the same products sold to customers in new geographic markets",
-   "If Stride also launched new or adapted products abroad (e.g., IoT wearables), it becomes diversification, the riskiest mode, and splits volume, reducing production efficiencies"]),
-  ("b","Build a short force field analysis for expanding abroad: two forces for and two against.",4,[
-   "For: growth in the global market is largely outside Canada, so expanding captures it",
-   "For: a strong, differentiated brand and loyal following to build on (Diamond-E resources)",
-   "Against: no international experience or staff (Diamond-E organization) and limited cash for a high-investment strategy",
-   "Against: strong rivals and saturated markets (Porter's rivalry) and the liability of foreignness (culture, sizing, marketing)",
-   "Notes tactics to weaken a key opposing force (e.g., partner with a local distributor)"]),
-  ("c","Use three country-selection criteria to compare Scandinavia and APAC and recommend one.",3,[
-   "Average spending and customer reachability: Scandinavia is wealthy and active, so customers can afford and want premium gear",
-   "Competition: APAC is crowded with low-cost manufacturers, hard to win on price; Scandinavia is less contested for a premium niche",
-   "Population / market size: APAC is far bigger, but size alone doesn't mean you can win it",
-   "Recommends Scandinavia (or justifies another choice) tied to the criteria"]),
-  ("d","Recommend an entry strategy and justify it with the Diamond-E.",3,[
-   "Sales agent/distributor (or an alliance with a local retailer), since Stride lacks market knowledge and a network",
-   "Management preferences: test, learn and expand before committing more",
-   "Resources: $4M can't support a foreign subsidiary; production can stay in Canada",
-   "Risk/trade-off: shared attention and less marketing control; protect brand with a good agreement"])]),
+dict(id="lm3",title="Lab 11 case: WIN seeks expansion",topics="Globalization & Entry, Ansoff Matrix, Diamond-E, TVM",
+ scenario="From the Lab #11 case. Patricia owns Waterloo INnovative (WIN) Sports Manufacturing, a respected Canadian premium brand of women's hockey equipment (no skates). She has a Waterloo plant with excess capacity, a design team of former athletes and materials specialists, a dominant share of the Canadian women's hockey niche, and sells through Sport Chek, specialty stores and a fast-growing online store with video-chat fitting help. She builds the brand with pro athlete endorsements, team and tournament sponsorships and influencers. She has no international experience, but dreams of being the beloved brand of female athletes worldwide. Her bank will lend $700,000 at 4% compounded annually, repaid monthly over 7 years. She won't make men's equipment.",
+ parts=[("a","What monthly payment will Patricia make on the $700,000 loan?",3,[
+   "Loan repaid by end-of-month payments → PV of an ordinary annuity",
+   "Compounding (annual) ≠ payments (monthly): r = (1.04)^(1/12) − 1 = 0.0032737 (keep every decimal); n = 7 × 12 = 84",
+   "PMT = 700,000 ÷ [(1 − 1.0032737^−84) ÷ 0.0032737] = $9,545.14 a month"]),
+  ("b","Name the Ansoff mode for (i) selling women's hockey gear abroad and (ii) launching women's soccer gear abroad, and compare their risk.",3,[
+   "(i) Market development: existing products to new geographic markets",
+   "(ii) Diversification: new products for new markets, the riskiest mode",
+   "Diversification splits production volume and needs new design and supplier capabilities, while market development uses the existing plant's excess capacity and brand"]),
+  ("c","Build a force field analysis for market development: two enabling and two constraining forces, with a tactic to weaken one constraint.",4,[
+   "Enabling: excess plant capacity and bank financing (Diamond-E resources)",
+   "Enabling: strong premium brand, design talent and online channel that can reach customers abroad (organization, KSF of distinct competitive advantage)",
+   "Constraining: no international experience or market knowledge; liability of foreignness (sizing, marketing, distribution)",
+   "Constraining: women's hockey is small outside a few countries, and big rivals (Nike) are well established",
+   "Tactic: partner with a local distributor or specialty retailer; start with online sales and athlete endorsements in the new market"]),
+  ("d","Choose criteria for an alternative matrix comparing regions, and recommend an entry mode.",4,[
+   "Criteria: market size for women's hockey, average spending, customer reachability, competition, liability of foreignness, distance, administrative barriers",
+   "Likely fit: the US (or Scandinavia/Northern Europe) where women's hockey is popular and incomes are high, with low psychic distance for the US",
+   "Entry mode: sales agent/distributor or direct online export, since she lacks market knowledge and keeps production in Waterloo",
+   "Diamond-E: management preference for a bold dream but no experience argues for staged entry; a foreign subsidiary needs more resources and knowledge than she has"])]),
 dict(id="fs14",title="Too many pizza shops?",topics="Estimation",
  scenario="A franchisor is deciding whether to open another pizza restaurant in a city of 300,000 people. There are already 85 pizza restaurants in the city.",
  parts=[("a","Explain how you would decide whether the city already has too many pizza restaurants.",3,[

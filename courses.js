@@ -12,5 +12,5 @@ window.SD_COURSES = [
     inside: ["11 topics from zero", "250+ practice questions", "2 mock midterms", "AI marking prompts"] },
   { id: "bu111", href: "/bu111", school: "Wilfrid Laurier University", short: "Laurier", code: "BU111", name: "Understanding the Business Environment",
     exam: Date.UTC(2026, 11, 12, 17, 0, 0), examText: "Final Sat Dec 12 · 12:00 to 2:30 pm",
-    inside: ["Every final topic, 50+ diagrams", "TVM lab: new problems checked to the cent", "305 multiple choice", "385 flashcards"] }
+    inside: ["Every final topic, 50+ diagrams", "TVM lab: new problems checked to the cent", "305 multiple choice", "388 flashcards"] }
 ];
