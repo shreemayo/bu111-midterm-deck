@@ -75,7 +75,7 @@ button:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
 <main class="page">
   <section>
     <span class="eyebrow">Study Deck · Always free<span class="cd" id="cd"></span></span>
-    <h1>Study for your midterms <em>with a plan.</em></h1>
+    <h1>Study for your exams <em>with a plan.</em></h1>
     <p class="lede">Notes built from the course material, practice that targets what you keep missing, and progress that's always saved.</p>
     <ul class="feats">
       <li><b>One login</b>Sign up with your @mylaurier.ca, @wlu.ca or @uwaterloo.ca email</li>
@@ -160,8 +160,8 @@ fetch("/api/me?config=1").then(r=>r.ok?r.json():null).then(c=>{if(c&&c.domains&&
 if(resetToken) setMode("newpw"); else if(location.hash==="#signup") setMode("signup");
 // Courses on the site, from courses.js, so new ones appear here automatically.
 (function courses(){const cs=window.SD_COURSES||[];if(!cs.length)return;$("courseLine").innerHTML="<b>Courses:</b>"+cs.map(c=>`<span class=\"c\">${c.code.replace(/[<>&]/g,"")}</span>`).join("")+"<i>more coming</i>";$("courseLine").hidden=false})();
-// Countdown to the soonest upcoming midterm among the courses in courses.js.
-(function cd(){const exams=(window.SD_COURSES||[]).filter(c=>c.exam>Date.now()).sort((a,b)=>a.exam-b.exam);if(!exams.length)return;const c=exams[0],h=Math.floor((c.exam-Date.now())/36e5),d=Math.floor(h/24);$("cd").textContent=c.code+" midterm "+(d>=1?`in ${d} day${d>1?"s":""}`:`in ${h} h`)})();
+// Countdown to the soonest upcoming exam among the courses in courses.js.
+(function cd(){const exams=(window.SD_COURSES||[]).filter(c=>c.exam>Date.now()).sort((a,b)=>a.exam-b.exam);if(!exams.length)return;const c=exams[0],h=Math.floor((c.exam-Date.now())/36e5),d=Math.floor(h/24);$("cd").textContent=c.code+(/^final/i.test(c.examText||"")?" final ":" midterm ")+(d>=1?`in ${d} day${d>1?"s":""}`:`in ${h} h`)})();
 </script>
 </body>
 </html>

@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Study Deck</title>
-<meta name="description" content="Course study decks for Laurier and Waterloo students: lessons, practice, mock midterms and progress tracking under one account.">
+<meta name="description" content="Course study decks for Laurier and Waterloo students: lessons, practice, mock exams and progress tracking under one account.">
 <link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns=%27http://www.w3.org/2000/svg%27%20viewBox=%270%200%2064%2064%27%3E%3Crect%20width=%2764%27%20height=%2764%27%20rx=%2714%27%20fill=%27%234f2683%27/%3E%3Crect%20x=%2712%27%20y=%2716%27%20width=%2730%27%20height=%2722%27%20rx=%274%27%20fill=%27none%27%20stroke=%27%23e3b84a%27%20stroke-width=%274%27/%3E%3Crect%20x=%2722%27%20y=%2726%27%20width=%2730%27%20height=%2722%27%20rx=%274%27%20fill=%27%234f2683%27%20stroke=%27%23e3b84a%27%20stroke-width=%274%27/%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Familjen+Grotesk:wght@400;500;600;700&family=Newsreader:opsz,wght@6..72,400;6..72,500;6..72,600&display=swap">
@@ -142,6 +142,7 @@ function render(user,courses){
   const now=Date.now();
   const order=[...COURSES].sort((a,b)=>{const ua=a.exam>now,ub=b.exam>now;return ua!==ub?(ua?-1:1):(ua?a.exam-b.exam:b.exam-a.exam)});
   const nextId=(order.find(c=>c.exam>now)||{}).id;
+  const kind=c=>/^final/i.test(c.examText||"")?"Final":"Midterm";
   $("grid").innerHTML=order.map(c=>{
     const u=until(c.exam), p=courses[c.id]||null, ready=p&&p.sum&&typeof p.sum.ready==="number"?Math.max(0,Math.min(100,p.sum.ready)):null;
     let prog="";
@@ -152,7 +153,7 @@ function render(user,courses){
     }
     return `<article class="course${c.id===nextId?" next":""}">
       <div class="c-head"><div><div class="school">${esc(c.school)}</div><div class="code">${esc(c.code)}</div><p class="cname">${esc(c.name)}</p></div>
-      <span class="chip${u?"":" done"}">${u?esc("Midterm "+u):"Midterm finished"}</span></div>
+      <span class="chip${u?"":" done"}">${u?esc(kind(c)+" "+u):kind(c)+" finished"}</span></div>
       <p class="exam"><b>${esc(c.examText)}</b></p>
       <ul class="inside">${c.inside.map(x=>`<li>${esc(x)}</li>`).join("")}</ul>
       ${prog}
