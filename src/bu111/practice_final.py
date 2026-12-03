@@ -229,6 +229,144 @@ dict(id="fs12",title="Aging town, shrinking store",topics="Social & Demographics
    "Strategy: automation or recruiting older workers",
    "Opportunity: seniors' needs such as delivery, smaller portions, health and pharmacy products",
    "Strategy: home delivery or a seniors' service tied to meeting customer needs"])]),
+dict(id="fs13",title="Women's sports brand eyes the world",topics="Globalization & Entry, Ansoff Matrix, Diamond-E",
+ scenario="Stride, a Canadian maker of women's running and training gear, sells through its own website and 30 Canadian retailers. It has a loyal following and a strong brand at home, $4M in cash and no international staff. Management is comparing Scandinavia, the rest of Europe and Asia-Pacific (APAC). APAC is the biggest market but is crowded with low-cost manufacturers; Scandinavia is small, wealthy and very active; Europe is large with many established brands. (Modelled on the Lab 11 international expansion activity.)",
+ parts=[("a","Which Ansoff mode is this, and what would turn it into the riskiest mode?",2,[
+   "Market development: the same products sold to customers in new geographic markets",
+   "If Stride also launched new or adapted products abroad (e.g., IoT wearables), it becomes diversification, the riskiest mode, and splits volume, reducing production efficiencies"]),
+  ("b","Build a short force field analysis for expanding abroad: two forces for and two against.",4,[
+   "For: growth in the global market is largely outside Canada, so expanding captures it",
+   "For: a strong, differentiated brand and loyal following to build on (Diamond-E resources)",
+   "Against: no international experience or staff (Diamond-E organization) and limited cash for a high-investment strategy",
+   "Against: strong rivals and saturated markets (Porter's rivalry) and the liability of foreignness (culture, sizing, marketing)",
+   "Notes tactics to weaken a key opposing force (e.g., partner with a local distributor)"]),
+  ("c","Use three country-selection criteria to compare Scandinavia and APAC and recommend one.",3,[
+   "Average spending and customer reachability: Scandinavia is wealthy and active, so customers can afford and want premium gear",
+   "Competition: APAC is crowded with low-cost manufacturers, hard to win on price; Scandinavia is less contested for a premium niche",
+   "Population / market size: APAC is far bigger, but size alone doesn't mean you can win it",
+   "Recommends Scandinavia (or justifies another choice) tied to the criteria"]),
+  ("d","Recommend an entry strategy and justify it with the Diamond-E.",3,[
+   "Sales agent/distributor (or an alliance with a local retailer), since Stride lacks market knowledge and a network",
+   "Management preferences: test, learn and expand before committing more",
+   "Resources: $4M can't support a foreign subsidiary; production can stay in Canada",
+   "Risk/trade-off: shared attention and less marketing control; protect brand with a good agreement"])]),
+dict(id="fs14",title="Too many pizza shops?",topics="Estimation",
+ scenario="A franchisor is deciding whether to open another pizza restaurant in a city of 300,000 people. There are already 85 pizza restaurants in the city.",
+ parts=[("a","Explain how you would decide whether the city already has too many pizza restaurants.",3,[
+   "Location ratio: compare people (or households) per restaurant with a benchmark city; too many stores per person = saturated, too few = opportunity",
+   "Estimate total demand: households × pizza orders per household per month × average order value",
+   "Compare demand per store with the revenue a store needs to be viable"]),
+  ("b","Estimate the annual pizza demand in dollars, stating your assumptions.",4,[
+   "Uses households (pizza is shared): 300,000 ÷ 2.5 = 120,000 households",
+   "Assumes orders per household per month (e.g., 2) and an average order (e.g., $30) with a reason",
+   "Aggregates: 120,000 × 2 × 12 × $30 = $86.4M per year",
+   "Divides by 85 stores (about $1M each) and judges whether that's enough"]),
+  ("c","Name two refinements that would improve the estimate.",2,[
+   "Segment by age or household type (students and families order more than seniors)",
+   "Remove the share bought from grocery stores (frozen pizza), or adjust for seasonality",
+   "Use a proxy such as delivery-app data or flour sold"])]),
+dict(id="fs15",title="The robot vacuum price war",topics="Technology, Five Forces",
+ scenario="Robot vacuums keep getting better and cheaper. Dozens of brands now sell near-identical models online, and customers compare prices on Amazon in seconds.",
+ parts=[("a","Use three of Porter's forces to explain how technology has reduced profitability in this industry.",3,[
+   "Threat of new entrants: off-the-shelf parts and online sales lower barriers to entry, so many brands enter",
+   "Buyer power: price comparison online gives buyers full information and low switching costs",
+   "Rivalry: near-identical products compete on price; technology makes imitation fast",
+   "Supplier power: a few chip or sensor makers can raise costs"]),
+  ("b","Explain how a firm could use technology to push back on one of those forces.",2,[
+   "Creates lock-in or switching costs: an app ecosystem, saved maps of the home, compatible accessories (complementary goods)",
+   "Differentiation through patented features or proprietary technology (protect with IP)"]),
+  ("c","Is a cheap robot vacuum a sustaining or a disruptive innovation for traditional upright vacuum makers? Justify.",3,[
+   "Disruptive if it started with lower performance (weaker suction) but a different package customers didn't initially value (automation, convenience) and improved until it met mainstream needs",
+   "Sustaining innovations improve performance along the dimensions mainstream customers already value",
+   "Tactic for incumbents: monitor outside your mainstream, partner with young firms or set up an independent venture unit"])]),
+dict(id="fs16",title="New product, same customers",topics="Ansoff Matrix",
+ scenario="Maple Oat, a popular Canadian granola brand sold in grocery stores, is considering two ideas: (1) launching oat milk under the Maple Oat name in the same stores, or (2) buying a small chain of Ontario cafes.",
+ parts=[("a","Identify the Ansoff mode for each idea and rank them by risk.",3,[
+   "Oat milk: product development (new product for existing customers and channels)",
+   "Cafe chain: diversification (new product/service and new customers), related through the brand",
+   "Diversification is riskier: many activities and capabilities must be created or changed"]),
+  ("b","Give two benefits and two challenges of the oat milk idea.",4,[
+   "Benefits: builds on customer knowledge and brand equity; uses existing distribution (grocery relationships)",
+   "Benefits: complementary products and bundling with granola",
+   "Challenges: needs new production capabilities (liquid, refrigeration) and gives up production efficiencies",
+   "Challenges: brand fit risk and a crowded category with strong rivals; possible cannibalization is low here"]),
+  ("c","Suggest a tactic to reduce the risk of the cafe idea.",1,[
+   "Acquire an existing chain with the capabilities (as proposed), or use a joint venture/alliance; keep it related to the brand"])]),
+dict(id="fs17",title="Ottawa changes the rules",topics="Political & Ownership, Five Forces",
+ scenario="The federal government announces three changes: (1) a new tax on single-use plastic packaging, (2) a subsidy for Canadian electric-vehicle battery plants, and (3) letting two new wireless carriers into the Canadian market.",
+ parts=[("a","For each change, identify the role of government and the Porter's force it affects most.",3,[
+   "Packaging tax: taxation (a restrictive tax), raising input costs and affecting supplier power or substitutes (alternative packaging)",
+   "Battery subsidy: business support (subsidy), lowering barriers to entry and costs for battery makers",
+   "New carriers: laws and regulations (competition policy via the CRTC), raising the threat of new entrants and rivalry"]),
+  ("b","Name a business that sees each change as a threat and one that sees it as an opportunity.",3,[
+   "Packaging tax: threat to a fast-food chain or plastics maker; opportunity for a compostable packaging company",
+   "Battery subsidy: opportunity for EV and battery firms; threat to firms competing for the same workers or to foreign battery importers",
+   "New carriers: threat to Rogers, Bell, Telus; opportunity for consumers and for phone retailers or tower suppliers"]),
+  ("c","Explain how the incumbent carriers might try to influence this decision.",2,[
+   "Lobbying (registered lobbyists, trade associations)",
+   "Collaboration/input (consultation with the CRTC) and advertising to sway public opinion"])]),
+dict(id="fs18",title="Which pillar should fund us?",topics="Investments",
+ scenario="Three companies need money: a 2-person bakery that needs $40,000 for an oven; a fast-growing software startup that needs $5M but has no profits; and a large established manufacturer that needs $200M for a new plant.",
+ parts=[("a","Match each company to the pillar of the Canadian financial system it would most likely use, and explain why.",3,[
+   "Bakery: a chartered bank (or credit union), the primary lending source for small businesses; a secured loan using the oven as collateral",
+   "Startup: a specialized lending and saving intermediary such as a venture capital firm, which takes equity for high risk",
+   "Manufacturer: an investment dealer to issue stocks or bonds to the public (primary market underwriting)"]),
+  ("b","Should the manufacturer issue bonds or shares? Give the costs and benefits of each.",4,[
+   "Bonds (debt): owners keep control and interest is tax deductible, but interest and principal are legally binding",
+   "Shares (equity): no repayment or interest, but ownership and control are diluted and profits are shared",
+   "Considers current interest rates and the firm's existing debt load",
+   "Makes a recommendation with a reason"])]),
+dict(id="fs19",title="Why is a mortgage a PV?",topics="TVM",
+ scenario="A classmate keeps mixing up the TVM formulas on practice problems. Help them with the concepts.",
+ parts=[("a","Explain why money changes value over time and name the three factors that drive it.",2,[
+   "A dollar today is worth more than a dollar later because it can earn a return",
+   "Interest (opportunity cost), risk, and inflation"]),
+  ("b","Explain why a loan repaid with equal payments is always a present value of an annuity.",2,[
+   "The amount borrowed is received today (time 0), and the payments are a series of equal amounts in the future",
+   "The loan equals the value today of all future payments discounted at the loan rate"]),
+  ("c","Give the clues in a question that tell you to use a single amount, an ordinary annuity, an annuity due, or a perpetuity.",4,[
+   "Single amount: one deposit or one payment ('a lump sum', 'invest $X today')",
+   "Ordinary annuity: equal payments at the end of each period ('end of each month')",
+   "Annuity due: equal payments at the beginning ('starting today', 'beginning of each year', most leases)",
+   "Perpetuity: equal payments forever (preferred share dividends)"]),
+  ("d","When must you use an effective rate, and what happens if you round it?",2,[
+   "When the compounding frequency differs from the payment frequency (e.g., semi-annual compounding with monthly payments)",
+   "r = (1 + nominal ÷ m)^(m/p) − 1; rounding it changes the answer, so keep every decimal (store it in the calculator)"])]),
+dict(id="fs20",title="The cohort squeeze",topics="Social & Demographics, KSFs & KPIs",
+ scenario="A national hardware retailer's best staff are Baby Boomers who are retiring. It is trying to hire Gen Z, and its customers are increasingly Millennial first-time homeowners.",
+ parts=[("a","Compare Boomers and Gen Z as employees.",3,[
+   "Boomers: shaped by a large cohort and competition, loyal, value job security and long careers in one place",
+   "Gen Z: digital natives/integrators, expect flexibility, purpose, feedback and growth, comfortable switching employers",
+   "Implication: job design differs (training through tech, flexible schedules, career paths)"]),
+  ("b","Explain how the retailer's actions for the KSF 'gaining employee commitment' should change, and a KPI that would show whether it works.",3,[
+   "Hire, train, motivate differently: recruit on social media, digital training, mentoring from retiring Boomers",
+   "KPI: employee turnover or number of applications",
+   "Explains the impact: high turnover raises hiring and training costs and hurts service quality"]),
+  ("c","How should it adapt to win Millennial customers?",2,[
+   "Online research and shopping, how-to content, price transparency, values-driven brands",
+   "Links to meeting customer needs and a KPI such as market share or Net Promoter Score"])]),
+dict(id="fs21",title="Partner or own it?",topics="Globalization & Entry",
+ scenario="A Canadian food company wants to enter India. India limits foreign ownership in some food retail, distribution is fragmented, and the company knows little about local tastes.",
+ parts=[("a","Explain why a joint venture may suit this situation.",3,[
+   "Political or trade barriers: the government restricts foreign ownership or requires a local partner",
+   "A local partner brings market knowledge, distribution networks and relationships with officials",
+   "Shares investment and risk"]),
+  ("b","What are the risks of a joint venture, and what capabilities does the company need?",3,[
+   "Risks: the partner doesn't deliver as promised, incompatibilities, disagreements over strategy; hard to break up; costs time, personnel and money",
+   "Capabilities: something of value for the partner (brand, products, technology), and the ability to negotiate, supervise and work in partnership"]),
+  ("c","Compare a joint venture with a foreign subsidiary on control and risk.",2,[
+   "A subsidiary gives full control and keeps all profits but needs the most investment and exposure to political risk",
+   "A joint venture shares control and profits but lowers investment and gives local know-how"])]),
+dict(id="fs22",title="Sole proprietor to corporation",topics="Political & Ownership",
+ scenario="Dev runs a profitable landscaping business as a sole proprietor. A client was injured on a job site and is threatening to sue, and Dev wants to buy two more trucks.",
+ parts=[("a","Explain the liability risk Dev faces as a sole proprietor.",2,[
+   "Unlimited liability: the business's debts and legal claims are Dev's personal obligations, so his house and savings are at risk",
+   "The owner and the business are the same legal entity"]),
+  ("b","Compare a partnership and a private corporation as alternatives for Dev.",4,[
+   "Partnership: a partner can bring money and skills; few regulations; but liability is unlimited (general partnership) and you're liable for your partner's decisions",
+   "Private corporation: limited liability (to the investment), a separate legal entity, taxed at the corporate rate",
+   "Corporation costs more to set up and has more regulation than a sole proprietorship",
+   "Recommends incorporating as a private corporation given the lawsuit risk and growth"])]),
 ]
 
 # End-of-lecture "Questions to think about", final decks

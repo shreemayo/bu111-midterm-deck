@@ -169,6 +169,29 @@ const G={
    return {text:`You owe ${fm(L)} in student loans, starting to accumulate interest on graduation at ${pc(rn)} compounded quarterly. You plan to pay ${fm(P)} at the end of each month, starting a month after graduation. (a) What monthly payment would pay it off in exactly ${y} years? (b) With your ${fm(P)} plan, how much will you still owe after ${y} years?`,
      parts:[money("a","Payment that clears it in "+y+" years",c2(need),3),money("b","Still owing after "+y+" years",c2(bal),3)],
      sol:[`m = 4, p = 12 → r = (1 + ${rn} ÷ 4)<sup>4/12</sup> − 1 = ${f4(r)}; n = ${y*12}`,`(a) Loan today = PV<sub>OA</sub> of payments → PMT = ${fm(L)} ÷ ${kPV(r,y*12).toFixed(4)} = <b>${fm(need)}</b>. Your ${fm(P)} is less, so it won't be paid off.`,`(b) Compare at year ${y}: the loan grows to FV<sub>SA</sub> = ${fm(fvsa(L,r,y*12))}; your payments grow to FV<sub>OA</sub> = ${fm(P*kOA(r,y*12))}`,`Still owing = <b>${fm(bal)}</b>`]};}},
+ nper:{cat:"Loans & mortgages",name:"How long? (solve for n)",gen(){
+   if(R()<.5){
+     const L=ri(30,70)*1000, rn=ri(5,9)/100, r=eff(rn,4,12), P=ri(Math.ceil(L*r/10)+8,Math.ceil(L*r/10)+40)*10;
+     const nx=-Math.log(1-L*r/P)/Math.log(1+r), N=Math.ceil(nx-1e-9);
+     return {text:`A friend borrows ${fm(L)} at ${pc(rn)} compounded quarterly and agrees to pay ${fm(P)} at the end of each month until the loan is paid off. (a) How many monthly payments will it take? (b) About how many years is that?`,
+       parts:[int("a","Number of monthly payments (round up)",N,4),money("b","Years (n ÷ 12, 2 decimals)",c2(N/12),1,[c2(nx/12)])],
+       sol:[`A loan today repaid by end-of-month payments → <b>PV of an ordinary annuity</b>, solved for n.`,`m = 4, p = 12 → r = (1 + ${rn} ÷ 4)<sup>4/12</sup> − 1 = ${f4(r)} (keep every decimal)`,`${fm(L)} = ${fm(P)} × [(1 − (1 + r)<sup>−n</sup>) ÷ r] → (1 + r)<sup>−n</sup> = 1 − ${fm(L)} × r ÷ ${fm(P)} = ${(1-L*r/P).toFixed(6)}`,`Take logs: n = −ln(${(1-L*r/P).toFixed(6)}) ÷ ln(1 + r) = ${nx.toFixed(2)}`,`(a) A part-payment still counts, so round up: <b>${N} payments</b>`,`(b) ${N} ÷ 12 = <b>${(N/12).toFixed(2)} years</b> (about ${Math.floor(N/12)} years and ${N%12} months)`]};
+   }
+   const T=ri(40,150)*1000, P=ri(2,8)*1000, rn=ri(2,6)/100, nx=Math.log(1+T*rn/P)/Math.log(1+rn), N=Math.ceil(nx-1e-9);
+   return {text:`You can save ${fm(P)} at the end of every year in an account earning ${pc(rn)} compounded annually. How many years until you have at least ${fm(T)}?`,
+     parts:[int("a","Years (round up)",N,3)],
+     sol:[`Equal end-of-year deposits building to a target → <b>FV of an ordinary annuity</b>, solved for n.`,`${fm(T)} = ${fm(P)} × [((1 + ${rn})<sup>n</sup> − 1) ÷ ${rn}] → (1.${String(Math.round(rn*100)).padStart(2,"0")})<sup>n</sup> = 1 + ${fm(T)} × ${rn} ÷ ${fm(P)} = ${(1+T*rn/P).toFixed(6)}`,`n = ln(${(1+T*rn/P).toFixed(6)}) ÷ ln(${1+rn}) = ${nx.toFixed(2)}`,`You need a whole extra deposit to pass the target, so round up: <b>${N} years</b>`]};}},
+ mortlump:{cat:"Loans & mortgages",name:"Mortgage with a lump-sum prepayment",gen(){
+   const H=ri(240,420)*1000, dpv=ri(5,15)*5000, L=H-dpv, rn=ri(35,65)/1000, r=eff(rn,2,12), n=300, P=L/kPV(r,n), T=5, LS=ri(1,5)*5000;
+   const bal0=P*kPV(r,n-T*12), bal=bal0-LS, prin=L-bal;
+   return {text:`You buy a home for ${fm(H)} with a ${fm(dpv)} down payment and take a 5-year mortgage term at ${pc(rn)} compounded semi-annually, amortized over 25 years, with payments at the end of each month. At the end of the 5-year term, right before renewing, you also pay a lump sum of ${fm(LS)}. (a) What is the monthly payment? (b) How much will you owe when you renew? (c) How much principal will you have repaid by then, including the lump sum?`,
+     parts:[money("a","Monthly payment",c2(P),3),money("b","Balance at renewal (after the lump sum)",c2(bal),3,[c2(c2(P)*kPV(r,n-T*12)-LS)]),money("c","Principal repaid",c2(prin),2,[c2(L-(c2(P)*kPV(r,n-T*12)-LS))])],
+     sol:[`Borrowed = ${fm(H)} − ${fm(dpv)} = ${fm(L)}. A mortgage is a <b>PV of an ordinary annuity</b>.`,`m = 2, p = 12 → r = (1 + ${rn} ÷ 2)<sup>2/12</sup> − 1 = ${f4(r)} (keep every decimal); n = 25 × 12 = 300`,`(a) PMT = ${fm(L)} ÷ ${kPV(r,n).toFixed(4)} = <b>${fm(P)}</b>`,`(b) Balance before the lump sum = PV<sub>OA</sub> of the remaining ${n-T*12} payments = ${fm(bal0)}. Subtract the lump sum: ${fm(bal0)} − ${fm(LS)} = <b>${fm(bal)}</b>`,`(c) Principal repaid = amount borrowed − balance = ${fm(L)} − ${fm(bal)} = <b>${fm(prin)}</b>`,`At renewal you'd re-calculate the payment on ${fm(bal)} over the remaining 20 years at the new rate.`]};}},
+ loanint:{cat:"Loans & mortgages",name:"Interest paid and balance owing",gen(){
+   const L=ri(2,20)*1000, rn=ri(5,11)/100, n=ri(4,8), t=ri(2,n-1), P=L/kPV(rn,n), I=P*n-L, B=P*kPV(rn,n-t);
+   return {text:`You borrow ${fm(L)} at ${pc(rn)} compounded annually and repay it with ${n} equal payments at the end of each year. (a) What is each payment? (b) How much interest do you pay in total over the life of the loan? (c) What is the balance still owing right after the ${t}${t===2?"nd":t===3?"rd":"th"} payment?`,
+     parts:[money("a","Annual payment",c2(P),2),money("b","Total interest",c2(I),2,[c2(c2(P)*n-L)]),money("c","Balance after "+t+" payments",c2(B),3,[c2(c2(P)*kPV(rn,n-t))])],
+     sol:[`Loan today = <b>PV of an ordinary annuity</b>; r = ${pc(rn)}, n = ${n}`,`(a) PMT = ${fm(L)} ÷ ${kPV(rn,n).toFixed(4)} = <b>${fm(P)}</b>`,`(b) Interest = total paid − amount borrowed = ${fm(P)} × ${n} − ${fm(L)} = <b>${fm(I)}</b>`,`(c) The balance owing is the PV of the payments still to come: ${n-t} left. Balance = ${fm(P)} × [(1 − (1 + ${rn})<sup>−${n-t}</sup>) ÷ ${rn}] = <b>${fm(B)}</b>`,`Shortcut to remember: balance at any point = PV<sub>OA</sub> of the remaining payments.`]};}},
  reqprofit:{cat:"NPV",name:"Required annual profit",gen(){
    const C=ri(20,90)*10000, E=ri(5,30)*10000, y=ri(4,8), k=ri(5,10)/100;
    const pvc=C+E*kPV(k,y), A=pvc/kPV(k,y);
