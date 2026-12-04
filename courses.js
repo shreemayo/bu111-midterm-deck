@@ -19,7 +19,7 @@ window.SD_COURSES = [
         inside: ["Diamond-E, KSFs and KPIs, PEST, Five Forces, Generic Strategies", "Analytical thinking, case method and citing", "87 multiple choice, 174 flashcards", "Mock midterms and short answers"] },
       { kind: "Final", label: "Final prep", href: "/bu111",
         exam: Date.UTC(2026, 11, 12, 17, 0, 0), examText: "Final Sat Dec 12 · 12:00 to 2:30 pm",
-        inside: ["Every post-midterm topic, plus the models it applies", "TVM lab: new problems checked to the cent", "234 multiple choice, 292 flashcards", "Mock finals and exam-style short answers"] }
+        inside: ["Every post-midterm topic, plus the models it applies", "TVM lab: new problems checked to the cent", "234 multiple choice, 294 flashcards", "Mock finals and exam-style short answers"] }
     ] }
 ];
 
