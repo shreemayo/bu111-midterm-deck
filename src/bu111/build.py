@@ -32,6 +32,11 @@ for c in newc: assert len(c["q"])>5
 for m in newm: assert len(m["o"])==4 and len(set(m["o"]))==4, m["s"]
 assert len({c["id"] for c in newc})==len(newc) and len({m["id"] for m in newm})==len(newm)
 newp=[{"id":p["id"],"title":p["title"],"topics":p["topics"],"scenario":p["scenario"],"parts":[list(x) for x in p["parts"]]} for p in FP]
+# Final-only deck: the guide says the midterm models are applied, not tested, so keep only short
+# refresher flashcards for the three models it names; the midterm MC, scenarios and lecture questions
+# stay in the separate midterm deck (bu111-midterm.html).
+APPLIED=["Diamond-E","KSFs & KPIs","Five Forces","Which framework?"]
+cards=[c for c in cards if c["t"] in APPLIED]; mcq=[]; prac=[]; lq=[]
 setarr("CARDS",newc+cards); setarr("MCQ",newm+mcq); setarr("PRACTICE",newp+prac); setarr("LECTURE_Q",FLQ+lq)
 kw.update(FK); setarr("KEYWORDS",kw)
 print("cards",len(newc),"+",len(cards),"| mcq",len(newm),"+",len(mcq),"| practice",len(newp),"+",len(prac),"| lq",sum(len(x[2]) for x in FLQ),"+",sum(len(x[2]) for x in lq))
@@ -117,7 +122,7 @@ rep('/* ---------- multiple choice ---------- */','''/* ---------- multiple choi
 function mockSet(){
   const quota={"TVM":5,"Investments":4,"Technology":4,"Globalization & Entry":3,"Political & Ownership":3,"Ansoff Matrix":3,"Social & Demographics":3,"Estimation":2};
   let out=[]; for(const [t,n] of Object.entries(quota)) out.push(...shuf(MCQ.filter(q=>q.t===t)).slice(0,n));
-  const rest=shuf(MCQ.filter(q=>!quota[q.t]&&q.t!=="Key terms")).slice(0,30-out.length);
+  const rest=shuf(MCQ.filter(q=>!out.includes(q))).slice(0,30-out.length);
   return shuf([...out,...rest]).slice(0,30);
 }''')
 rep('if(out.length<4&&avg>.4&&!L.data.mocks.length) out.push({t:"Take a 30-question mock midterm",w:"Everything mixed together, like the real thing.",go:()=>{showTab("mc");$("mcMock").click()}});',
@@ -125,7 +130,7 @@ rep('if(out.length<4&&avg>.4&&!L.data.mocks.length) out.push({t:"Take a 30-quest
 rep('if(!out.length) out.push({t:"Take a mock midterm",w:"Every topic looks strong. Keep it fresh.",go:()=>{showTab("mc");$("mcMock").click()}});','if(!out.length) out.push({t:"Take a mock final",w:"Every topic looks strong. Keep it fresh.",go:()=>{showTab("mc");$("mcMock").click()}});')
 rep('h+=`<div class="pat-b"><h4>Mock midterms</h4>${mocks.length?','h+=`<div class="pat-b"><h4>Mock exams</h4>${(L.data.exams||[]).length?`<p class="small">TVM exam sets: ${(L.data.exams||[]).slice(-3).reverse().map(x=>x.score+"/"+x.total).join(", ")}</p>`:""}${mocks.length?')
 rep('$("setIntro").textContent=s==="scen"?"Nine scenarios written like the midterm: vague real-world situations, parts a/b/c, frameworks not named. Each has a model answer.":`All ${LQ.length} "Questions to think about" from the end of the midterm lecture decks. Past students call these the best prep for the short answers. Claude marks them against the course content, and "Show related flashcards" lists the cards that answer each one.`;',
-    '$("setIntro").textContent=s==="scen"?`${PRACTICE.length} scenarios written like the exam: vague real-world situations, parts a/b/c, frameworks not named. The first ${FINAL_N} cover the final\\\'s topics; the rest are the midterm set, still useful because the final applies those models. Each has a model answer.`:`All ${LQ.length} "Questions to think about" from the end of every lecture deck. The final exam guide lists them as prep, and past students call them the best practice for the short answers. "Show related flashcards" lists the cards that answer each one.`;')
+    '$("setIntro").textContent=s==="scen"?`${PRACTICE.length} scenarios written like the exam: vague real-world situations, parts a/b/c, frameworks not named. All of them cover the final\\\'s topics, and several make you apply the Diamond-E, Five Forces or KSFs inside a final topic. Each has a model answer.`:`All ${LQ.length} "Questions to think about" from the end of every lecture deck. The final exam guide lists them as prep, and past students call them the best practice for the short answers. "Show related flashcards" lists the cards that answer each one.`;')
 rep('const LQ=[]; LECTURE_Q.forEach(','const FINAL_N='+str(len(newp))+';\nconst LQ=[]; LECTURE_Q.forEach(')
 
 # ---------- marking: more forgiving keyword check + free AI marking prompt ----------
@@ -145,7 +150,7 @@ rep('\n<script src="/survey-prompt.js" defer></script>','')
 # ---------- survey-driven: no MC repeats until the pool is used, random practice question, hint ladder ----------
 rep('function mockSet(){','function fresh(pool){const seen=L.data.mc||{};const a=shuf(pool.filter(q=>!seen[q.id])),b=shuf(pool.filter(q=>seen[q.id]));return [...a,...b]}\nfunction mockSet(){')
 rep('for(const [t,n] of Object.entries(quota)) out.push(...shuf(MCQ.filter(q=>q.t===t)).slice(0,n));','for(const [t,n] of Object.entries(quota)) out.push(...fresh(MCQ.filter(q=>q.t===t)).slice(0,n));')
-rep('const rest=shuf(MCQ.filter(q=>!quota[q.t]&&q.t!=="Key terms")).slice(0,30-out.length);','const rest=fresh(MCQ.filter(q=>!quota[q.t]&&q.t!=="Key terms")).slice(0,30-out.length);')
+rep('const rest=shuf(MCQ.filter(q=>!out.includes(q))).slice(0,30-out.length);','const rest=fresh(MCQ.filter(q=>!out.includes(q))).slice(0,30-out.length);')
 rep('$("mcTopic").onclick=()=>{mcMode="topic";mcStart(shuf(mcT==="All"?MCQ:MCQ.filter(q=>q.t===mcT)))};','$("mcTopic").onclick=()=>{mcMode="topic";mcStart(fresh(mcT==="All"?MCQ:MCQ.filter(q=>q.t===mcT)))};')
 rep('<p class="sub" id="setIntro"></p>','<p class="sub" id="setIntro"></p>\n    <div class="row-btns"><button class="btn" id="pRand" type="button">Random question</button></div>')
 rep('$("setScen").onclick=()=>setPset("scen"); $("setLect").onclick=()=>setPset("lect");','$("setScen").onclick=()=>setPset("scen"); $("setLect").onclick=()=>setPset("lect");\n'+rd("survey_patch.js"))
@@ -153,5 +158,43 @@ rep('<button class="btn" id="modelBtn">','<button class="btn" id="hintBtn" type=
 rep('$("feedback").hidden=true; $("model").hidden=true; $("aiBox").innerHTML="";','hintLv=0; $("hintBtn").textContent="Hint"; $("feedback").hidden=true; $("model").hidden=true; $("aiBox").innerHTML="";')
 # ---------- styles ----------
 rep('</style>\n<style>body{margin:0}',rd("final.css")+'</style>\n<style>body{margin:0}')
+
+# ---------- final-only notes, chips and mastery ----------
+for sec in ["n-env","n-generic","n-pest","n-together","n-analytical","n-cite"]:
+    i=s.index(f'    <section class="ns" id="{sec}"'); j=s.index('</section>',i)+len('</section>')
+    while s[j] in '\n': j+=1
+    s=s[:i]+s[j:]
+for sec in ["n-env","n-generic","n-pest","n-together","n-analytical","n-cite"]:
+    assert f'id="{sec}"' not in s, sec
+rep('const TOPICS=["All",'+",".join(json.dumps(t) for t in NEW_T)+',"Key terms","KSFs & KPIs","Diamond-E","Generic Strategies","Five Forces","PEST","Connections","Which framework?","Analytical Thinking","Research & Citing","Exam Skills"]',
+    'const TOPICS=["All",'+",".join(json.dumps(t) for t in NEW_T)+',"Diamond-E","KSFs & KPIs","Five Forces","Which framework?"]')
+rep('const MASTERY_TOPICS=['+",".join(json.dumps(t) for t in NEW_T)+',"Diamond-E","KSFs & KPIs","Generic Strategies","PEST","Five Forces","Connections","Analytical Thinking","Research & Citing"]',
+    'const MASTERY_TOPICS='+json.dumps(NEW_T))
+for k in ['"Generic Strategies":"n-generic",','"PEST":"n-pest",','"Connections":"n-together",','"Analytical Thinking":"n-analytical",','"Research & Citing":"n-cite"']:
+    rep(k,'')
 open(os.path.join(ROOT,"bu111.html"),"w",encoding="utf-8").write(s)
-print("wrote bu111.html",len(s))
+print("final-only:",len(re.findall(r'<section class="ns"',s)),"note sections")
+
+# ---------- separate midterm deck (archived) ----------
+# The original midterm deck, served at /bu111-midterm. It keeps its own progress (course "bu111m"),
+# seeded from the shared BU111 progress the first time someone opens it.
+m=rd("base_midterm.html")
+def mrep(old,new,count=1):
+    global m
+    assert m.count(old)==count,(old[:70],m.count(old)); m=m.replace(old,new)
+mrep('bu111-','bu111m-',count=52)
+mrep('/login?next=/bu111','/login?next=/bu111-midterm',count=m.count('/login?next=/bu111'))
+mrep('fetch("/api/me",','fetch("/api/me?course=bu111m",')
+mrep('fetch("/api/progress",','fetch("/api/progress?course=bu111m",')
+mrep('body=JSON.stringify({data:{...collect(),__summary:summary()},answers});','body=JSON.stringify({data:{...collect(),__summary:summary(),sum:summary()},answers});')
+mrep('const server=me.data||{}, local=collect();',
+     '''let server=me.data||{}; const local=collect();
+      if(!Object.keys(server).length){ /* first visit: bring over midterm progress saved with the old combined deck */
+        try{const o=await (await fetch("/api/me",{credentials:"same-origin",cache:"no-store"})).json();
+          const d=o.data||{}; server={}; Object.keys(d).forEach(k=>{if(k.startsWith("bu111-")&&k!=="bu111-uid"&&k!=="bu111-guest"&&k!=="bu111-tab2"&&k!=="bu111-topic") server["bu111m-"+k.slice(6)]=d[k]})}catch(e){} }''')
+mrep('<title>BU111 Midterm Deck</title>','<title>BU111 Midterm Deck (archived)</title>')
+mrep('<span class="eyebrow">BU111 · Midterm Fri Oct 9 · 4:00 pm<span class="cd" id="countdown"></span></span>','<span class="eyebrow">BU111 · Midterm deck · archived<span class="cd" id="countdown" hidden></span></span>')
+mrep('<h1>BU111 Midterm Deck</h1>','<h1>BU111 Midterm Deck</h1>\n      <p class="sub" style="margin-top:6px"><b>The midterm is over.</b> This is the original midterm deck, kept for review. For the final, use the <a href="/bu111" style="color:var(--accent);font-weight:600">BU111 final deck</a>.</p>')
+mrep('\n<script src="/survey-prompt.js" defer></script>','')
+open(os.path.join(ROOT,"bu111-midterm.html"),"w",encoding="utf-8").write(m)
+print("wrote bu111-midterm.html",len(m))
