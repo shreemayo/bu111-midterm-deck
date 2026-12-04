@@ -6,6 +6,7 @@ sys.path.insert(0,HERE)
 from cards_final import CARDS as FC
 from mcq_final import MCQ as FM
 from practice_final import PRACTICE as FP, LECTURE_Q as FLQ, KEYWORDS as FK
+from practice_sa import EXTRA as FX
 rd=lambda f:open(os.path.join(HERE,f),encoding="utf-8").read()
 s=rd("base_midterm.html")
 def rep(old,new,count=1):
@@ -31,7 +32,14 @@ newm=[{"id":hid("m",t+st),"t":t,"s":st,"o":o,"c":0,"e":e} for (t,st,o,e) in FM]
 for c in newc: assert len(c["q"])>5
 for m in newm: assert len(m["o"])==4 and len(set(m["o"]))==4, m["s"]
 assert len({c["id"] for c in newc})==len(newc) and len({m["id"] for m in newm})==len(newm)
-newp=[{"id":p["id"],"title":p["title"],"topics":p["topics"],"scenario":p["scenario"],"parts":[list(x) for x in p["parts"]]} for p in FP]
+# short answers, in three groups: asked on past finals/reviews, written in the final's style, longer applied cases
+def _set(p): return p.get("set") or ("past" if p["id"].startswith("pf") else "final" if p["id"] in ("lm1","lm2") else "applied")
+_all=[p for p in FP if p["id"].startswith("pf")]+list(FX)+[p for p in FP if not p["id"].startswith("pf")]
+_ord=[p for g in ("past","final","applied") for p in _all if _set(p)==g]
+newp=[{"id":p["id"],"set":_set(p),"title":p["title"],"topics":p["topics"],"scenario":p["scenario"],"parts":[list(x) for x in p["parts"]]} for p in _ord]
+assert len({p["id"] for p in newp})==len(newp)
+for p in newp:
+    for x in p["parts"]: assert 1<=x[2]<=6 and len(x[3])>=1, (p["id"],x[0])
 # Final-only deck: the guide says the midterm models are applied, not tested, so keep only short
 # refresher flashcards for the three models it names; the midterm MC, scenarios and lecture questions
 # stay in the separate midterm deck (bu111-midterm.html).
@@ -113,7 +121,7 @@ rep('''          <li>Study in three stages: learn the what (concepts, key words,
           <li><b>Budget your time.</b> 150 minutes for 66 marks is about 2 minutes a mark: roughly 40 minutes for the 30 MC, 35 for the short answers, 45 for the problems, and 30 to check. Don't let one TVM problem eat 20 minutes; move on and come back.</li>
           <li><b>Problem-based answers:</b> draw the timeline, write the formula you're using, list the variables (PMT, r, n) with r to four decimals, substitute, and finish with a one-line "therefore" sentence that answers the question. Method marks are given for this even if the arithmetic slips.</li>
           <li><b>Carry every decimal</b> in your calculator's memory and round only the final answer to the cent.</li>
-          <li><b>Short answers:</b> name the model (even though the question won't), use the slide terms, and give the "so what". For threat/opportunity questions, name a specific business and the force, KSF or KPI that moves.</li>
+          <li><b>Short answers:</b> past finals ask directly ("describe the components of…", "explain cannibalization and the strategy where it's most likely", "compare a sales office with franchising on production capacity"). Give about one fully explained point per mark, in bullets under a heading for each part, using the slide terms. When asked to compare on a criterion, state where each option stands on it, then the difference. For threat/opportunity questions, name a specific business and the force, KSF or KPI that moves.</li>
           <li><b>Multiple choice:</b> look for the scenario cue (who buys? what changes? existing or new?), eliminate the two clearly wrong options, then choose the one the slides would say. In two-step questions, write the chain in the margin (rates up → price down → yield up).</li>
           <li><b>Scantron:</b> fill in your name and student number. Answers only count on the card, and past guides warn that a missing name or number scores zero.</li>
         </ul>
@@ -157,6 +165,24 @@ rep('$("stopBtn").onclick=()=>ctl&&ctl.abort();','$("stopBtn").onclick=()=>ctl&&
 rep('  $("feedback").hidden=true; $("model").hidden=true;','  $("feedback").hidden=true; $("model").hidden=true; $("aiBox").innerHTML="";')
 rep('<p class="small">${r._local?"The keyword check looks for the model points and slide terms in your answer. It can\'t judge how well you explain them, so read the model answer too.":','<p class="small">${r._local?"The keyword check looks for the model points and slide terms in your answer, allowing for different word forms. It can\'t judge how well you explain a point, so a missed ✗ doesn\'t always mean you lost the mark. For a real read of your answer, use <b>Mark with AI (free)</b>.":')
 
+# ---------- short answers: match the final's written section ----------
+_g0=s.index('<span class="side">How the IAs mark short answers</span>'); _g0=s.rindex('<div class="guide">',0,_g0); _g1=s.index('</div>',_g0)+6
+s=s[:_g0]+"""<div class="guide">
+      <span class="side">What the written part of the final looks like</span>
+      <ul>
+        <li><b>17 marks of short answers</b> in parts worth 1 to 6 marks, plus <b>19 marks of problems</b> in parts worth 2 to 6. Practise the problems with the exam set in the TVM tab.</li>
+        <li><b>Past finals ask directly and name the concept.</b> Fall 2025 asked students to describe the virtuous/vicious cycle and how each part affects the next, explain cannibalization and the Ansoff strategy where it's most likely, compare a sales office with franchising and licensing on production capacity and branding, and compare market and product development on production efficiency and distribution synergies.</li>
+        <li><b>Comparisons come with a criterion.</b> Say where each option stands on that criterion, then state the difference. Two separate descriptions miss the comparison marks.</li>
+        <li><b>About one fully explained point per mark.</b> A 1-mark part wants a correct identification; 2 or 3 marks want a description plus why it matters; 4 to 6 marks want several connected points or a full comparison.</li>
+        <li><b>The midterm models are applied here.</b> Use the Diamond-E when choosing an entry strategy or growth mode, the Five Forces for how technology or government changes profitability, and a KSF with its KPI for technology and cohort questions.</li>
+        <li><b>Layout:</b> label each part (a, b, c), write short bullets under it, use the slides' exact terms, and budget about 2 minutes a mark.</li>
+      </ul>
+    </div>"""+s[_g1:]
+rep('<button class="tab" role="tab" id="setScen" aria-selected="true">Exam-style scenarios</button>','<button class="tab" role="tab" id="setScen" aria-selected="true">Exam questions</button>')
+rep('- Questions do not name the framework. The student must identify and name the relevant framework(s) themselves and apply them to the scenario.',
+    '- If the question doesn\'t name the framework, the student must identify and name the relevant framework(s) themselves and apply them. When the question names the concept directly (as BU111 final questions usually do), mark on accuracy, completeness and course terminology, one fully explained point at a time.')
+rep('"Doesn\'t name a framework. Questions won\'t name it, so you must."','(p.set&&p.set!=="applied"?"No framework named. Where it fits, link the concept to the Diamond-E, Five Forces or a KSF and its KPI.":"Doesn\'t name a framework. Questions won\'t name it, so you must.")')
+
 # the post-midterm survey pop-up is retired on the final deck (the survey page itself stays up)
 rep('\n<script src="/survey-prompt.js" defer></script>','')
 
@@ -166,6 +192,7 @@ rep('for(const [t,n] of Object.entries(quota)) out.push(...shuf(MCQ.filter(q=>q.
 rep('const rest=shuf(MCQ.filter(q=>!out.includes(q))).slice(0,30-out.length);','const rest=fresh(MCQ.filter(q=>!out.includes(q))).slice(0,30-out.length);')
 rep('$("mcTopic").onclick=()=>{mcMode="topic";mcStart(shuf(mcT==="All"?MCQ:MCQ.filter(q=>q.t===mcT)))};','$("mcTopic").onclick=()=>{mcMode="topic";mcStart(fresh(mcT==="All"?MCQ:MCQ.filter(q=>q.t===mcT)))};')
 rep('<p class="sub" id="setIntro"></p>','<p class="sub" id="setIntro"></p>\n    <div class="row-btns"><button class="btn" id="pRand" type="button">Random question</button></div>')
+rep('$("setScen").onclick=()=>setPset("scen"); $("setLect").onclick=()=>setPset("lect");','$("setScen").onclick=()=>setPset("scen"); $("setLect").onclick=()=>setPset("lect");\n'+rd("sa2.js"))
 rep('$("setScen").onclick=()=>setPset("scen"); $("setLect").onclick=()=>setPset("lect");','$("setScen").onclick=()=>setPset("scen"); $("setLect").onclick=()=>setPset("lect");\n'+rd("survey_patch.js"))
 rep('<button class="btn" id="modelBtn">','<button class="btn" id="hintBtn" type="button">Hint</button>\n        <button class="btn" id="modelBtn">')
 rep('$("feedback").hidden=true; $("model").hidden=true; $("aiBox").innerHTML="";','hintLv=0; $("hintBtn").textContent="Hint"; $("feedback").hidden=true; $("model").hidden=true; $("aiBox").innerHTML="";')

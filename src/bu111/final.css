@@ -105,3 +105,9 @@
 }
 .cr b{all:unset;font-weight:700}
 @media (max-width:640px){body{padding-bottom:64px}}
+/* short answers: mock written section */
+.samock{border:1px solid var(--accent);background:var(--accent-soft);border-radius:10px;padding:12px 14px;display:flex;flex-direction:column;gap:6px}
+.samock p{margin:0}
+.samock-h{display:flex;justify-content:space-between;align-items:baseline;gap:10px;flex-wrap:wrap}
+.samock .num{font-variant-numeric:tabular-nums;font-weight:700}
+.samock-l{margin:0;padding-left:18px}
