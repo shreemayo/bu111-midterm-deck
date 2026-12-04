@@ -86,7 +86,7 @@ rep('<button class="tab" role="tab" id="tabMC" aria-selected="false"><span class
 rep('const PANES={notes:"paneNotes",cards:"paneCards",mc:"paneMC",practice:"panePractice",progress:"paneProgress"};','const PANES={notes:"paneNotes",tvm:"paneTVM",cards:"paneCards",mc:"paneMC",practice:"panePractice",progress:"paneProgress"};')
 rep('const TABS={notes:"tabNotes",cards:"tabCards",mc:"tabMC",practice:"tabPractice",progress:"tabProgress"};','const TABS={notes:"tabNotes",tvm:"tabTVM",cards:"tabCards",mc:"tabMC",practice:"tabPractice",progress:"tabProgress"};')
 rep('  <div id="paneMC" class="pane-narrow"',rd("tvm_pane.html")+'\n  <div id="paneMC" class="pane-narrow"')
-rep('showTab(store.get("bu111-tab2","notes"));','showTab(store.get("bu111-tab2","notes"));\n'+rd("tvm.js")+'\nTVM.init();')
+rep('showTab(store.get("bu111-tab2","notes"));','showTab(store.get("bu111-tab2","notes"));\n'+rd("tvm.js")+'\nTVM.init();\n'+rd("drill.js"))
 # focus panel on Start here: exam weight x readiness, refreshed whenever the notes tab is shown
 rep('function level(s){',rd("focus.js")+'\nfunction level(s){')
 rep('  if(notesReady){onScroll(); if(which==="progress") renderProgress();}','  if(notesReady){onScroll(); if(which==="progress") renderProgress(); if(which==="notes") renderFocus();}')
@@ -169,6 +169,23 @@ rep('<p class="sub" id="setIntro"></p>','<p class="sub" id="setIntro"></p>\n    
 rep('$("setScen").onclick=()=>setPset("scen"); $("setLect").onclick=()=>setPset("lect");','$("setScen").onclick=()=>setPset("scen"); $("setLect").onclick=()=>setPset("lect");\n'+rd("survey_patch.js"))
 rep('<button class="btn" id="modelBtn">','<button class="btn" id="hintBtn" type="button">Hint</button>\n        <button class="btn" id="modelBtn">')
 rep('$("feedback").hidden=true; $("model").hidden=true; $("aiBox").innerHTML="";','hintLv=0; $("hintBtn").textContent="Hint"; $("feedback").hidden=true; $("model").hidden=true; $("aiBox").innerHTML="";')
+# ---------- MC upgrades: not-sure flag, exam conditions, keys ----------
+rep('<button class="btn" id="mcMock">Mock final: 30 mixed questions</button>','<button class="btn" id="mcMock">Mock final: 30 mixed questions</button>\n      <button class="btn" id="mcExam" title="No feedback until you submit, 40-minute clock, flag questions to come back to">Exam conditions: 30 questions, 40 min</button>')
+rep('<div class="meta"><span class="tag" id="mcTag"></span><span class="num" id="mcProg"></span></div>','<div class="meta"><span class="tag" id="mcTag"></span><span class="num" id="mcProg"></span><button type="button" class="mc-unsure" id="mcUnsure" aria-pressed="false" title="Tick before answering if you\'d be guessing. A lucky guess comes back for review. Key: F">Not sure</button></div>')
+rep('<div class="row-btns"><button class="btn primary" id="mcNext" hidden>Next question</button><span class="small" id="mcScore"></span></div>\n    </section>',
+    '<div class="row-btns"><button class="btn primary" id="mcNext" hidden>Next question</button><span class="small" id="mcScore"></span></div>\n      <div id="mcExamNav" hidden><div class="row-btns"><button class="btn" id="mcPrev" type="button">← Back</button><button class="btn" id="mcFwd" type="button">Next →</button><button class="btn primary" id="mcSubmit" type="button">Submit exam</button></div><div class="mcgrid" id="mcGrid"></div><p class="small" style="margin-top:8px">You can change answers until you submit. A gold dot marks a flagged question.</p></div>\n      <p class="kbd-hint">Keys: 1 to 4 or A to D to answer, F for not sure, Enter for next.</p>\n    </section>')
+rep('mcChips(); mcSave(); mcStart(mockSet());','mcChips(); mcSave();\n'+rd("mc2.js"))
+rep("if(m.lastOk&&m.n>=2&&Date.now()-m.last<6*3600e3) w*=.35}","if(m.lastOk&&m.n>=2&&Date.now()-m.last<6*3600e3&&!m.sh) w*=.35; if(m.sh) w+=2.5}")
+
+# ---------- dock: search + formulas on every tab ----------
+rep("if(!$(\"paneProgress\").hidden) renderProgress();",rd("dock.js")+"\nif(!$(\"paneProgress\").hidden) renderProgress();")
+
+# ---------- cram sheet section (after How to answer), not counted as a topic ----------
+k=s.index('    <section class="ns" id="n-ace"'); k=s.index('</section>',k)+len('</section>\n')
+s=s[:k]+rd("notes_cram.html")+s[k:]
+rep('const TOPIC_SECS=SECS.filter(s=>s.id!=="n-start");','const TOPIC_SECS=SECS.filter(s=>s.id!=="n-start"&&s.id!=="n-cram");')
+rep(rd("dock.js"),rd("dock.js")+"\n"+rd("extras.js"))
+
 # ---------- styles ----------
 rep('</style>\n<style>body{margin:0}',rd("final.css")+'</style>\n<style>body{margin:0}')
 

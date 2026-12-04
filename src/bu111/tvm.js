@@ -313,5 +313,6 @@ function init(){
   $("tvExamBtn").onclick=startExam;
   $("tvSheetBtn").onclick=()=>{const s=$("tvSheet"); s.hidden=!s.hidden; $("tvSheetBtn").setAttribute("aria-pressed",!s.hidden)};
 }
-return {init,stats:()=>stats(),G};
+function show(k,prob){curKey=k; cur=prob; $("tvBox").innerHTML=card(cur,curKey); wire($("tvBox").firstElementChild,cur,curKey); renderStats(); $("tvBox").scrollIntoView({block:"start"})}
+return {init,stats:()=>stats(),G,show};
 })();
