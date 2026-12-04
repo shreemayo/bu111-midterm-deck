@@ -92,6 +92,7 @@ const G={
  ytm:{cat:"Bonds",name:"Approximate yield to maturity",gen(){
    const c=ri(4,16)/2, q=ri(820,1150)/10, y=ri(3,20), co=pick(CO);
    const P=q*10, I=10*c, G=(1000-P)/y, A=(I+G)/P;
+   if(A<0.01) return this.gen();
    return {text:`A ${c}% coupon bond issued by ${co} is trading at ${q} and matures in ${y} years. What is its approximate yield to maturity? Give it as a decimal to four places.`,
      parts:[rate("a","Approximate YTM (decimal)",A,3)],
      sol:[`Price paid = ${q}% × $1,000 = ${fm(P)}.`,`Annual interest = $1,000 × ${c/100} = ${fm(I)}; annual capital gain = (1,000 − ${P.toFixed(2)}) ÷ ${y} = ${fm(G)}`,`Approx. YTM = (interest + capital gain) ÷ price paid = (${I.toFixed(2)} ${G<0?"−":"+"} ${Math.abs(G).toFixed(4)}) ÷ ${P.toFixed(2)} = <b>${f4(A)}</b>`,P<1000?"Bought at a discount, so the yield is above the coupon.":P>1000?"Bought at a premium, so the yield is below the coupon.":"At par, yield = coupon."]};}},
@@ -105,6 +106,7 @@ const G={
  lease:{cat:"Leases",name:"Lease payment",gen(){
    const C=ri(22,55)*1000, D=ri(1,6)*1000, Rs=ri(5,18)*1000, a=ri(19,79)/10/100, y=pick([3,4,4]);
    const r=a/12, n=y*12, pvR=pvsa(Rs,r,n), left=C-D-pvR, k=kPV(r,n)*(1+r), A=left/k;
+   if(Rs>0.6*C||A<100) return this.gen();
    return {text:`You lease a ${fm(C)} car at ${(a*100).toFixed(1)}% APR with a ${fm(D)} down payment and a residual of ${fm(Rs)}. Monthly payments run for ${y} years, with the first payment today. What is the monthly lease payment?`,
      parts:[money("a","Monthly lease payment",c2(A),5)],
      sol:[`Price of car = down payment + PV of lease payments (<b>annuity due</b>, first payment today) + PV of residual (<b>single amount</b> at the end).`,`APR → r = ${(a*100).toFixed(1)}% ÷ 12 = ${f4(r)}; n = ${y} × 12 = ${n}`,`Owed today = ${fm(C)} − ${fm(D)} = ${fm(C-D)}`,`PV of residual = ${fm(Rs)} ÷ (1 + r)<sup>${n}</sup> = ${pvR.toFixed(4)}`,`Left for payments = ${(C-D).toFixed(2)} − ${pvR.toFixed(4)} = ${left.toFixed(4)}`,`PV<sub>AD</sub>: ${left.toFixed(4)} = PMT × [(1 − (1 + r)<sup>−n</sup>) ÷ r] × (1 + r) = PMT × ${k.toFixed(4)} → PMT = <b>${fm(A)}</b>`]};}},
