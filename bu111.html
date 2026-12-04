@@ -2,6 +2,9 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
+<script src="/courses.js"></script>
+<script>window.DECK_INFO=(window.SD_DECK&&SD_DECK("bu111","Final"))||{exam:Date.UTC(2026,11,12,17,0,0),examText:"Final Sat Dec 12 · 12:00 to 2:30 pm"};var EXAM_AT=DECK_INFO.exam;
+document.addEventListener("DOMContentLoaded",()=>{const a=document.getElementById("examLine"),b=document.getElementById("examLine2");if(a)a.textContent="BU111 · "+DECK_INFO.examText;if(b)b.textContent=DECK_INFO.examText})</script>
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 64 64%27%3E%3Crect width=%2764%27 height=%2764%27 rx=%2714%27 fill=%27%234f2683%27/%3E%3Cpath d=%27M18 46V18h16a8 8 0 0 1 0 16h-16m16 0a6 6 0 0 1 0 12H18%27 fill=%27none%27 stroke=%27%23e3b84a%27 stroke-width=%276%27 stroke-linejoin=%27round%27/%3E%3C/svg%3E">
 <title>BU111 Final Exam Deck</title>
@@ -514,8 +517,9 @@ svg text.flash{animation:flashsvg 1.8s ease-out}
 <div class="wrap">
   <header class="top">
     <div class="top-l">
-      <span class="eyebrow">BU111 · Final Sat Dec 12 · 12:00 pm<span class="cd" id="countdown"></span></span>
+      <span class="eyebrow"><span id="examLine">BU111 · Final Sat Dec 12 · 12:00 pm</span><span class="cd" id="countdown"></span></span>
       <h1>BU111 Final Exam Deck</h1>
+      <p class="sub deck-switch" style="margin-top:6px">Preparing for the midterm instead? Open the <a href="/bu111-midterm" style="color:var(--accent);font-weight:600">BU111 midterm deck</a>. Your progress is shared between the two.</p>
       <p class="sub">Every final-exam topic with the course diagrams built in, plus <b id="total">0</b> flashcards, <b id="mctotal">0</b> multiple-choice questions, <b id="ptotal">0</b> short-answer questions and a TVM lab that writes new problems and checks them to the cent. The midterm topics are still here, because the final applies them.</p>
     </div>
     <div class="top-r"><div class="acct" id="acctSlot"></div><button class="btn theme" id="themeBtn" type="button">Theme: Auto</button></div>
@@ -551,7 +555,7 @@ svg text.flash{animation:flashsvg 1.8s ease-out}
       <article class="notes" id="notesBody">
     <section class="ns" id="n-start" data-nav="Start here">
       <header class="ns-head">
-        <p class="ns-eye"><span>Final exam · Sat Dec 12 · 12:00 pm · 2.5 hours</span></p>
+        <p class="ns-eye"><span id="examLine2">Final exam · Sat Dec 12 · 12:00 pm · 2.5 hours</span></p>
         <h2>Start here</h2>
       </header>
       <div class="sl">
@@ -3019,7 +3023,7 @@ setInterval(()=>{if(!$("paneNotes").hidden&&document.visibilityState==="visible"
 
 /* exam countdown (Sat Dec 12, 12:00 pm Toronto = 17:00 UTC) */
 function countdown(){
-  const ms=Date.UTC(2026,11,12,17,0,0)-Date.now(), el=$("countdown");
+  const ms=EXAM_AT-Date.now(), el=$("countdown");
   if(ms<=0){el.textContent="";return}
   const h=Math.floor(ms/3600000), d=Math.floor(h/24);
   el.textContent=d>=1?`in ${d} day${d>1?"s":""}, ${h%24} h`:`in ${h} h ${Math.floor(ms/60000)%60} min`;
@@ -3058,7 +3062,7 @@ function plan(){
   if(!out.length) out.push({t:"Take a mock final",w:"Every topic looks strong. Keep it fresh.",go:()=>{showTab("mc");$("mcMock").click()}});
   return out;
 }
-function daysLeft(){const ms=Date.UTC(2026,11,12,17,0,0)-Date.now(); return ms>0?Math.ceil(ms/864e5):0}
+function daysLeft(){const ms=EXAM_AT-Date.now(); return ms>0?Math.ceil(ms/864e5):0}
 function renderProgress(){
   const D=L.data, ms=MASTERY_TOPICS.map(mastery);
   const ready=readiness(ms);
@@ -3155,7 +3159,7 @@ if(!$("paneProgress").hidden) renderProgress();
     clearTimeout(timer); timer=null; if(!user) return;
     if(inflight){timer=setTimeout(save,3000);return}
     inflight=true; setState("busy");
-    const answers=pending.splice(0), body=JSON.stringify({data:{...collect(),__summary:summary()},answers});
+    const answers=pending.splice(0), body=JSON.stringify({data:{...collect(),__summary:summary(),__summary_m:window.__otherSum},answers});
     try{
       const r=await fetch("/api/progress",{method:"PUT",headers:{"content-type":"application/json"},body,credentials:"same-origin",keepalive:!!keep&&body.length<60000});
       if(r.status===401){location.replace("/login?next=/bu111");return}
@@ -3234,7 +3238,7 @@ if(!$("paneProgress").hidden) renderProgress();
       const me=await r.json(); user=me.user;
       const prev=ls.get("bu111-uid");
       if(prev&&prev!==user.id) clearLocal();
-      const server=me.data||{}, local=collect();
+      const server=me.data||{}, local=collect(); window.__otherSum=server.__summary_m;
       const merged=Object.keys(server).length?merge(local,server):local;
       apply(merged); ls.set("bu111-uid",user.id); ls.del("bu111-guest");
       needUpload=JSON.stringify(merged)!==JSON.stringify(server);

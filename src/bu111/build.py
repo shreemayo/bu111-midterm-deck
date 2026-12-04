@@ -62,11 +62,18 @@ rep('const out={v:1,cards:{...(a.cards||{})},mc:{...(a.mc||{})},time:{...(a.time
 
 # ---------- header, title, countdown ----------
 rep('<title>BU111 Midterm Deck</title>','<title>BU111 Final Exam Deck</title>')
-rep('<span class="eyebrow">BU111 · Midterm Fri Oct 9 · 4:00 pm<span class="cd" id="countdown"></span></span>','<span class="eyebrow">BU111 · Final Sat Dec 12 · 12:00 pm<span class="cd" id="countdown"></span></span>')
-rep('<h1>BU111 Midterm Deck</h1>','<h1>BU111 Final Exam Deck</h1>')
+rep('<span class="eyebrow">BU111 · Midterm Fri Oct 9 · 4:00 pm<span class="cd" id="countdown"></span></span>','<span class="eyebrow"><span id="examLine">BU111 · Final Sat Dec 12 · 12:00 pm</span><span class="cd" id="countdown"></span></span>')
+rep('<h1>BU111 Midterm Deck</h1>','<h1>BU111 Final Exam Deck</h1>\n      <p class="sub deck-switch" style="margin-top:6px">Preparing for the midterm instead? Open the <a href="/bu111-midterm" style="color:var(--accent);font-weight:600">BU111 midterm deck</a>. Your progress is shared between the two.</p>')
 rep('<p class="sub">Study notes with the course diagrams built in, plus <b id="total">0</b> flashcards, <b id="mctotal">0</b> multiple-choice questions and <b id="ptotal">0</b> short-answer questions. Limited to what the midterm covers.</p>',
     '<p class="sub">Every final-exam topic with the course diagrams built in, plus <b id="total">0</b> flashcards, <b id="mctotal">0</b> multiple-choice questions, <b id="ptotal">0</b> short-answer questions and a TVM lab that writes new problems and checks them to the cent. The midterm topics are still here, because the final applies them.</p>')
-rep('Date.UTC(2026,9,9,20,0,0)','Date.UTC(2026,11,12,17,0,0)',count=2)
+rep('Date.UTC(2026,9,9,20,0,0)','EXAM_AT',count=2)
+# exam dates and times come from /courses.js (one place to update each term)
+DECK_JS="""<script src="/courses.js"></script>
+<script>window.DECK_INFO=(window.SD_DECK&&SD_DECK("bu111","%s"))||{exam:%s,examText:"%s"};var EXAM_AT=DECK_INFO.exam;
+document.addEventListener("DOMContentLoaded",()=>{const a=document.getElementById("examLine"),b=document.getElementById("examLine2");if(a)a.textContent="BU111 · "+DECK_INFO.examText;if(b)b.textContent=DECK_INFO.examText})</script>"""
+rep('<meta charset="utf-8">','<meta charset="utf-8">\n'+DECK_JS%("Final","Date.UTC(2026,11,12,17,0,0)","Final Sat Dec 12 · 12:00 to 2:30 pm"))
+rep('body=JSON.stringify({data:{...collect(),__summary:summary()},answers});','body=JSON.stringify({data:{...collect(),__summary:summary(),__summary_m:window.__otherSum},answers});')
+rep('const server=me.data||{}, local=collect();','const server=me.data||{}, local=collect(); window.__otherSum=server.__summary_m;')
 rep('/* exam countdown (Fri Oct 9, 4:00 pm Toronto = 20:00 UTC) */','/* exam countdown (Sat Dec 12, 12:00 pm Toronto = 17:00 UTC) */')
 rep('<span class="pg-l">Midterm readiness</span>','<span class="pg-l">Final readiness</span>')
 rep('+(dl?` Midterm ${$("countdown").textContent||"soon"}.`:"");','+(dl?` Final ${$("countdown").textContent||"soon"}.`:"");')
@@ -175,26 +182,22 @@ for k in ['"Generic Strategies":"n-generic",','"PEST":"n-pest",','"Connections":
 open(os.path.join(ROOT,"bu111.html"),"w",encoding="utf-8").write(s)
 print("final-only:",len(re.findall(r'<section class="ns"',s)),"note sections")
 
-# ---------- separate midterm deck (archived) ----------
-# The original midterm deck, served at /bu111-midterm. It keeps its own progress (course "bu111m"),
-# seeded from the shared BU111 progress the first time someone opens it.
+# ---------- midterm deck (/bu111-midterm) ----------
+# The original midterm deck. It shares BU111 progress with the final deck (same account data), so
+# flashcards for the models both exams use carry over; only its page state (open tab, chips) is separate.
 m=rd("base_midterm.html")
 def mrep(old,new,count=1):
     global m
     assert m.count(old)==count,(old[:70],m.count(old)); m=m.replace(old,new)
-mrep('bu111-','bu111m-',count=52)
+m=re.sub(r'bu111-(tab2|topic|pset|pq|lqtopic|view)\b',r'bu111m-\1',m)
 mrep('/login?next=/bu111','/login?next=/bu111-midterm',count=m.count('/login?next=/bu111'))
-mrep('fetch("/api/me",','fetch("/api/me?course=bu111m",')
-mrep('fetch("/api/progress",','fetch("/api/progress?course=bu111m",')
-mrep('body=JSON.stringify({data:{...collect(),__summary:summary()},answers});','body=JSON.stringify({data:{...collect(),__summary:summary(),sum:summary()},answers});')
-mrep('const server=me.data||{}, local=collect();',
-     '''let server=me.data||{}; const local=collect();
-      if(!Object.keys(server).length){ /* first visit: bring over midterm progress saved with the old combined deck */
-        try{const o=await (await fetch("/api/me",{credentials:"same-origin",cache:"no-store"})).json();
-          const d=o.data||{}; server={}; Object.keys(d).forEach(k=>{if(k.startsWith("bu111-")&&k!=="bu111-uid"&&k!=="bu111-guest"&&k!=="bu111-tab2"&&k!=="bu111-topic") server["bu111m-"+k.slice(6)]=d[k]})}catch(e){} }''')
-mrep('<title>BU111 Midterm Deck</title>','<title>BU111 Midterm Deck (archived)</title>')
-mrep('<span class="eyebrow">BU111 · Midterm Fri Oct 9 · 4:00 pm<span class="cd" id="countdown"></span></span>','<span class="eyebrow">BU111 · Midterm deck · archived<span class="cd" id="countdown" hidden></span></span>')
-mrep('<h1>BU111 Midterm Deck</h1>','<h1>BU111 Midterm Deck</h1>\n      <p class="sub" style="margin-top:6px"><b>The midterm is over.</b> This is the original midterm deck, kept for review. For the final, use the <a href="/bu111" style="color:var(--accent);font-weight:600">BU111 final deck</a>.</p>')
+mrep('body=JSON.stringify({data:{...collect(),__summary:summary()},answers});','body=JSON.stringify({data:{...collect(),__summary_m:summary(),__summary:window.__otherSum},answers});')
+mrep('const server=me.data||{}, local=collect();','const server=me.data||{}, local=collect(); window.__otherSum=server.__summary;')
+mrep('Date.UTC(2026,9,9,20,0,0)','EXAM_AT',count=2)
+mrep('<meta charset="utf-8">','<meta charset="utf-8">\n'+DECK_JS%("Midterm","Date.UTC(2026,9,9,20,0,0)","Midterm Fri Oct 9 · 4:00 to 5:30 pm"))
+mrep('<span class="eyebrow">BU111 · Midterm Fri Oct 9 · 4:00 pm<span class="cd" id="countdown"></span></span>','<span class="eyebrow"><span id="examLine">BU111 · Midterm Fri Oct 9 · 4:00 pm</span><span class="cd" id="countdown"></span></span>')
+mrep('<p class="ns-eye"><span>Midterm · Fri Oct 9 · 4:00 to 5:30 pm</span></p>','<p class="ns-eye"><span id="examLine2">Midterm · Fri Oct 9 · 4:00 to 5:30 pm</span></p>')
+mrep('<h1>BU111 Midterm Deck</h1>','<h1>BU111 Midterm Deck</h1>\n      <p class="sub deck-switch" style="margin-top:6px">Preparing for the final instead? Open the <a href="/bu111" style="color:var(--accent);font-weight:600">BU111 final deck</a>. Your progress is shared between the two.</p>')
 mrep('\n<script src="/survey-prompt.js" defer></script>','')
 open(os.path.join(ROOT,"bu111-midterm.html"),"w",encoding="utf-8").write(m)
 print("wrote bu111-midterm.html",len(m))

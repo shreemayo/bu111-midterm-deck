@@ -142,12 +142,12 @@ function render(user,courses){
   const now=Date.now();
   const order=[...COURSES].sort((a,b)=>{const ua=a.exam>now,ub=b.exam>now;return ua!==ub?(ua?-1:1):(ua?a.exam-b.exam:b.exam-a.exam)});
   const nextId=(order.find(c=>c.exam>now)||{}).id;
-  const kind=c=>/^final/i.test(c.examText||"")?"Final":"Midterm";
+  const kind=c=>c.active?c.active.kind:/^final/i.test(c.examText||"")?"Final":"Midterm";
   $("grid").innerHTML=order.map(c=>{
-    const u=until(c.exam), p=courses[c.id]||null, ready=p&&p.sum&&typeof p.sum.ready==="number"?Math.max(0,Math.min(100,p.sum.ready)):null;
+    const u=until(c.exam), p=courses[c.id]||null, sum=p?(c.decks&&p.sums?p.sums[c.active.kind]:p.sum):null, ready=sum&&typeof sum.ready==="number"?Math.max(0,Math.min(100,sum.ready)):null;
     let prog="";
     if(user){
-      prog=p?`<div class="prog"><div class="prow"><span>Readiness</span>${ready!==null?`<b>${ready}%</b>`:"<span>open the deck to update</span>"}</div>
+      prog=p?`<div class="prog"><div class="prow"><span>${c.decks?esc(c.active.kind)+" readiness":"Readiness"}</span>${ready!==null?`<b>${ready}%</b>`:"<span>open the deck to update</span>"}</div>
         <div class="meter"><i style="width:${ready||0}%"></i></div><div class="prow"><span>Last studied ${esc(ago(p.updated_at)||"")}</span></div></div>`
         :`<div class="prog"><div class="prow"><span>Not started yet</span></div><div class="meter"><i></i></div></div>`;
     }
@@ -157,7 +157,7 @@ function render(user,courses){
       <p class="exam"><b>${esc(c.examText)}</b></p>
       <ul class="inside">${c.inside.map(x=>`<li>${esc(x)}</li>`).join("")}</ul>
       ${prog}
-      <div class="c-foot"><a class="btn${c.id===nextId?" primary":""}" href="${c.href}">${p?"Continue":"Open"} ${esc(c.code)} →</a></div>
+      <div class="c-foot">${c.decks?c.decks.map(d=>`<a class="btn${d===c.active?" primary":""}" href="${d.href}">${esc(d.label)} →</a>`).join(" "):`<a class="btn${c.id===nextId?" primary":""}" href="${c.href}">${p?"Continue":"Open"} ${esc(c.code)} →</a>`}</div>
     </article>`}).join("")+suggestCard(user);
   if(user) wireSuggest(user);
 }

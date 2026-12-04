@@ -2,9 +2,12 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
+<script src="/courses.js"></script>
+<script>window.DECK_INFO=(window.SD_DECK&&SD_DECK("bu111","Midterm"))||{exam:Date.UTC(2026,9,9,20,0,0),examText:"Midterm Fri Oct 9 · 4:00 to 5:30 pm"};var EXAM_AT=DECK_INFO.exam;
+document.addEventListener("DOMContentLoaded",()=>{const a=document.getElementById("examLine"),b=document.getElementById("examLine2");if(a)a.textContent="BU111 · "+DECK_INFO.examText;if(b)b.textContent=DECK_INFO.examText})</script>
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 64 64%27%3E%3Crect width=%2764%27 height=%2764%27 rx=%2714%27 fill=%27%234f2683%27/%3E%3Cpath d=%27M18 46V18h16a8 8 0 0 1 0 16h-16m16 0a6 6 0 0 1 0 12H18%27 fill=%27none%27 stroke=%27%23e3b84a%27 stroke-width=%276%27 stroke-linejoin=%27round%27/%3E%3C/svg%3E">
-<title>BU111 Midterm Deck (archived)</title>
+<title>BU111 Midterm Deck</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Familjen+Grotesk:wght@400;500;600;700&family=Newsreader:opsz,wght@6..72,400;6..72,500;6..72,600&display=swap">
 <style>
@@ -490,9 +493,9 @@ svg text.flash{animation:flashsvg 1.8s ease-out}
 <div class="wrap">
   <header class="top">
     <div class="top-l">
-      <span class="eyebrow">BU111 · Midterm deck · archived<span class="cd" id="countdown" hidden></span></span>
+      <span class="eyebrow"><span id="examLine">BU111 · Midterm Fri Oct 9 · 4:00 pm</span><span class="cd" id="countdown"></span></span>
       <h1>BU111 Midterm Deck</h1>
-      <p class="sub" style="margin-top:6px"><b>The midterm is over.</b> This is the original midterm deck, kept for review. For the final, use the <a href="/bu111" style="color:var(--accent);font-weight:600">BU111 final deck</a>.</p>
+      <p class="sub deck-switch" style="margin-top:6px">Preparing for the final instead? Open the <a href="/bu111" style="color:var(--accent);font-weight:600">BU111 final deck</a>. Your progress is shared between the two.</p>
       <p class="sub">Study notes with the course diagrams built in, plus <b id="total">0</b> flashcards, <b id="mctotal">0</b> multiple-choice questions and <b id="ptotal">0</b> short-answer questions. Limited to what the midterm covers.</p>
     </div>
     <div class="top-r"><div class="acct" id="acctSlot"></div><button class="btn theme" id="themeBtn" type="button">Theme: Auto</button></div>
@@ -527,7 +530,7 @@ svg text.flash{animation:flashsvg 1.8s ease-out}
       <article class="notes" id="notesBody">
     <section class="ns" id="n-start" data-nav="Start here">
       <header class="ns-head">
-        <p class="ns-eye"><span>Midterm · Fri Oct 9 · 4:00 to 5:30 pm</span></p>
+        <p class="ns-eye"><span id="examLine2">Midterm · Fri Oct 9 · 4:00 to 5:30 pm</span></p>
         <h2>Start here</h2>
       </header>
       <div class="sl">
@@ -1283,7 +1286,7 @@ const store={get(k,d){try{const v=localStorage.getItem(k);return v?JSON.parse(v)
 const $=id=>document.getElementById(id);
 /* ---------- learning engine: spaced review, topic mastery, study plan ---------- */
 const L=(()=>{
-  const K="bu111m-learn";
+  const K="bu111-learn";
   let d=store.get(K,null);
   if(!d||typeof d!=="object") d={};
   d.v=1; d.cards=d.cards||{}; d.mc=d.mc||{}; d.time=d.time||{}; d.days=d.days||{}; d.mocks=d.mocks||[];
@@ -1375,8 +1378,8 @@ function showTab(which){
 for(const k in TABS) $(TABS[k]).onclick=()=>showTab(k);
 /* ---------- flashcards ---------- */
 const CARD_IDS=new Set(CARDS.map(c=>c.id));
-let known=new Set(store.get("bu111m-known2",null)??store.get("bu111m-known",[]).map(i=>OLD_CARD_IDS[i]));
-known=new Set([...known].filter(id=>CARD_IDS.has(id))); store.set("bu111m-known2",[...known]);
+let known=new Set(store.get("bu111-known2",null)??store.get("bu111-known",[]).map(i=>OLD_CARD_IDS[i]));
+known=new Set([...known].filter(id=>CARD_IDS.has(id))); store.set("bu111-known2",[...known]);
 let topic=store.get("bu111m-topic","All"); if(!TOPICS.includes(topic)) topic="All";
 let smart=false, slidesOnly=false, shuffled=false, hideKnown=false, listMode=false, deck=[], pos=0, flipped=false;
 function inTopic(c){return (topic==="All"||c.t===topic)&&(!slidesOnly||c.s==="Lecture slides")}
@@ -1443,7 +1446,7 @@ function mark(isKnown){
   if(!deck.length)return; const c=deck[pos];
   L.card(c.id,isKnown);
   if(isKnown) known.add(c.id); else known.delete(c.id);
-  store.set("bu111m-known2",[...known]);
+  store.set("bu111-known2",[...known]);
   if(smart){deck.splice(pos,1); if(!isKnown) deck.splice(Math.min(pos+3,deck.length),0,c); if(pos>=deck.length) pos=0; flipped=false; render(); return}
   if(hideKnown&&isKnown){deck.splice(pos,1); if(pos>=deck.length) pos=0; flipped=false; render();}
   else move(1);
@@ -1459,7 +1462,7 @@ toggle("hideKnown",()=>hideKnown,v=>hideKnown=v);
 toggle("listView",()=>listMode,v=>listMode=v);
 let armed=null;
 $("reset").onclick=()=>{
-  if(armed){clearTimeout(armed);armed=null;known=new Set();store.set("bu111m-known2",[]);$("reset").textContent="Progress cleared";setTimeout(()=>$("reset").textContent="Reset progress",1500);build();return}
+  if(armed){clearTimeout(armed);armed=null;known=new Set();store.set("bu111-known2",[]);$("reset").textContent="Progress cleared";setTimeout(()=>$("reset").textContent="Reset progress",1500);build();return}
   $("reset").textContent="Tap again to clear";armed=setTimeout(()=>{armed=null;$("reset").textContent="Reset progress"},3000);
 };
 document.addEventListener("keydown",e=>{
@@ -1481,7 +1484,7 @@ let pset=store.get("bu111m-pset","scen"); if(!["scen","lect"].includes(pset)) ps
 let lqTopic=store.get("bu111m-lqtopic",LQTOPICS[0]); if(!LQTOPICS.includes(lqTopic)) lqTopic=LQTOPICS[0];
 const allItems=()=>[...PRACTICE,...LQ];
 let cur=allItems().find(p=>p.id===store.get("bu111m-pq",""))||PRACTICE[0];
-let drafts=store.get("bu111m-drafts",{}); let marked=store.get("bu111m-marked",{});
+let drafts=store.get("bu111-drafts",{}); let marked=store.get("bu111-marked",{});
 let sample=null, ctl=null;
 const maxOf=p=>p.kind==="lq"?5:p.parts.reduce((s,x)=>s+x[2],0);
 const kwFor=t=>t==="Connections"?[KEYWORDS["Five Forces"],KEYWORDS["Diamond-E"],KEYWORDS["KSFs & KPIs"],KEYWORDS["PEST"]].join(", "):(KEYWORDS[t]||"");
@@ -1528,7 +1531,7 @@ function showQ(){
   $("answer").placeholder=lq?"Answer in full sentences or detailed bullets, using the slide terms...":"a) ...\nb) ...\nc) ...";
   $("feedback").hidden=true; $("model").hidden=true; $("modelBtn").textContent=lq?"Show related flashcards":"Show model answer"; $("markNote").textContent="";
 }
-$("answer").addEventListener("input",()=>{drafts[cur.id]=$("answer").value;store.set("bu111m-drafts",drafts)});
+$("answer").addEventListener("input",()=>{drafts[cur.id]=$("answer").value;store.set("bu111-drafts",drafts)});
 function refCards(p){
   const ts=topicsOf(p); return CARDS.filter(c=>ts.includes(c.t)&&c.t!=="Which framework?");
 }
@@ -1624,7 +1627,7 @@ function localMark(p,ans){
 }
 function showFeedback(r,p){
   const total=Math.min(Number(r.total)||0,maxOf(p));
-  marked[p.id]=total; store.set("bu111m-marked",marked); plist();
+  marked[p.id]=total; store.set("bu111-marked",marked); plist();
   const partsHtml=(Array.isArray(r.parts)?r.parts:[]).map(x=>`<div class="fbpart"><h4>${esc(x.label||"")}${p.kind==="lq"?"":")"} ${Number(x.score)||0} / ${Number(x.max)||0}</h4><ul>${(x.earned||[]).map(s=>`<li class="ok">✓ ${esc(s)}</li>`).join("")}${(x.missing||[]).map(s=>`<li class="miss">✗ ${esc(s)}</li>`).join("")}</ul></div>`).join("");
   const tu=(r.terms_used||[]).map(t=>`<span class="kwchip ok">${esc(t)}</span>`).join(" "), tm=(r.terms_missing||[]).map(t=>`<span class="kwchip miss">${esc(t)}</span>`).join(" ");
   $("feedback").innerHTML=`<span class="side">${r._local?"Keyword check":"Marked by Claude"}</span><div class="score">${total} / ${maxOf(p)}</div>${partsHtml}
@@ -1659,8 +1662,8 @@ showTab(store.get("bu111m-tab2","notes"));
 const MCT=["All",...new Set(MCQ.map(q=>q.t))];
 let mcMode="mock", mcT="All", mcSet=[], mcI=0, mcRight=0, mcAnswered=false, mcLog=[];
 const MC_IDS=new Set(MCQ.map(q=>q.id));
-let mcMissed=new Set((store.get("bu111m-mcmissed2",null)??store.get("bu111m-mcmissed",[]).map(i=>OLD_MC_IDS[i])).filter(id=>MC_IDS.has(id)));
-function mcSave(){store.set("bu111m-mcmissed2",[...mcMissed]);$("mcMissN").textContent=mcMissed.size}
+let mcMissed=new Set((store.get("bu111-mcmissed2",null)??store.get("bu111-mcmissed",[]).map(i=>OLD_MC_IDS[i])).filter(id=>MC_IDS.has(id)));
+function mcSave(){store.set("bu111-mcmissed2",[...mcMissed]);$("mcMissN").textContent=mcMissed.size}
 function shuf(a){a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
 function mcChips(){$("mcTopics").innerHTML="";MCT.forEach(t=>{const b=document.createElement("button");b.className="chip";b.setAttribute("aria-pressed",t===mcT);
   b.innerHTML=`<span>${t}</span><span class="n">${t==="All"?MCQ.length:MCQ.filter(q=>q.t===t).length}</span>`;b.onclick=()=>{mcT=t;mcChips()};$("mcTopics").appendChild(b)})}
@@ -1711,7 +1714,7 @@ const NB=$("notesBody");
 const SECS=[...NB.querySelectorAll("section.ns")];
 const FIGS=[...NB.querySelectorAll("figure.dg")];
 const smooth=()=>matchMedia("(prefers-reduced-motion: reduce)").matches?"auto":"smooth";
-let doneSet=new Set(store.get("bu111m-done",[]));
+let doneSet=new Set(store.get("bu111-done",[]));
 const TOPIC_SECS=SECS.filter(s=>s.id!=="n-start");
 const LQBY={}; LQ.forEach(x=>(LQBY[x.topic]=LQBY[x.topic]||[]).push(x));
 const navItems={};
@@ -1821,7 +1824,7 @@ SECS.forEach(sec=>{
   const foot=document.createElement("div"); foot.className="ns-foot";
   const db=document.createElement("button"); db.className="btn done-btn"; db.type="button";
   const upd=()=>{const on=doneSet.has(sec.id);db.setAttribute("aria-pressed",on);db.textContent=on?"Done ✓":"Mark topic as done";navItems[sec.id].forEach(x=>x.classList.toggle("done",on));doneText()};
-  db.onclick=()=>{doneSet.has(sec.id)?doneSet.delete(sec.id):doneSet.add(sec.id);store.set("bu111m-done",[...doneSet]);upd()};
+  db.onclick=()=>{doneSet.has(sec.id)?doneSet.delete(sec.id):doneSet.add(sec.id);store.set("bu111-done",[...doneSet]);upd()};
   foot.appendChild(db);
   if(t){const n=CARDS.filter(c=>c.t===t).length; if(n){const fb=document.createElement("button");fb.className="btn";fb.type="button";fb.textContent=`Flashcards on this topic (${n})`;
     fb.onclick=()=>{topic=t;store.set("bu111m-topic",t);chips();build();showTab("cards")};foot.appendChild(fb)}}
@@ -1857,7 +1860,7 @@ setInterval(()=>{if(!$("paneNotes").hidden&&document.visibilityState==="visible"
 
 /* exam countdown (Fri Oct 9, 4:00 pm Toronto = 20:00 UTC) */
 function countdown(){
-  const ms=Date.UTC(2026,9,9,20,0,0)-Date.now(), el=$("countdown");
+  const ms=EXAM_AT-Date.now(), el=$("countdown");
   if(ms<=0){el.textContent="";return}
   const h=Math.floor(ms/3600000), d=Math.floor(h/24);
   el.textContent=d>=1?`in ${d} day${d>1?"s":""}, ${h%24} h`:`in ${h} h ${Math.floor(ms/60000)%60} min`;
@@ -1865,12 +1868,12 @@ function countdown(){
 countdown(); setInterval(countdown,60000);
 
 /* theme switch: Auto follows the device */
-const THEMES=["auto","light","dark"]; let theme=store.get("bu111m-theme","auto"); if(!THEMES.includes(theme)) theme="auto";
+const THEMES=["auto","light","dark"]; let theme=store.get("bu111-theme","auto"); if(!THEMES.includes(theme)) theme="auto";
 function applyTheme(){
   if(theme==="auto") document.documentElement.removeAttribute("data-theme"); else document.documentElement.setAttribute("data-theme",theme);
   $("themeBtn").textContent="Theme: "+theme[0].toUpperCase()+theme.slice(1);
 }
-$("themeBtn").onclick=()=>{theme=THEMES[(THEMES.indexOf(theme)+1)%3];store.set("bu111m-theme",theme);applyTheme()};
+$("themeBtn").onclick=()=>{theme=THEMES[(THEMES.indexOf(theme)+1)%3];store.set("bu111-theme",theme);applyTheme()};
 if(theme!=="auto") applyTheme(); else $("themeBtn").textContent="Theme: Auto";
 
 /* ---------- progress dashboard + study plan ---------- */
@@ -1895,7 +1898,7 @@ function plan(){
   if(!out.length) out.push({t:"Take a mock midterm",w:"Every topic looks strong. Keep it fresh.",go:()=>{showTab("mc");$("mcMock").click()}});
   return out;
 }
-function daysLeft(){const ms=Date.UTC(2026,9,9,20,0,0)-Date.now(); return ms>0?Math.ceil(ms/864e5):0}
+function daysLeft(){const ms=EXAM_AT-Date.now(); return ms>0?Math.ceil(ms/864e5):0}
 function renderProgress(){
   const D=L.data, ms=MASTERY_TOPICS.map(mastery);
   const ready=ms.reduce((s,m)=>s+m.score,0)/ms.length;
@@ -1956,7 +1959,7 @@ if(!$("paneProgress").hidden) renderProgress();
 /* Hosted (Vercel) layer: checks the session, syncs progress with the account, then starts the deck. */
 (function(){
   window.BU_HOSTED=true;
-  const KEEP=k=>k.startsWith("bu111m-")&&k!=="bu111m-guest"&&k!=="bu111m-uid";
+  const KEEP=k=>k.startsWith("bu111-")&&k!=="bu111-guest"&&k!=="bu111-uid";
   const ls={get:k=>{try{return localStorage.getItem(k)}catch(e){return null}},set:(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}},del:k=>{try{localStorage.removeItem(k)}catch(e){}}};
   function keys(){const out=[];try{for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(KEEP(k))out.push(k)}}catch(e){}return out}
   // Readiness shown on the Study Deck course picker (same formula as the Progress tab).
@@ -1976,9 +1979,9 @@ if(!$("paneProgress").hidden) renderProgress();
   }
   function merge(local,server){
     const out={...local,...server};
-    ["bu111m-known2","bu111m-done","bu111m-mcmissed2"].forEach(k=>{if(local[k]||server[k]) out[k]=[...new Set([...(local[k]||[]),...(server[k]||[])])]});
-    out["bu111m-learn"]=mergeLearn(local["bu111m-learn"],server["bu111m-learn"]);
-    out["bu111m-drafts"]={...(local["bu111m-drafts"]||{}),...(server["bu111m-drafts"]||{})};
+    ["bu111-known2","bu111-done","bu111-mcmissed2"].forEach(k=>{if(local[k]||server[k]) out[k]=[...new Set([...(local[k]||[]),...(server[k]||[])])]});
+    out["bu111-learn"]=mergeLearn(local["bu111-learn"],server["bu111-learn"]);
+    out["bu111-drafts"]={...(local["bu111-drafts"]||{}),...(server["bu111-drafts"]||{})};
     Object.keys(out).forEach(k=>{if(out[k]===undefined) delete out[k]});
     return out;
   }
@@ -1990,9 +1993,9 @@ if(!$("paneProgress").hidden) renderProgress();
     clearTimeout(timer); timer=null; if(!user) return;
     if(inflight){timer=setTimeout(save,3000);return}
     inflight=true; setState("busy");
-    const answers=pending.splice(0), body=JSON.stringify({data:{...collect(),__summary:summary(),sum:summary()},answers});
+    const answers=pending.splice(0), body=JSON.stringify({data:{...collect(),__summary_m:summary(),__summary:window.__otherSum},answers});
     try{
-      const r=await fetch("/api/progress?course=bu111m",{method:"PUT",headers:{"content-type":"application/json"},body,credentials:"same-origin",keepalive:!!keep&&body.length<60000});
+      const r=await fetch("/api/progress",{method:"PUT",headers:{"content-type":"application/json"},body,credentials:"same-origin",keepalive:!!keep&&body.length<60000});
       if(r.status===401){location.replace("/login?next=/bu111-midterm");return}
       if(!r.ok) throw new Error(String(r.status));
       setState("ok");
@@ -2015,7 +2018,7 @@ if(!$("paneProgress").hidden) renderProgress();
       document.getElementById("logoutBtn").onclick=async()=>{
         const b=document.getElementById("logoutBtn"); b.disabled=true; b.textContent="Logging out…";
         await save(); try{await fetch("/api/logout",{method:"POST",credentials:"same-origin"})}catch(e){}
-        clearLocal(); ls.del("bu111m-uid"); location.replace("/login");
+        clearLocal(); ls.del("bu111-uid"); location.replace("/login");
       };
     } else {
       slot.innerHTML=`<a class="btn" href="/courses">All courses</a><span>Guest</span><a class="btn" href="/login?next=/bu111-midterm">Log in or sign up</a>`;
@@ -2062,19 +2065,16 @@ if(!$("paneProgress").hidden) renderProgress();
 
   (async function boot(){
     let r=null;
-    try{r=await fetch("/api/me?course=bu111m",{credentials:"same-origin",cache:"no-store"})}catch(e){}
-    if(r&&r.status===401&&!ls.get("bu111m-guest")&&!ls.get("sd-guest")){location.replace("/login?next=/bu111-midterm");return}
+    try{r=await fetch("/api/me",{credentials:"same-origin",cache:"no-store"})}catch(e){}
+    if(r&&r.status===401&&!ls.get("bu111-guest")&&!ls.get("sd-guest")){location.replace("/login?next=/bu111-midterm");return}
     let needUpload=false;
     if(r&&r.ok){
       const me=await r.json(); user=me.user;
-      const prev=ls.get("bu111m-uid");
+      const prev=ls.get("bu111-uid");
       if(prev&&prev!==user.id) clearLocal();
-      let server=me.data||{}; const local=collect();
-      if(!Object.keys(server).length){ /* first visit: bring over midterm progress saved with the old combined deck */
-        try{const o=await (await fetch("/api/me",{credentials:"same-origin",cache:"no-store"})).json();
-          const d=o.data||{}; server={}; Object.keys(d).forEach(k=>{if(k.startsWith("bu111-")&&k!=="bu111-uid"&&k!=="bu111-guest"&&k!=="bu111-tab2"&&k!=="bu111-topic") server["bu111m-"+k.slice(6)]=d[k]})}catch(e){} }
+      const server=me.data||{}, local=collect(); window.__otherSum=server.__summary;
       const merged=Object.keys(server).length?merge(local,server):local;
-      apply(merged); ls.set("bu111m-uid",user.id); ls.del("bu111m-guest");
+      apply(merged); ls.set("bu111-uid",user.id); ls.del("bu111-guest");
       needUpload=JSON.stringify(merged)!==JSON.stringify(server);
     } else if(!r){
       notice="You're offline, so account sync is paused.";

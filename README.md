@@ -81,3 +81,12 @@ The course picker ends with a "Suggest a course" card. Signed-in people suggest 
 ## Good to know
 
 - The keyword check can't judge how well a point is explained, so it tells people to compare with the model answer.
+
+## BU111: midterm and final decks
+
+BU111 has two decks behind one course card: `/bu111-midterm` (midterm prep) and `/bu111` (final prep).
+Both are built by `python3 src/bu111/build.py` and share one saved progress per account.
+
+**Each new term:** update the two exam dates and times in the `decks` list for `bu111` in `courses.js`.
+The course card highlights whichever exam is next, and both decks read their countdowns and date lines
+from that file, so nothing else needs editing for the dates.

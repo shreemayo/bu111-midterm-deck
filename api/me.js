@@ -15,8 +15,9 @@ export default route(['GET'], async (req, res) => {
 
   if (/[?&]summary=1\b/.test(String(req.url || ''))) {
     const courses = {};
-    const bu = await sql(`SELECT updated_at, data->'__summary' AS sum FROM bu_progress WHERE user_id = $1`, [uid]);
-    if (bu.length) courses.bu111 = { updated_at: bu[0].updated_at, sum: bu[0].sum || null };
+    const bu = await sql(`SELECT updated_at, data->'__summary' AS sum, data->'__summary_m' AS summ FROM bu_progress WHERE user_id = $1`, [uid]);
+    // BU111 has two decks sharing this progress: the final deck saves __summary, the midterm deck __summary_m.
+    if (bu.length) courses.bu111 = { updated_at: bu[0].updated_at, sum: bu[0].sum || null, sums: { Final: bu[0].sum || null, Midterm: bu[0].summ || null } };
     const rest = await sql(`SELECT course, updated_at, data->'sum' AS sum FROM sd_progress WHERE user_id = $1`, [uid]);
     for (const r of rest) courses[r.course] = { updated_at: r.updated_at, sum: r.sum || null };
     return { user, courses, admin: ADMINS.includes(users[0].email) };
