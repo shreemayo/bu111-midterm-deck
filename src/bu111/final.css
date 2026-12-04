@@ -22,3 +22,19 @@
 .aip textarea{width:100%;font:12.5px/1.45 ui-monospace,Menlo,monospace;border:1px solid var(--rule);border-radius:6px;padding:8px;background:var(--bg);color:var(--ink)}
 @media (max-width:560px){.tv-part{grid-template-columns:1fr}}
 .quiz svg text.k:not(.shown){fill:transparent!important}
+.focusbox{border:1.5px solid var(--accent);border-radius:12px;padding:14px 16px;margin:14px 0 18px;background:color-mix(in srgb,var(--accent) 6%,transparent)}
+.fx-h{display:flex;flex-direction:column;gap:4px;margin-bottom:10px}
+.fx-l{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:8px}
+.fx-l li{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(60px,1fr) auto;gap:4px 12px;align-items:center}
+.fx-t{display:flex;flex-direction:column;min-width:0}
+.fx-bar{height:8px;border-radius:4px;background:color-mix(in srgb,currentColor 12%,transparent);overflow:hidden}
+.fx-bar i{display:block;height:100%;background:var(--accent);border-radius:4px}
+.fx-l li:not(.fx-top) .fx-bar i{opacity:.45}
+.fx-s{font-size:.85em;white-space:nowrap;font-variant-numeric:tabular-nums}
+.fx-go{grid-column:1/-1;justify-self:start;font-size:.9em}
+.wm-t td:first-child{font-weight:600;white-space:nowrap}
+.focusbox,.focusbox *{font-family:var(--display)!important;line-height:1.35}
+.focusbox .fx-l{padding-left:0!important;margin-left:0!important}
+.fx-hd{font-weight:700;font-size:1.05em}
+.fx-n{font-weight:650}
+.focusbox .fx-go{font-weight:600}

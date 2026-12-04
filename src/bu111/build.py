@@ -87,6 +87,12 @@ rep('const PANES={notes:"paneNotes",cards:"paneCards",mc:"paneMC",practice:"pane
 rep('const TABS={notes:"tabNotes",cards:"tabCards",mc:"tabMC",practice:"tabPractice",progress:"tabProgress"};','const TABS={notes:"tabNotes",tvm:"tabTVM",cards:"tabCards",mc:"tabMC",practice:"tabPractice",progress:"tabProgress"};')
 rep('  <div id="paneMC" class="pane-narrow"',rd("tvm_pane.html")+'\n  <div id="paneMC" class="pane-narrow"')
 rep('showTab(store.get("bu111-tab2","notes"));','showTab(store.get("bu111-tab2","notes"));\n'+rd("tvm.js")+'\nTVM.init();')
+# focus panel on Start here: exam weight x readiness, refreshed whenever the notes tab is shown
+rep('function level(s){',rd("focus.js")+'\nfunction level(s){')
+rep('  if(notesReady){onScroll(); if(which==="progress") renderProgress();}','  if(notesReady){onScroll(); if(which==="progress") renderProgress(); if(which==="notes") renderFocus();}')
+rep('notesReady=true;','notesReady=true; try{renderFocus()}catch(e){}')
+# plan: rank by marks at stake, not raw score
+rep('  const order=[...ms].sort((a,b)=>a.score-b.score||MASTERY_TOPICS.indexOf(a.t)-MASTERY_TOPICS.indexOf(b.t));','  const order=[...ms].sort((a,b)=>WEIGHT(b.t)*(1-b.score)-WEIGHT(a.t)*(1-a.score)||MASTERY_TOPICS.indexOf(a.t)-MASTERY_TOPICS.indexOf(b.t));')
 
 # ---------- notes ----------
 i=s.index('    <section class="ns" id="n-start"'); j=s.index('    <section class="ns" id="n-env"')
@@ -127,7 +133,7 @@ rep('mcChips(); mcSave(); mcStart(shuf(MCQ).slice(0,30));','mcChips(); mcSave();
 rep('/* ---------- multiple choice ---------- */','''/* ---------- multiple choice ---------- */
 /* mock final: 30 questions, weighted like the final (TVM and investments heavy, midterm models applied only) */
 function mockSet(){
-  const quota={"TVM":5,"Investments":4,"Technology":4,"Globalization & Entry":3,"Political & Ownership":3,"Ansoff Matrix":3,"Social & Demographics":3,"Estimation":2};
+  const quota={"TVM":9,"Investments":4,"Technology":4,"Globalization & Entry":3,"Political & Ownership":3,"Ansoff Matrix":2,"Social & Demographics":3,"Estimation":2};
   let out=[]; for(const [t,n] of Object.entries(quota)) out.push(...shuf(MCQ.filter(q=>q.t===t)).slice(0,n));
   const rest=shuf(MCQ.filter(q=>!out.includes(q))).slice(0,30-out.length);
   return shuf([...out,...rest]).slice(0,30);
