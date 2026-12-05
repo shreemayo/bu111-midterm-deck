@@ -1,5 +1,5 @@
 // Original questions written in the style of the MyLS practice quizzes (test-bank format), Ch 1-7.
-var QT=function(head,rows){return '<div class="tbl"><table><tr>'+head.map(function(h){return '<th>'+h+'</th>'}).join('')+'</tr>'+rows.map(function(r){return '<tr>'+r.map(function(c){return '<td>'+c+'</td>'}).join('')+'</tr>'}).join('')+'</table></div>'};
+var QT=function(head,rows){if(head.length>6&&rows.length<=3){var h2=[head[0]].concat(rows.map(function(r){return r[0]}));var r2=head.slice(1).map(function(c,i){return [c].concat(rows.map(function(r){return r[i+1]}))});head=h2;rows=r2;}return '<div class="tbl"><table><tr>'+head.map(function(h){return '<th>'+h+'</th>'}).join('')+'</tr>'+rows.map(function(r){return '<tr>'+r.map(function(c){return '<td>'+c+'</td>'}).join('')+'</tr>'}).join('')+'</table></div>'};
 var QS='Practice quiz style';
 
 // ---------- Ch 1 ----------
