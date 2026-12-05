@@ -8,7 +8,7 @@ import { route, db, requireUser, body, limit, ADMINS, HttpError } from './_lib.j
 
 const SCHOOLS = ['Laurier', 'Waterloo', 'Other'];
 // Courses already on Study Deck, so people aren't asked to vote for them.
-const LIVE = new Set(['BU111|Laurier', 'MATH 135|Waterloo', 'MATH 137|Waterloo', 'CS 135|Waterloo']);
+const LIVE = new Set(['BU111|Laurier', 'MATH 135|Waterloo', 'MATH 137|Waterloo', 'CS 135|Waterloo', 'EC120|Laurier']);
 
 function cleanCode(raw) {
   let c = String(raw || '').toUpperCase().replace(/[^A-Z0-9 ]/g, ' ').replace(/\s+/g, ' ').trim();
@@ -28,7 +28,7 @@ async function top(sql, uid) {
 
 // Mistake reports from the course decks ("Think something here is wrong? Report it").
 // POST {report: {course, ref, title, answer, note}}   GET ?reports=1 (site owners only) lists the newest 300.
-const REPORT_COURSES = ['bu111', 'math135', 'math137', 'cs135'];
+const REPORT_COURSES = ['bu111', 'math135', 'math137', 'cs135', 'ec120'];
 async function reportsTable(sql) {
   await sql(`CREATE TABLE IF NOT EXISTS sd_reports (
     id BIGSERIAL PRIMARY KEY, user_id BIGINT, course TEXT NOT NULL, ref TEXT NOT NULL, title TEXT, answer TEXT, note TEXT NOT NULL,
