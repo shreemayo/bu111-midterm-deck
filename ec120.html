@@ -2247,6 +2247,7 @@ function practiceSet(){
   if(m==='flag')return flagged();
   if(m==='calc')return BANK.filter(b=>b.calc);
   if(m==='graph')return BANK.filter(b=>b.fig);
+  if(m==='qs')return BANK.filter(b=>b.src==='Practice quiz style');
   if(m==='new')return BANK.filter(b=>!S.mc[b.id]);
   if(m==='mix')return PM.list.map(id=>BYID[id]);
   if(m==='diag')return PM.list?PM.list.map(id=>BYID[id]):[];
@@ -2257,9 +2258,9 @@ function renderPractice(){
   if(PM.mode==='diag'&&!PM.list){const rnd=Math.random;PM.list=UNITS.map(u=>{const bk=ubank(u.id);const un=bk.filter(b=>!S.mc[b.id]);const pool=un.length?un:bk;return pool[Math.floor(rnd()*pool.length)].id;});PM.i=0;PM.score=0;PM.ans={};}
   if(!PM.mode){
     const m=missed().length,f=flagged().length,nw=BANK.filter(b=>!S.mc[b.id]).length;
-    pane.innerHTML=`<div class="pane-narrow"><div class="card"><h2 style="margin-top:0">Practice</h2><p class="lede">${BANK.length} exam-style multiple-choice questions, every one with a worked explanation. They're written in the style of the EC120 midterms and the textbook's question bank.</p>
+    pane.innerHTML=`<div class="pane-narrow"><div class="card"><h2 style="margin-top:0">Practice</h2><p class="lede">${BANK.length} exam-style multiple-choice questions, every one with a worked explanation. They're written in the style of the EC120 midterms, the MyLS practice quizzes and the textbook's question bank.</p>
      <div class="row-btns"><button class="btn primary" data-m="mix">20 mixed from every chapter</button><button class="btn" data-m="diag">Weak-chapter check (20)</button><button class="btn" data-m="new">Only ones I haven't tried (${nw})</button></div>
-     <div class="row-btns" style="margin-top:8px"><button class="btn" data-m="redo"${m?'':' disabled'}>Redo missed (${m})</button><button class="btn" data-m="flag"${f?'':' disabled'}>Marked not sure (${f})</button><button class="btn" data-m="calc">Calculations only (${BANK.filter(b=>b.calc).length})</button><button class="btn" data-m="graph">Graph questions (${BANK.filter(b=>b.fig).length})</button></div></div>
+     <div class="row-btns" style="margin-top:8px"><button class="btn" data-m="redo"${m?'':' disabled'}>Redo missed (${m})</button><button class="btn" data-m="flag"${f?'':' disabled'}>Marked not sure (${f})</button><button class="btn" data-m="calc">Calculations only (${BANK.filter(b=>b.calc).length})</button><button class="btn" data-m="graph">Graph questions (${BANK.filter(b=>b.fig).length})</button><button class="btn" data-m="qs">MyLS practice-quiz style (${BANK.filter(b=>b.src==='Practice quiz style').length})</button></div></div>
      ${PARTS.map(p=>`<div class="card"><div class="row-btns" style="justify-content:space-between"><h3 style="margin:0">Part ${p[0]}: ${p[1]}</h3><button class="btn" data-p="${p[0]}">All of Part ${p[0]} (${BANK.filter(b=>UNIT(b.t).part===p[0]).length})</button></div><div style="margin-top:6px">${UNITS.filter(u=>u.part===p[0]).map(u=>{const a=unitAcc(u.id);const n=ubank(u.id).length,t=triedIn(u.id).length;const v=a.p==null?null:Math.round(a.p*100);return `<div class="pgrow"><button data-u="${u.id}">Ch ${u.n} · ${esc(u.short)}</button><div class="meter ${v==null?'':v>=70?'g':v>=50?'w':'b'}"><i style="width:${v||0}%"></i></div><span class="n small">${t}/${n}</span></div>`;}).join('')}</div></div>`).join('')}</div>`;
     $$('[data-m]',pane).forEach(b=>b.onclick=()=>{const k=b.dataset.m;if(k==='mix'){PM={mode:'mix',list:shuffle(UNITS.map(u=>{const bk=ubank(u.id);const un=bk.filter(x=>!S.mc[x.id]||S.mc[x.id].last===0);const pool=un.length?un:bk;return pool[Math.floor(Math.random()*pool.length)].id;}))};}else PM={mode:k};renderPractice();scrollTo({top:0});});
     $$('[data-p]',pane).forEach(b=>b.onclick=()=>{PM={mode:'part',p:+b.dataset.p};renderPractice();scrollTo({top:0});});
@@ -2267,7 +2268,7 @@ function renderPractice(){
     return;
   }
   const set=practiceSet();
-  const title={unit:()=>'Ch '+UNIT(PM.t).n+' · '+UNIT(PM.t).short,part:()=>'Part '+PM.p+': '+PARTS[PM.p-1][1],redo:()=>'Redo what you missed',flag:()=>'Marked not sure',calc:()=>'Calculation questions',graph:()=>'Graph questions',new:()=>'Questions you haven\'t tried',mix:()=>'20 mixed questions',diag:()=>'Weak-chapter check'}[PM.mode]();
+  const title={unit:()=>'Ch '+UNIT(PM.t).n+' · '+UNIT(PM.t).short,part:()=>'Part '+PM.p+': '+PARTS[PM.p-1][1],redo:()=>'Redo what you missed',flag:()=>'Marked not sure',calc:()=>'Calculation questions',graph:()=>'Graph questions',qs:()=>'MyLS practice-quiz style',new:()=>'Questions you haven\'t tried',mix:()=>'20 mixed questions',diag:()=>'Weak-chapter check'}[PM.mode]();
   if(!set.length){pane.innerHTML=`<div class="pane-narrow"><div class="card"><h2 style="margin-top:0">${esc(title)}</h2><p class="empty">Nothing here right now.</p><button class="btn" id="pback">Back to practice</button></div></div>`;$('#pback').onclick=()=>{PM={mode:null};renderPractice();};return;}
   if(PM.i==null||PM.i>=set.length)PM.i=0;
   if(PM.mode==='diag')return renderDiag(set);
