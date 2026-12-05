@@ -108,15 +108,20 @@ function qCard(b,o={}){
   const ord=o.order||dispOrder(b);
   const fig=b.fig?drawFig(b.fig):'';
   const meta=`<div class="meta"><span class="tag">Ch ${u.n} · ${esc(u.short)}</span>${b.src?`<span>${esc(b.src)}</span>`:''}${b.calc?'<span class="tag gold">Calculation</span>':''}${o.mode!=='mock'&&r?`<span>${r.c}/${r.n} right before</span>`:''}<span style="flex:1"></span><button class="flag" type="button" data-flag aria-pressed="${!!S.flag[b.id]}">Not sure</button></div>`;
-  return `<div class="q" data-q="${b.id}">${o.head||''}${meta}<div class="stem">${b.q}</div>${fig}<div class="opts">${ord.map((j,k)=>`<button class="opt" type="button" data-j="${j}"><b>${L[k]}</b><span>${b.o[j]}</span></button>`).join('')}</div><div class="sol" hidden></div>${o.foot||''}</div>`;
+  return `<div class="q" data-q="${b.id}">${o.head||''}${meta}<div class="stem">${b.q}</div>${fig}<div class="opts">${ord.map((j,k)=>`<div class="optw"><button class="opt" type="button" data-j="${j}"><b>${L[k]}</b><span>${b.o[j]}</span></button><button class="xo" type="button" data-x="${j}" title="Cross out this option" aria-label="Cross out option ${L[k]}">✕</button></div>`).join('')}</div><div class="sol" hidden></div>${o.foot||''}</div>`;
 }
+const solAdd=b=>`<p class="addrow"><button class="linkbtn" type="button" data-add>+ Add this to my cheat sheet</button></p>`;
+const solText=b=>{const d=document.createElement('div');d.innerHTML=b.s;const p=d.querySelector('p:last-child')||d;return p.textContent.replace(/\s+/g,' ').trim();};
+const wireAdd=(el,b)=>{const a=$('[data-add]',el);if(a)a.onclick=()=>{const ok=addToSheet(b.t,solText(b));a.textContent=ok?'Added to your cheat sheet ✓ (edit it in the Cheat sheet tab)':'Already on your sheet';a.disabled=true;};};
+const STRUCK={};
 function wireQ(el,b,o={}){
+  $$('.xo',el).forEach(x=>{const j=+x.dataset.x;const sk=b.id;STRUCK[sk]=STRUCK[sk]||{};const set=()=>{const op=x.previousElementSibling;op.classList.toggle('struck',!!STRUCK[sk][j]);x.setAttribute('aria-pressed',!!STRUCK[sk][j]);};set();x.onclick=e=>{e.stopPropagation();STRUCK[sk][j]=!STRUCK[sk][j];set();};});
   const f=$('[data-flag]',el);f.onclick=()=>{S.flag[b.id]=!S.flag[b.id];if(!S.flag[b.id])delete S.flag[b.id];f.setAttribute('aria-pressed',!!S.flag[b.id]);save();};
   const btns=$$('.opt',el);
   if(o.mode==='mock'){const pick=o.picked;btns.forEach(x=>{if(pick!=null&&+x.dataset.j===pick)x.classList.add('picked');x.onclick=()=>{btns.forEach(y=>y.classList.remove('picked'));x.classList.add('picked');o.onPick&&o.onPick(+x.dataset.j);};});return;}
   const reveal=(j,quiet)=>{btns.forEach(x=>{x.disabled=true;const v=+x.dataset.j;if(v===b.a)x.classList.add('right');else if(v===j)x.classList.add('wrong');});
     const ok=j===b.a;const sol=$('.sol',el);const k=(o.order||dispOrder(b)).indexOf(b.a);
-    sol.innerHTML=`<p>${ok?'<span class="ok">Right.</span>':'<span class="miss">Not quite.</span>'} The answer is <b>${L[k]}</b>.</p>${b.s}`;sol.hidden=false;mountFigs(sol);
+    sol.innerHTML=`<p>${ok?'<span class="ok">Right.</span>':'<span class="miss">Not quite.</span>'} The answer is <b>${L[k]}</b>.</p>${b.s}${solAdd(b)}`;sol.hidden=false;mountFigs(sol);wireAdd(sol,b);
     if(!quiet)o.onAnswer&&o.onAnswer(ok);};
   btns.forEach(x=>x.onclick=()=>{const j=+x.dataset.j;const ok=rec(b.id,j);save();reveal(j);});
   if(o.showPrev&&S.mc[b.id]&&S.mc[b.id].j!=null)reveal(S.mc[b.id].j,true);
@@ -126,7 +131,7 @@ function wireQ(el,b,o={}){
 const TABS=['start','learn','practice','drills','mock','cards','sheet','progress'];
 let tab='start';
 const setHash=h=>{try{history.replaceState(null,'','#'+h);}catch(e){}};
-const showTab=(t,sub)=>{if(!TABS.includes(t))t='start';tab=t;$$('.tab').forEach(b=>b.setAttribute('aria-selected',b.dataset.tab===t?'true':'false'));TABS.forEach(p=>{const el=$('#pane-'+p);if(el)el.hidden=p!==t;});
+const showTab=(t,sub)=>{if(!TABS.includes(t))t='start';if($('#sheetPanel')&&t!=='practice'&&t!=='mock')sheetPanel();tab=t;$$('.tab').forEach(b=>b.setAttribute('aria-selected',b.dataset.tab===t?'true':'false'));TABS.forEach(p=>{const el=$('#pane-'+p);if(el)el.hidden=p!==t;});
   ({start:renderStart,learn:renderLearn,practice:renderPractice,drills:renderDrills,mock:renderMock,cards:renderCards,sheet:renderSheet,progress:renderProgress})[t](sub);
   setHash(t+(t==='learn'?'/'+LP.u:''));scrollTo({top:0});};
 $$('.tab').forEach(b=>b.onclick=()=>showTab(b.dataset.tab));
@@ -150,21 +155,46 @@ function renderStart(){
    <button class="tile" data-go="learn"><b>${S.read[next.id]?'Review the lessons':'Learn: Ch '+next.n+' · '+esc(next.short)}</b><span class="small">20 short lessons with the graphs, formulas and exam traps for each chapter.</span></button>
    <button class="tile" data-go="mock"><b>${lastMock?'Mock final again':'Take a mock final'}</b><span class="small">${lastMock?`Last mock: ${lastMock.score}/${lastMock.ids.length}. `:''}80 questions, 2 hours, scored by chapter.</span></button>
    <button class="tile" data-go="drills"><b>Number drills</b><span class="small">Elasticity, tax incidence, surplus, MR = MC, expected value and more, with new numbers every time.</span></button>
-   <button class="tile" data-go="sheet"><b>Build your study sheet</b><span class="small">Every formula and rule, laid out to print on one double-sided sheet.</span></button>
+   <button class="tile" data-go="sheet"><b>Your cheat sheet</b><span class="small">${S.sheet&&S.sheet.made?'Built. Edit it, add to it, or rebuild it from your progress.':'One sheet is allowed. Have it made from your progress, or build your own, then print.'}</span></button>
    <button class="tile" data-go="redo"><b>Redo what you missed</b><span class="small">${m?m+' question'+(m>1?'s':'')+' to redo.':'Nothing missed yet.'} ${flagged().length?flagged().length+' marked not sure.':''}</span></button>
   </div>
   <div class="card"><h3 style="margin-top:0">Ready for the final: ${R.pct}%</h3><div class="meter"><i style="width:${R.pct}%"></i></div>
    <p class="small">Counts lessons read, how much of each chapter's bank you've tried, and how many you got right. ${done} questions answered so far.</p>
    <div class="grid2" style="margin-top:8px">${PARTS.map(p=>{const us=UNITS.filter(u=>u.part===p[0]);const v=Math.round(100*R.per.filter(x=>x.u.part===p[0]).reduce((t,x)=>t+x.v,0)/us.length);return `<div><div class="row-btns" style="justify-content:space-between"><b style="font-size:13.5px">Part ${p[0]}: ${p[1]}</b><span class="small">${p[2]} · ${v}%</span></div><div class="meter ${v>=70?'g':v>=40?'w':''}"><i style="width:${v}%"></i></div></div>`;}).join('')}</div></div>
+  <div class="card"><h3 style="margin-top:0">80 questions in 2 hours: how to play it</h3>
+   <ul class="small" style="font-size:14px;color:var(--ink);line-height:1.6;padding-left:20px;margin:0">
+    <li><b>Pace:</b> 90 seconds a question. Checkpoints: question 20 by 0:30, 40 by 1:00, 60 by 1:30, leaving 10 to 15 minutes for skipped questions and a Scantron check.</li>
+    <li><b>Two passes:</b> answer everything you know first. Circle long calculations on the paper and come back. Easy definition questions are worth exactly as much as the hard ones.</li>
+    <li><b>Bubble as you go.</b> The cover sheet says there's no extra time to transfer answers to the Scantron.</li>
+    <li><b>Never leave a blank.</b> The instructions don't mention any penalty for wrong answers, so guess on anything you can't finish.</li>
+    <li><b>Cross out</b> options you've ruled out (practise with the ✕ beside each option here). With two options left, check the exact wording: "definitely" vs "ambiguous", demand vs quantity demanded.</li>
+    <li><b>Use your sheet</b> for formulas and tables, not for learning. If a lookup takes more than 20 seconds, the sheet needs reorganizing.</li>
+   </ul>
+   <details class="more" style="margin-top:10px"><summary>The traps that cost the most marks</summary>
+    <div class="tbl"><table class="brk"><tr><th>Trap</th><th>Check</th><th></th></tr>
+    <tr><td>Shift vs movement</td><td>Own price → movement (quantity demanded/supplied). Anything else → shift.</td><td><button class="btn" data-tr="c2">Ch 2</button></td></tr>
+    <tr><td>Total vs marginal</td><td>Hiring and buying use the <b>change</b> (extra output, MB), never totals.</td><td><button class="btn" data-tr="c1">Ch 1</button></td></tr>
+    <tr><td>Two shifts at once</td><td>One of P or Q is "ambiguous". Pick the option that says so.</td><td><button class="btn" data-tr="c4">Ch 4</button></td></tr>
+    <tr><td>Elasticity upside down</td><td>%ΔQ on top; midpoint uses averages; keep the sign for cross-price.</td><td><button class="btn" data-tr="c5">Ch 5</button></td></tr>
+    <tr><td>Who pays the tax</td><td>Statutory side doesn't matter; the inelastic side pays more.</td><td><button class="btn" data-tr="c6">Ch 6</button></td></tr>
+    <tr><td>Non-binding controls</td><td>Ceiling above / floor below equilibrium does nothing.</td><td><button class="btn" data-tr="c6">Ch 6</button></td></tr>
+    <tr><td>Absolute vs comparative</td><td>Comparative = lower opportunity cost, a ratio.</td><td><button class="btn" data-tr="c8">Ch 8</button></td></tr>
+    <tr><td>Tariff revenue</td><td>t × imports <b>after</b> the tariff.</td><td><button class="btn" data-tr="c9">Ch 9</button></td></tr>
+    <tr><td>Price with market power</td><td>Q from MR = MC, price from the <b>demand</b> curve.</td><td><button class="btn" data-tr="c14">Ch 14</button></td></tr>
+    <tr><td>Accounting vs economic profit</td><td>Subtract forgone salary and interest.</td><td><button class="btn" data-tr="c15">Ch 15</button></td></tr>
+    <tr><td>Adverse selection vs moral hazard</td><td>Hidden characteristics before / hidden actions after.</td><td><button class="btn" data-tr="c19">Ch 19</button></td></tr>
+    <tr><td>Risk attitude</td><td>Taking a bet with higher EV doesn't reveal whether you're risk-averse.</td><td><button class="btn" data-tr="c20">Ch 20</button></td></tr>
+    </table></div></details></div>
   <div class="card"><h3 style="margin-top:0">A good order, whatever time you have</h3>
    <ol class="small" style="font-size:14px;color:var(--ink);line-height:1.6;padding-left:20px;margin:0">
     <li>Run <b>Find your weak chapters</b>. It takes 25 minutes and tells you where your time goes furthest.</li>
     <li>Ch 14 to 20 were never on the midterm, so most people need those lessons first. Read them, then do each chapter's questions.</li>
     <li>Do the <b>number drills</b> until the calculations are automatic. On the midterm, about a third of the questions needed a calculation.</li>
     <li>Take a <b>mock final</b> under time, then redo every miss and every question you marked <b>Not sure</b>.</li>
-    <li>Build and print your <b>study sheet</b>. Writing it out yourself helps you remember it, so use the sheet here as the checklist.</li>
+    <li>Build your <b>cheat sheet</b> early, add to it from every question you miss (the <b>+ Add</b> link under explanations), and practise with it open so lookups are fast.</li>
    </ol></div>
   <p class="small" id="syncNote" style="text-align:center">${esc(syncNote)}</p>`;
+  $$('[data-tr]','#pane-start').forEach(b=>b.onclick=()=>{PM={mode:'unit',t:b.dataset.tr};showTab('practice');});
   $$('[data-go]','#pane-start').forEach(b=>b.onclick=()=>{const g=b.dataset.go;if(g==='diag'){PM={mode:'diag'};showTab('practice');}else if(g==='redo'){PM={mode:'redo'};showTab('practice');}else if(g==='learn'){LP.u=next.id;showTab('learn');}else showTab(g);});
 }
 
@@ -228,9 +258,13 @@ function renderPractice(){
   if(PM.mode==='diag')return renderDiag(set);
   const b=set[PM.i];
   pane.innerHTML=`<div class="pane-narrow"><div class="qnav"><button class="btn" id="pback">← All practice</button><span class="small"><b>${esc(title)}</b> · ${PM.i+1} of ${set.length}</span></div>
+   <div class="row-btns pacebar"><button class="btn" id="psheet">My cheat sheet</button><button class="btn" id="ppace" aria-pressed="${!!S.pace}">Exam pace: ${S.pace?'on':'off'}</button><span class="clock small" id="pclock"></span></div>
    ${qCard(b,{})}<div class="qnav"><button class="btn" id="pprev"${PM.i?'':' disabled'}>Previous</button><button class="btn primary" id="pnext">${PM.i<set.length-1?'Next question':'Finish'}</button></div></div>`;
   wireQ($('[data-q]',pane),b,{showPrev:PM.mode!=='redo'&&PM.mode!=='new'&&PM.seen&&PM.seen[b.id]});
   PM.seen=PM.seen||{};PM.seen[b.id]=1;
+  $('#psheet').onclick=sheetPanel;
+  $('#ppace').onclick=()=>{S.pace=!S.pace;save();renderPractice();};
+  clearInterval(window._pt);if(S.pace){const t0=Date.now();const tick=()=>{const el=$('#pclock');if(!el){clearInterval(window._pt);return;}const left=90-Math.floor((Date.now()-t0)/1000);el.textContent=left>=0?left+'s left (exam pace: 90 s a question)':'Over 90 s: on the exam, guess and move on';el.classList.toggle('late',left<0);};tick();window._pt=setInterval(tick,1000);$$('.opt',$('#pane-practice')).forEach(o=>o.addEventListener('click',()=>{clearInterval(window._pt);const s=Math.round((Date.now()-t0)/1000);const el=$('#pclock');if(el)el.textContent='Answered in '+s+' s'+(s>90?' (over pace)':'');S.paceLog=(S.paceLog||[]).concat([s]).slice(-200);save();},{once:true}));}
   $('#pback').onclick=()=>{PM={mode:null};renderPractice();};
   $('#pprev').onclick=()=>{PM.i--;renderPractice();};
   $('#pnext').onclick=()=>{if(PM.i<set.length-1){if(PM.mode==='redo'||PM.mode==='new'){/* the set shrinks as you answer; keep position */const s2=practiceSet();PM.i=Math.min(s2.indexOf(b)>=0?PM.i+1:PM.i,s2.length-1);}else PM.i++;renderPractice();scrollTo({top:0});}else{PM={mode:null};renderPractice();}};
@@ -303,20 +337,21 @@ function mockRun(){
   const pane=$('#pane-mock');const c=S.cur;MI=Math.min(Math.max(0,c.i||0),c.ids.length-1);const b=BYID[c.ids[MI]];
   if(!b){S.cur=null;save();return renderMock();}
   const nAns=Object.keys(c.ans).length;
-  pane.innerHTML=`<div class="mockbar"><b>${esc((MOCKS.find(x=>x.k===c.k)||{}).name)}</b><span class="clock" id="mclock"></span><span class="small">${nAns}/${c.ids.length} answered</span><button class="btn" id="msub">Submit</button></div>
+  pane.innerHTML=`<div class="mockbar"><b>${esc((MOCKS.find(x=>x.k===c.k)||{}).name)}</b><span class="clock" id="mclock"></span><span class="small">${nAns}/${c.ids.length} answered</span><button class="btn" id="msheet">My sheet</button><button class="btn" id="msub">Submit</button></div>
    ${qCard(b,{mode:'mock',head:`<div class="small">Question ${MI+1} of ${c.ids.length}</div>`})}
    <div class="qnav"><button class="btn" id="mprev"${MI?'':' disabled'}>Previous</button><button class="btn primary" id="mnext">${MI<c.ids.length-1?'Next':'Review answer sheet'}</button></div>
    <details class="more"${c.sheetOpen?' open':''}><summary>Answer sheet (tap a number to jump; gold underline = not sure)</summary><div class="sheet-grid" style="margin-top:8px">${c.ids.map((id,k)=>`<button data-k="${k}" class="${c.ans[id]!=null?'ans':''}${S.flag[id]?' fl':''}${k===MI?' cur':''}">${k+1}</button>`).join('')}</div></details>
    <div class="row-btns"><button class="btn" id="mquit">Abandon this mock</button></div>`;
   wireQ($('[data-q]',pane),b,{mode:'mock',picked:c.ans[b.id],onPick:j=>{c.ans[b.id]=j;save();const g=$(`.sheet-grid [data-k="${MI}"]`,pane);if(g)g.classList.add('ans');$('.mockbar .small',pane).textContent=Object.keys(c.ans).length+'/'+c.ids.length+' answered';}});
   const go=k=>{c.i=k;save();mockRun();scrollTo({top:0});};
+  $('#msheet').onclick=sheetPanel;
   $('#mprev').onclick=()=>go(MI-1);
   $('#mnext').onclick=()=>{if(MI<c.ids.length-1)go(MI+1);else{c.sheetOpen=1;save();mockRun();$('details.more',pane).scrollIntoView();}};
   $$('.sheet-grid [data-k]',pane).forEach(x=>x.onclick=()=>go(+x.dataset.k));
   $('details.more',pane).ontoggle=e=>{c.sheetOpen=e.target.open?1:0;save();};
   $('#msub').onclick=e=>{const left=c.ids.length-Object.keys(c.ans).length;confirm2(e.target,mockSubmit,left?`${left} blank. Tap again to submit`:'Tap again to submit');};
   $('#mquit').onclick=e=>confirm2(e.target,()=>{S.cur=null;save();renderMock();},'Tap again to abandon');
-  const tick=()=>{const el=$('#mclock');if(!el){clearInterval(mockTimer);return;}const left=c.start+c.mins*6e4-Date.now();el.textContent=left>=0?fmtMin(left)+' left':fmtMin(-left)+' over time';el.classList.toggle('late',left<0);};
+  const tick=()=>{const el=$('#mclock');if(!el){clearInterval(mockTimer);return;}const left=c.start+c.mins*6e4-Date.now();const used=(Date.now()-c.start)/(c.mins*6e4),done=Object.keys(c.ans).length,should=Math.round(used*c.ids.length),gap=should-done;el.textContent=(left>=0?fmtMin(left)+' left':fmtMin(-left)+' over time')+(left>0&&used>0.05?(gap>3?' · '+gap+' behind pace':' · on pace'):'');el.classList.toggle('late',left<0||gap>6);};
   tick();clearInterval(mockTimer);mockTimer=setInterval(tick,1000);
 }
 function mockSubmit(){
@@ -336,7 +371,7 @@ function mockReview(m){
   const host=$('#mrev');
   const show=k=>{const id=m.ids[k],b=BYID[id];host.innerHTML=qCard(b,{head:`<div class="small">Question ${k+1} · ${m.ans[id]==null?'left blank':'you chose '+L[m.ans[id]]}</div>`});const el=$('[data-q]',host);
     $$('.opt',el).forEach(x=>{x.disabled=true;const v=+x.dataset.j;if(v===b.a)x.classList.add('right');else if(v===m.ans[id])x.classList.add('wrong');});
-    const sol=$('.sol',el);sol.innerHTML=b.s;sol.hidden=false;mountFigs(sol);$('[data-flag]',el).onclick=e=>{S.flag[id]=!S.flag[id];if(!S.flag[id])delete S.flag[id];e.target.setAttribute('aria-pressed',!!S.flag[id]);save();};};
+    const sol=$('.sol',el);sol.innerHTML=b.s+solAdd(b);sol.hidden=false;mountFigs(sol);wireAdd(sol,b);$('[data-flag]',el).onclick=e=>{S.flag[id]=!S.flag[id];if(!S.flag[id])delete S.flag[id];e.target.setAttribute('aria-pressed',!!S.flag[id]);save();};};
   const firstWrong=m.ids.findIndex(id=>m.ans[id]!==BYID[id].a);show(firstWrong<0?0:firstWrong);
   $$('.sheet-grid [data-k]',pane).forEach(x=>x.onclick=()=>{show(+x.dataset.k);host.scrollIntoView({block:'start'});});
   $('#mback').onclick=()=>renderMock();
@@ -364,20 +399,94 @@ function renderCards(){
   else $('#call').onclick=()=>{CP.q=shuffle(pool).map(x=>x.id);renderCards();};
 }
 
-/* ================= STUDY SHEET ================= */
+/* ================= STUDY SHEET (cheat sheet builder) =================
+   S.sheet: off{chapter:1} hidden chapters, ed{key:html} your edits, order[keys], custom[{id,h,html}], adds[{t,txt}], my (free notes), layout 'dense'|'read', made (auto sheet date) */
+const SHK=s=>s.t;                       // a chapter block's key
+const sheetState=()=>{const s=S.sheet=S.sheet||{};s.off=s.off||{};s.ed=s.ed||{};s.custom=s.custom||[];s.adds=s.adds||[];s.order=s.order||[];s.layout=s.layout||'dense';return s;};
+const cleanHTML=h=>String(h).replace(/<\s*(script|style|iframe|object|embed)[\s\S]*?<\/\s*\1\s*>/gi,'').replace(/\son\w+\s*=\s*("[^"]*"|'[^']*'|[^\s>]+)/gi,'').replace(/javascript:/gi,'');
+function sheetBlocks(){
+  const s=sheetState();const base=SHEET.map(b=>({key:SHK(b),t:b.t,h:'Ch '+UNIT(b.t).n+' · '+b.h,html:s.ed[SHK(b)]!=null?s.ed[SHK(b)]:b.html,orig:b.html,x:(SHEETX.find(x=>x.t===b.t)||{}).html}));
+  const cus=s.custom.map(c=>({key:'x'+c.id,t:null,h:c.h,html:c.html,custom:1}));
+  let all=[...base,...cus];
+  if(s.order.length){const pos=k=>{const i=s.order.indexOf(k);return i<0?1e6+all.findIndex(b=>b.key===k):i;};all.sort((a,b)=>pos(a.key)-pos(b.key));}
+  return all;
+}
+function sheetBody(forPanel){
+  const s=sheetState();const bl=sheetBlocks().filter(b=>!(b.t&&s.off[b.t]));
+  const withX=b=>b.t&&s.ex&&s.ex[b.t]&&b.x?'<div class="ssx">'+b.x+'</div>':'';
+  let h=bl.map(b=>`<div class="blk" data-k="${b.key}"><h4>${esc(b.h)}${forPanel?'':`<span class="ssc"><button data-up="${b.key}" title="Move up" aria-label="Move up">↑</button><button data-dn="${b.key}" title="Move down" aria-label="Move down">↓</button><button data-ed="${b.key}" title="Edit" aria-label="Edit">✎</button>${b.custom?`<button data-del="${b.key}" title="Delete" aria-label="Delete">✕</button>`:`<button data-hide="${b.t}" title="Hide this chapter" aria-label="Hide">✕</button>`}</span>`}</h4><div class="bb">${b.html}</div>${withX(b)}</div>`).join('');
+  if(s.adds.length)h+=`<div class="blk" data-k="adds"><h4>Added while practising</h4><ul class="ssadds">${s.adds.map((a,i)=>`<li>${a.t?'<b>Ch '+UNIT(a.t).n+':</b> ':''}${esc(a.txt)}${forPanel?'':` <button class="ssrm" data-rm="${i}" aria-label="Remove">✕</button>`}</li>`).join('')}</ul></div>`;
+  if(s.my)h+=`<div class="blk" data-k="my"><h4>My notes</h4><p>${esc(s.my).replace(/\n/g,'<br>')}</p></div>`;
+  return h;
+}
+// rough fill estimate: blocks laid out in one column at the printed column width, compared with 3 columns × 2 pages
+function sheetFill(){
+  const s=sheetState();const probe=document.createElement('div');probe.className='ss ss-probe '+(s.layout==='read'?'read':'');probe.innerHTML=sheetBody(true);
+  const colW=s.layout==='read'?373:245;probe.style.cssText='position:absolute;left:-9999px;top:0;column-count:1;width:'+colW+'px;font-size:'+(s.layout==='read'?'11px':'10px');document.body.appendChild(probe);
+  const hgt=probe.scrollHeight;probe.remove();const cap=(s.layout==='read'?2:3)*2*990;return Math.round(100*hgt/cap);
+}
+function addToSheet(t,txt){const s=sheetState();txt=String(txt).trim();if(!txt)return false;if(s.adds.some(a=>a.txt===txt))return false;s.adds.push({t,txt:txt.slice(0,300)});save();return true;}
+function autoSheet(){
+  const s=sheetState();const R=readiness();s.off={};s.ex={};s.order=[];
+  // weakest and untried chapters first, with their worked examples; strong chapters keep the short block
+  const per=R.per.map(x=>({t:x.u.id,acc:x.acc,tried:x.tried}));
+  per.forEach(x=>{if(x.acc==null||x.acc<0.75||x.tried<4)s.ex[x.t]=1;});
+  const weak=per.filter(x=>s.ex[x.t]).sort((a,b)=>(a.acc==null?-1:a.acc)-(b.acc==null?-1:b.acc)).map(x=>x.t);
+  const rest=per.filter(x=>!s.ex[x.t]).map(x=>x.t);
+  s.order=[...UNITS.map(u=>u.id)];s.made=Date.now();
+  // trim examples if it overflows two sides
+  let f=sheetFill();const drop=[...rest.reverse(),...weak.slice().reverse()];
+  while(f>100&&Object.keys(s.ex).length){const t=Object.keys(s.ex).sort((a,b)=>weak.indexOf(b)-weak.indexOf(a))[0];delete s.ex[t];f=sheetFill();}
+  save();return {weak,f};
+}
+let sheetEdit=false;
 function renderSheet(){
-  const pane=$('#pane-sheet');const off=S.sheet.off||{};
-  const blocks=SHEET.filter(s=>!off[s.t]);
-  pane.innerHTML=`<div class="card"><h2 style="margin-top:0">Your study sheet</h2><p class="lede">You can bring one 8.5 × 11 sheet, both sides. This is every formula, shifter list and rule from the course, packed to fit. Turn chapters off if you know them cold, add your own notes, then print.</p>
-   <p class="small">Printing: choose Letter, 100% scale (or "fit to page"), and two-sided. Look at the print preview first; if it runs past two pages, turn off a chapter or two. Many people learn more by copying it out by hand, so you can also use it as a checklist.</p>
-   <div class="ss-pick" style="margin-top:8px">${UNITS.map(u=>`<button class="chip" data-t="${u.id}" aria-pressed="${!off[u.id]}">Ch ${u.n}</button>`).join('')}</div>
-   <div class="ss-my" style="margin-top:10px"><label class="small" for="ssmy"><b>Your own notes</b> (printed at the end)</label><textarea id="ssmy" placeholder="Things you keep forgetting, shortcuts, the questions you missed...">${esc(S.sheet.my||'')}</textarea></div>
-   <div class="row-btns" style="margin-top:8px"><button class="btn primary" id="ssprint">Print the sheet</button></div></div>
-   <div class="ss-wrap"><div class="ss">${blocks.map(s=>`<div class="blk"><h4>Ch ${UNIT(s.t).n} · ${s.h}</h4>${s.html}</div>`).join('')}${S.sheet.my?`<div class="blk"><h4>My notes</h4><p>${esc(S.sheet.my).replace(/\n/g,'<br>')}</p></div>`:''}</div></div>`;
-  $$('[data-t]',pane).forEach(b=>b.onclick=()=>{const t=b.dataset.t;S.sheet.off=S.sheet.off||{};if(S.sheet.off[t])delete S.sheet.off[t];else S.sheet.off[t]=1;save();renderSheet();});
-  let tt=null;$('#ssmy').oninput=e=>{S.sheet.my=e.target.value;clearTimeout(tt);tt=setTimeout(()=>{save();const w=$('.ss',pane);const mine=$('.ss .mine',pane);},400);};
-  $('#ssmy').onchange=()=>{save();renderSheet();};
-  $('#ssprint').onclick=()=>{save();renderSheet();setTimeout(()=>window.print(),50);};
+  const pane=$('#pane-sheet');const s=sheetState();const fill=sheetFill();const nEx=Object.keys(s.ex||{}).length;
+  pane.innerHTML=`<div class="card"><h2 style="margin-top:0">Your cheat sheet</h2><p class="lede">You're allowed one 8.5 × 11 sheet, both sides, typed or handwritten. On an all multiple-choice exam it's worth real marks: formulas, shifter lists and traps you can check in seconds.</p>
+   <div class="grid2" style="margin-top:6px">
+    <div class="tile" style="cursor:default"><b>Make it for me</b><span class="small">Builds a sheet from your progress: every chapter's formulas and rules, plus worked examples for the chapters you're weakest on (or haven't tried yet).</span><div class="row-btns"><button class="btn primary" id="ssauto">${s.made?'Rebuild from my progress':'Make my sheet'}</button></div></div>
+    <div class="tile" style="cursor:default"><b>Build your own</b><span class="small">Edit any block, reorder, hide chapters, add your own blocks, and add rules straight from questions you miss (the <b>+ Add to my sheet</b> button under every explanation).</span><div class="row-btns"><button class="btn" id="ssedit" aria-pressed="${sheetEdit}">${sheetEdit?'Done editing':'Edit the sheet'}</button><button class="btn" id="ssnew">+ New block</button></div></div>
+   </div>
+   <div class="row-btns" style="margin-top:12px;justify-content:space-between"><div class="row-btns"><span class="small">Layout:</span><button class="btn" data-lay="dense" aria-pressed="${s.layout==='dense'}">Dense (3 columns)</button><button class="btn" data-lay="read" aria-pressed="${s.layout==='read'}">Easier to read (2 columns)</button></div><button class="btn primary" id="ssprint">Print or save as PDF</button></div>
+   <div style="margin-top:10px"><div class="row-btns" style="justify-content:space-between"><span class="small"><b>About ${fill}% of your two sides</b> ${fill>100?'· too long: hide a chapter, switch to Dense, or trim a block':fill>90?'· nearly full':'· room to add your own notes'}${nEx?' · worked examples on for '+nEx+' chapter'+(nEx>1?'s':''):''}</span></div><div class="meter ${fill>100?'b':fill>85?'w':'g'}"><i style="width:${Math.min(100,fill)}%"></i></div></div>
+   <p class="small" style="margin-bottom:4px">Chapters on the sheet (tap to hide or show):</p>
+   <div class="ss-pick">${UNITS.map(u=>`<button class="chip" data-t="${u.id}" aria-pressed="${!s.off[u.id]}">Ch ${u.n}${s.ex&&s.ex[u.id]?' +ex':''}</button>`).join('')}</div>
+   <div class="ss-my" style="margin-top:10px"><label class="small" for="ssmy"><b>Free notes</b> (printed at the end)</label><textarea id="ssmy" placeholder="Things you keep forgetting, shortcuts, your own examples...">${esc(s.my||'')}</textarea></div>
+   <details class="more" style="margin-top:10px"><summary>Tips for a cheat sheet that earns marks</summary><ul class="small" style="font-size:13.5px;color:var(--ink);line-height:1.55">
+    <li>Put the things you <b>look up</b>, not the things you know: formulas with the exact order (%ΔQ on top), shifter tables, the 4-way equilibrium table, the market-structure table, the bias list.</li>
+    <li>Add one tiny worked example for each calculation type you miss (midpoint elasticity, tax table, MR from a demand table, METR, expected value).</li>
+    <li>Group by question type as well as chapter: "graph questions", "which curve shifts", "calculations".</li>
+    <li>Practise with it open (the <b>My sheet</b> button in Practice and Mock finals) so you know where everything is. On exam day you have about 90 seconds a question.</li>
+    <li>Writing it by hand helps you remember it. The printed version here works as a checklist for that.</li></ul></details>
+   <p class="small">Printing: Letter, 100% scale, two-sided. Check the print preview. Edits and blocks are saved to your account.</p></div>
+   <div class="ss-wrap${sheetEdit?' editing':''}"><div class="ss ${s.layout==='read'?'read':''}">${sheetBody(false)}</div></div>`;
+  $('#ssauto').onclick=()=>{const r=autoSheet();renderSheet();};
+  $('#ssedit').onclick=()=>{sheetEdit=!sheetEdit;renderSheet();};
+  $('#ssnew').onclick=()=>{s.custom.push({id:Date.now().toString(36),h:'My block',html:''});sheetEdit=true;save();renderSheet();const last=$$('.ss .blk',pane).filter(b=>b.dataset.k&&b.dataset.k[0]==='x').pop();if(last){last.scrollIntoView({block:'center'});startEdit(last.dataset.k);}};
+  $$('[data-lay]',pane).forEach(b=>b.onclick=()=>{s.layout=b.dataset.lay;save();renderSheet();});
+  $$('[data-t]',pane).forEach(b=>b.onclick=()=>{const t=b.dataset.t;if(s.off[t])delete s.off[t];else s.off[t]=1;save();renderSheet();});
+  $$('[data-hide]',pane).forEach(b=>b.onclick=()=>{s.off[b.dataset.hide]=1;save();renderSheet();});
+  $$('[data-del]',pane).forEach(b=>b.onclick=()=>confirm2(b,()=>{s.custom=s.custom.filter(c=>'x'+c.id!==b.dataset.del);save();renderSheet();},'Delete?'));
+  $$('[data-rm]',pane).forEach(b=>b.onclick=()=>{s.adds.splice(+b.dataset.rm,1);save();renderSheet();});
+  const move=(k,d)=>{const keys=sheetBlocks().map(b=>b.key);const i=keys.indexOf(k),j=i+d;if(j<0||j>=keys.length)return;[keys[i],keys[j]]=[keys[j],keys[i]];s.order=keys;save();renderSheet();};
+  $$('[data-up]',pane).forEach(b=>b.onclick=()=>move(b.dataset.up,-1));$$('[data-dn]',pane).forEach(b=>b.onclick=()=>move(b.dataset.dn,1));
+  const startEdit=k=>{const blk=$(`.ss .blk[data-k="${k}"]`,pane);if(!blk)return;const body=$('.bb',blk),h4=$('h4',blk);body.contentEditable='true';body.focus();
+    const isC=k[0]==='x';if(isC){const t=h4.firstChild;const span=document.createElement('span');span.contentEditable='true';span.textContent=t.textContent;span.className='ssh';h4.replaceChild(span,t);}
+    const fin=()=>{const html=cleanHTML(body.innerHTML);if(isC){const c=s.custom.find(c=>'x'+c.id===k);c.html=html;const hs=$('.ssh',h4);if(hs)c.h=hs.textContent.trim()||'My block';}else{const orig=(SHEET.find(b=>b.t===k)||{}).html;if(html===orig)delete s.ed[k];else s.ed[k]=html;}save();};
+    body.addEventListener('blur',()=>{fin();},{once:false});const hs=$('.ssh',h4);if(hs)hs.addEventListener('blur',fin);
+    if(!isC&&!$('.ssreset',blk)){const r=document.createElement('button');r.className='btn ssreset';r.textContent='Undo my edits to this block';r.onclick=()=>{delete s.ed[k];save();renderSheet();};blk.appendChild(r);}};
+  $$('[data-ed]',pane).forEach(b=>b.onclick=()=>startEdit(b.dataset.ed));
+  let tt=null;$('#ssmy').oninput=e=>{s.my=e.target.value;clearTimeout(tt);tt=setTimeout(save,400);};$('#ssmy').onchange=()=>{save();renderSheet();};
+  $('#ssprint').onclick=()=>{save();sheetEdit=false;renderSheet();setTimeout(()=>window.print(),60);};
+}
+/* the sheet beside a question: a drawer you can open while practising or in a mock */
+function sheetPanel(){
+  let p=$('#sheetPanel');if(p){p.remove();document.documentElement.classList.remove('sp-open');return;}
+  p=document.createElement('aside');p.id='sheetPanel';p.setAttribute('aria-label','My cheat sheet');
+  p.innerHTML=`<div class="sp-top"><b>My cheat sheet</b><input type="search" id="spq" placeholder="Find on sheet (e.g. midpoint, tariff)"><button class="btn" id="spx">Close</button></div><div class="sp-body ss read">${sheetBody(true)}</div>`;
+  document.body.appendChild(p);document.documentElement.classList.add('sp-open');
+  $('#spx').onclick=sheetPanel;
+  $('#spq').oninput=e=>{const q=e.target.value.trim().toLowerCase();$$('.sp-body .blk',p).forEach(b=>{b.hidden=q&&!b.textContent.toLowerCase().includes(q);});};
 }
 
 /* ================= PROGRESS ================= */

@@ -158,3 +158,34 @@ details.more summary{cursor:pointer;font-weight:600}
   html,body{background:#fff}
 }
 .lesson ul.keys{padding-left:0}
+/* ---------- cross-out, add-to-sheet, cheat sheet builder, sheet drawer ---------- */
+.optw{display:flex;gap:6px;align-items:stretch}
+.optw .opt{flex:1;min-width:0}
+.xo{flex:none;width:34px;border:1px solid var(--rule);background:var(--surface);border-radius:10px;color:var(--muted);cursor:pointer;font-size:13px}
+.xo:hover{border-color:var(--again);color:var(--again)}
+.xo[aria-pressed="true"]{background:color-mix(in srgb,var(--again) 12%,var(--surface));color:var(--again);border-color:var(--again)}
+.opt.struck span{text-decoration:line-through;opacity:.45}
+.opt.struck b{opacity:.45}
+.addrow{margin-top:8px!important}
+.pacebar{justify-content:flex-start}
+.ss .blk h4{display:flex;justify-content:space-between;gap:4px;align-items:center}
+.ssc{display:none;gap:2px}
+.editing .ssc{display:inline-flex}
+.ssc button{font:inherit;font-size:10px;line-height:1;border:1px solid #c9bfdc;background:#fff;color:#3a1c64;border-radius:4px;padding:2px 4px;cursor:pointer}
+.editing .ss .bb{outline:1px dashed #c9bfdc;outline-offset:1px;min-height:12px}
+.ss .bb[contenteditable="true"]{outline:2px solid #4f2683;background:#fbf8ff}
+.ss .ssh{outline:1px solid #4f2683;padding:0 2px;background:#fff}
+.ss .ssx{border-left:2px solid #c99a1e;padding-left:4px;margin:2px 0 3px;background:#fffaf0}
+.ss .ssadds{padding-left:12px}
+.ssrm{font:inherit;font-size:9px;border:0;background:none;color:#b0473a;cursor:pointer}
+.ssreset{font-size:11px;padding:3px 7px;margin-top:3px}
+.ss.read{column-count:2;font-size:11.5px}
+@media (max-width:640px){.ss.read{column-count:1}}
+#sheetPanel{position:fixed;right:0;top:0;bottom:0;width:min(420px,100%);background:var(--surface);border-left:1px solid var(--rule);box-shadow:-8px 0 24px rgba(0,0,0,.12);z-index:50;display:flex;flex-direction:column}
+#sheetPanel .sp-top{display:flex;gap:8px;align-items:center;padding:10px 12px;border-bottom:1px solid var(--rule);flex-wrap:wrap}
+#sheetPanel .sp-top input{flex:1;min-width:120px;font:inherit;font-size:13px;padding:7px 9px;border-radius:8px;border:1px solid var(--rule);background:var(--bg);color:var(--ink)}
+#sheetPanel .sp-body{overflow:auto;padding:12px;column-count:1!important;background:#fff;color:#111;flex:1}
+@media (max-width:760px){#sheetPanel{top:auto;height:62vh;width:100%;border-left:0;border-top:1px solid var(--rule)}}
+@media (min-width:1100px){html.sp-open .wrap{margin-right:430px;margin-left:auto}}
+@media print{#sheetPanel{display:none!important}.ssc,.ssrm,.ssreset{display:none!important}.ss.read{column-count:2;font-size:11px}}
+.ss .bb:empty:before{content:"Type here";color:#999}
