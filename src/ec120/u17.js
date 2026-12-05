@@ -54,6 +54,7 @@ C('c17','Critique vs defence of advertising','Critique: business stealing, arms 
 C('c17','Bargaining power','Comes from the value of your next-best alternative.');
 C('c17','Hold-up problem','After a relationship-specific investment, the partner exploits your weaker position. Causes underinvestment.');
 C('c17','Solutions to hold-up','Long-term contracts, reputation/repeated interaction, vertical integration.');
+C('c17','Relationship-specific investments and trade (Nathan Nunn)','Countries with good contract enforcement have a comparative advantage in goods that need relationship-specific investments, because the hold-up risk is lower there.');
 C('c17','Make vs buy','Make: supplier power and hold-up matter. Buy: specialization and strong incentives matter.');
 
 SHEET.push({t:'c17',h:'Strategic management',html:R`<p><b>5 forces</b>: rivalry, entry, substitutes, supplier power, buyer power (stronger → less profit). Price wars if similar products, visible prices, low switching costs. Differentiate → imperfect substitutes.</p><p><b>Hotelling</b>: demand side → centre (most customers); supply side → spread out (less price competition). <b>Median voter</b>: parties converge; poor median → more redistribution. Ads: D right + less elastic. PC firms don't advertise. Arms race / business stealing.</p><p><b>Bargaining power</b> = next-best alternative. <b>Hold-up</b>: relationship-specific investment → weaker position → underinvestment. Fix: contracts, reputation, vertical integration. Max to invest = revenue gain (Ford: 11 − 9.5 = 1.5M).</p>`});
